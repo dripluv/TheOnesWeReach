@@ -15,16 +15,17 @@
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
-    "IDEVersion":"2026.0.0.16",
+    "IDEVersion":"2024.14.4.222",
   },
   "name":"TheOnesWeReach",
   "resources":[
-    {"id":{"name":"Room1","path":"rooms/Room1/Room1.yy",},},
+    {"id":{"name":"Rm_Tutorial","path":"rooms/Rm_Tutorial/Rm_Tutorial.yy",},},
+    {"id":{"name":"Ground_Placeholder","path":"sprites/Ground_Placeholder/Ground_Placeholder.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",
   "RoomOrderNodes":[
-    {"roomId":{"name":"Room1","path":"rooms/Room1/Room1.yy",},},
+    {"roomId":{"name":"Rm_Tutorial","path":"rooms/Rm_Tutorial/Rm_Tutorial.yy",},},
   ],
   "templateType":"game",
   "TextureGroups":[
