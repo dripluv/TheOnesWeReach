@@ -1,0 +1,45 @@
+# Choose "Maybe later" to keep the one-time introduction available.
+:: test_npc_intro
+test_npc:
+Hello. Would you like a field kit?
+* [!flag:test_npc_helped] Ask how this works. -> system_explanation
+* Accept the field kit. -> receive_kit
+* Maybe later. -> CANCEL
+
+:: system_explanation
+test_npc:
+Conversations belong to my character. The map decides where I stand.
+@stress +5
+@set test_npc_helped true
+@event prototype_conversation
+-> test_npc_intro
+
+:: receive_kit
+test_npc:
+Keep it with you. We can talk again afterwards.
+@give field_kit
+@set test_npc_helped true
+-> END
+
+:: event_reaction
+test_npc:
+You asked how the system works. This reaction was unlocked by an event.
+-> END
+
+:: followup
+test_npc:
+How are you doing?
+* [has:field_kit] Ask about the kit. -> kit_explanation
+* Finish our conversation. -> END
+* Maybe later. -> CANCEL
+
+:: kit_explanation
+test_npc:
+The kit belongs to you. Take a breath.
+@stress -5
+-> END
+
+:: idle
+test_npc:
+I am still here. This is repeatable small talk.
+-> END

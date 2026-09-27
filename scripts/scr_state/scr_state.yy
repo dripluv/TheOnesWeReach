@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_state",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_state",
+  "parent":{"name":"Data","path":"folders/Data.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

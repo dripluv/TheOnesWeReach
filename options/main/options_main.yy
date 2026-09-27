@@ -8,7 +8,7 @@
   "option_collision_compatibility":false,
   "option_copy_on_write_enabled":false,
   "option_draw_colour":4294967295,
-  "option_gameguid":"8c3004ef-7b7b-4667-8ea5-b730f207d961",
+  "option_gameguid":"4b66e168-eeb8-4ec1-ae46-9da1b97bd0c4",
   "option_gameid":"0",
   "option_game_speed":60,
   "option_legacy_json_parsing":false,

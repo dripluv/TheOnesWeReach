@@ -1,0 +1,1 @@
+{"$GMScript":"v1","%Name":"scr_dev_capture","isCompatibility":false,"isDnD":false,"name":"scr_dev_capture","parent":{"name":"Controllers","path":"folders/Controllers.yy"},"resourceType":"GMScript","resourceVersion":"2.0"}

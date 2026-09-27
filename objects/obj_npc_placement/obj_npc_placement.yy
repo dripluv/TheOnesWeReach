@@ -1,0 +1,100 @@
+{
+  "$GMObject": "",
+  "%Name": "obj_npc_placement",
+  "eventList": [
+    {
+      "$GMEvent": "v1",
+      "%Name": "",
+      "collisionObjectId": null,
+      "eventNum": 0,
+      "eventType": 0,
+      "isDnD": false,
+      "name": "",
+      "resourceType": "GMEvent",
+      "resourceVersion": "2.0"
+    }
+  ],
+  "managed": true,
+  "name": "obj_npc_placement",
+  "overriddenProperties": [],
+  "parent": {
+    "name": "Actors",
+    "path": "folders/Actors.yy"
+  },
+  "parentObjectId": null,
+  "persistent": false,
+  "physicsAngularDamping": 0.1,
+  "physicsDensity": 0.5,
+  "physicsFriction": 0.2,
+  "physicsGroup": 1,
+  "physicsKinematic": false,
+  "physicsLinearDamping": 0.1,
+  "physicsObject": false,
+  "physicsRestitution": 0.1,
+  "physicsSensor": false,
+  "physicsShape": 1,
+  "physicsShapePoints": [],
+  "physicsStartAwake": true,
+  "properties": [
+    {
+      "$GMObjectProperty": "v2",
+      "%Name": "character_id",
+      "filters": [],
+      "listItems": [],
+      "multiselect": false,
+      "name": "character_id",
+      "rangeEnabled": false,
+      "rangeMax": 10.0,
+      "rangeMin": 0.0,
+      "resourceType": "GMObjectProperty",
+      "resourceVersion": "2.0",
+      "value": "test_npc",
+      "varDescription": "",
+      "varFriendlyName": "Character ID",
+      "varType": 2
+    },
+    {
+      "$GMObjectProperty": "v2",
+      "%Name": "facing",
+      "filters": [],
+      "listItems": [],
+      "multiselect": false,
+      "name": "facing",
+      "rangeEnabled": false,
+      "rangeMax": 10.0,
+      "rangeMin": 0.0,
+      "resourceType": "GMObjectProperty",
+      "resourceVersion": "2.0",
+      "value": "down",
+      "varDescription": "",
+      "varFriendlyName": "Facing (down/up/left/right)",
+      "varType": 2
+    },
+    {
+      "$GMObjectProperty": "v2",
+      "%Name": "initial_enabled",
+      "filters": [],
+      "listItems": [],
+      "multiselect": false,
+      "name": "initial_enabled",
+      "rangeEnabled": false,
+      "rangeMax": 10.0,
+      "rangeMin": 0.0,
+      "resourceType": "GMObjectProperty",
+      "resourceVersion": "2.0",
+      "value": "True",
+      "varDescription": "",
+      "varFriendlyName": "Initially Enabled",
+      "varType": 3
+    }
+  ],
+  "resourceType": "GMObject",
+  "resourceVersion": "2.0",
+  "solid": false,
+  "spriteId": {
+    "name": "spr_npc_down_idle_placeholder",
+    "path": "sprites/spr_npc_down_idle_placeholder/spr_npc_down_idle_placeholder.yy"
+  },
+  "spriteMaskId": null,
+  "visible": true
+}

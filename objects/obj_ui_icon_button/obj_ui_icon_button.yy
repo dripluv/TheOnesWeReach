@@ -1,0 +1,100 @@
+{
+  "$GMObject": "",
+  "%Name": "obj_ui_icon_button",
+  "eventList": [
+    {
+      "$GMEvent": "v1",
+      "%Name": "",
+      "collisionObjectId": null,
+      "eventNum": 0,
+      "eventType": 8,
+      "isDnD": false,
+      "name": "",
+      "resourceType": "GMEvent",
+      "resourceVersion": "2.0"
+    }
+  ],
+  "managed": true,
+  "name": "obj_ui_icon_button",
+  "overriddenProperties": [],
+  "parent": {
+    "name": "UI",
+    "path": "folders/UI.yy"
+  },
+  "parentObjectId": null,
+  "persistent": false,
+  "physicsAngularDamping": 0.1,
+  "physicsDensity": 0.5,
+  "physicsFriction": 0.2,
+  "physicsGroup": 1,
+  "physicsKinematic": false,
+  "physicsLinearDamping": 0.1,
+  "physicsObject": false,
+  "physicsRestitution": 0.1,
+  "physicsSensor": false,
+  "physicsShape": 1,
+  "physicsShapePoints": [],
+  "physicsStartAwake": true,
+  "properties": [
+    {
+      "$GMObjectProperty": "v2",
+      "%Name": "action_id",
+      "filters": [],
+      "listItems": [],
+      "multiselect": false,
+      "name": "action_id",
+      "rangeEnabled": false,
+      "rangeMax": 10.0,
+      "rangeMin": 0.0,
+      "resourceType": "GMObjectProperty",
+      "resourceVersion": "2.0",
+      "value": "settings_open",
+      "varDescription": "",
+      "varFriendlyName": "Action",
+      "varType": 2
+    },
+    {
+      "$GMObjectProperty": "v2",
+      "%Name": "label",
+      "filters": [],
+      "listItems": [],
+      "multiselect": false,
+      "name": "label",
+      "rangeEnabled": false,
+      "rangeMax": 10.0,
+      "rangeMin": 0.0,
+      "resourceType": "GMObjectProperty",
+      "resourceVersion": "2.0",
+      "value": "",
+      "varDescription": "",
+      "varFriendlyName": "Label",
+      "varType": 2
+    },
+    {
+      "$GMObjectProperty": "v2",
+      "%Name": "item_index",
+      "filters": [],
+      "listItems": [],
+      "multiselect": false,
+      "name": "item_index",
+      "rangeEnabled": false,
+      "rangeMax": 10.0,
+      "rangeMin": 0.0,
+      "resourceType": "GMObjectProperty",
+      "resourceVersion": "2.0",
+      "value": "0",
+      "varDescription": "",
+      "varFriendlyName": "Item Index",
+      "varType": 1
+    }
+  ],
+  "resourceType": "GMObject",
+  "resourceVersion": "2.0",
+  "solid": false,
+  "spriteId": {
+    "name": "spr_ui_settings_placeholder",
+    "path": "sprites/spr_ui_settings_placeholder/spr_ui_settings_placeholder.yy"
+  },
+  "spriteMaskId": null,
+  "visible": true
+}

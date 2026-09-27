@@ -1,0 +1,1 @@
+{"$GMScript":"v1","%Name":"scr_dialogue_presentation","isCompatibility":false,"isDnD":false,"name":"scr_dialogue_presentation","parent":{"name":"Data","path":"folders/Data.yy"},"resourceType":"GMScript","resourceVersion":"2.0"}

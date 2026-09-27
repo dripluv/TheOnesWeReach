@@ -1,0 +1,51 @@
+{
+  "id": "test_npc",
+  "display_name": "Test NPC",
+  "portrait": "spr_ui_portrait_placeholder",
+  "world": {
+    "idle": {
+      "down": "spr_npc_down_idle_placeholder",
+      "up": "spr_npc_up_idle_placeholder",
+      "left": "spr_npc_left_idle_placeholder",
+      "right": "spr_npc_right_idle_placeholder"
+    },
+    "walk": {
+      "down": "spr_npc_down_walk_placeholder",
+      "up": "spr_npc_up_walk_placeholder",
+      "left": "spr_npc_left_walk_placeholder",
+      "right": "spr_npc_right_walk_placeholder"
+    }
+  },
+  "dialogues": [
+    {
+      "id": "intro",
+      "start_node": "test_npc_intro",
+      "once": true,
+      "conditions": []
+    },
+    {
+      "id": "event_reaction",
+      "start_node": "event_reaction",
+      "once": true,
+      "conditions": [
+        "done:intro",
+        "event:prototype_conversation"
+      ]
+    },
+    {
+      "id": "followup",
+      "start_node": "followup",
+      "once": true,
+      "conditions": [
+        "done:intro",
+        "flag:test_npc_helped"
+      ]
+    },
+    {
+      "id": "idle",
+      "start_node": "idle",
+      "once": false,
+      "conditions": []
+    }
+  ]
+}

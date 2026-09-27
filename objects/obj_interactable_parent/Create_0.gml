@@ -1,0 +1,9 @@
+interactable_id = "interactable";
+display_name = "Interactable";
+hover_width = 88;
+hover_height = 104;
+interaction_range = global.game.config.interaction_range;
+interaction_enabled = true;
+hovered = false;
+in_range = false;
+interact = function() { return false; };
