@@ -3,8 +3,8 @@
   "%Name":"Debris1",
   "bboxMode":0,
   "bbox_bottom":25,
-  "bbox_left":0,
-  "bbox_right":31,
+  "bbox_left":1,
+  "bbox_right":30,
   "bbox_top":4,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -12,14 +12,14 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"c1e04fbe-ac87-4b0a-aa09-e7b97b3e02d1","name":"c1e04fbe-ac87-4b0a-aa09-e7b97b3e02d1","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"8e805289-82a5-4b9e-9b1b-86a3e8e6c6bc","name":"8e805289-82a5-4b9e-9b1b-86a3e8e6c6bc","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
   "height":32,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"13fdaa2a-8782-4c40-b54d-dda54dda3c4e","blendMode":0,"displayName":"default","isLocked":false,"name":"13fdaa2a-8782-4c40-b54d-dda54dda3c4e","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
+    {"$GMImageLayer":"","%Name":"9c6ecab6-df45-44a5-ad9a-8e21693d4042","blendMode":0,"displayName":"default","isLocked":false,"name":"9c6ecab6-df45-44a5-ad9a-8e21693d4042","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
   "name":"Debris1",
   "nineSlice":null,
@@ -69,8 +69,8 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"c1e04fbe-ac87-4b0a-aa09-e7b97b3e02d1","path":"sprites/Debris1/Debris1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"2f039a5e-a70f-473e-9a27-a1477b8f6602","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"8e805289-82a5-4b9e-9b1b-86a3e8e6c6bc","path":"sprites/Debris1/Debris1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"ea48611e-f793-411e-97f4-13ac58e7537e","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,
