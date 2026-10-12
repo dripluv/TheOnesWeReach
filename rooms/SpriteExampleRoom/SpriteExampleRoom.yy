@@ -13,6 +13,10 @@
     {"name":"inst_4794BC17","path":"rooms/SpriteExampleRoom/SpriteExampleRoom.yy",},
     {"name":"inst_3996AA14","path":"rooms/SpriteExampleRoom/SpriteExampleRoom.yy",},
     {"name":"inst_115FC5A4","path":"rooms/SpriteExampleRoom/SpriteExampleRoom.yy",},
+    {"name":"inst_A110B2C3","path":"rooms/SpriteExampleRoom/SpriteExampleRoom.yy",},
+    {"name":"inst_B220C3D4","path":"rooms/SpriteExampleRoom/SpriteExampleRoom.yy",},
+    {"name":"inst_C330D4E5","path":"rooms/SpriteExampleRoom/SpriteExampleRoom.yy",},
+    {"name":"inst_D440E5F6","path":"rooms/SpriteExampleRoom/SpriteExampleRoom.yy",},
   ],
   "isDnd":false,
   "layers":[
@@ -46,13 +50,18 @@
           1,7,-13,-2147483648,-9,14,1,9,-11,10,1,5,-7,-2147483648,1,7,-20,-2147483648,-14,14,1,9,-7,10,1,11,-50,
           -2147483648,
         ],"TileDataFormat":1,},"tilesetId":{"name":"ts_concretewalls","path":"tilesets/ts_concretewalls/ts_concretewalls.yy",},"userdefinedDepth":false,"visible":true,"x":0,"y":0,},
-    {"$GMRInstanceLayer":"","%Name":"Instances","depth":300,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[],"layers":[],"name":"Instances","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
+    {"$GMRInstanceLayer":"","%Name":"Instances","depth":300,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[
+        {"$GMRInstance":"v4","%Name":"inst_A110B2C3","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_A110B2C3","objectId":{"name":"obj_game","path":"objects/obj_game/obj_game.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":0.0,"y":0.0,},
+        {"$GMRInstance":"v4","%Name":"inst_B220C3D4","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_B220C3D4","objectId":{"name":"obj_player","path":"objects/obj_player/obj_player.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":624.0,"y":400.0,},
+        {"$GMRInstance":"v4","%Name":"inst_C330D4E5","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_C330D4E5","objectId":{"name":"obj_npc1","path":"objects/obj_npc1/obj_npc1.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":720.0,"y":400.0,},
+        {"$GMRInstance":"v4","%Name":"inst_D440E5F6","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_D440E5F6","objectId":{"name":"obj_camera","path":"objects/obj_camera/obj_camera.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":0.0,"y":0.0,},
+      ],"layers":[],"name":"Instances","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
     {"$GMRBackgroundLayer":"","%Name":"Background","animationFPS":15.0,"animationSpeedType":0,"colour":4278190080,"depth":400,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"hspeed":0.0,"htiled":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Background","properties":[],"resourceType":"GMRBackgroundLayer","resourceVersion":"2.0","spriteId":null,"stretch":false,"userdefinedAnimFPS":false,"userdefinedDepth":false,"visible":true,"vspeed":0.0,"vtiled":false,"x":0,"y":0,},
   ],
   "name":"SpriteExampleRoom",
   "parent":{
-    "name":"TheOnesWeReach",
-    "path":"TheOnesWeReach.yyp",
+    "name":"The Ones We Reach",
+    "path":"The Ones We Reach.yyp",
   },
   "parentRoom":null,
   "physicsSettings":{

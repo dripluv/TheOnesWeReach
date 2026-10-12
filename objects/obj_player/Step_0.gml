@@ -1,0 +1,41 @@
+event_inherited();
+
+if (is_moving) {
+    var _remaining = point_distance(x, y, target_x, target_y);
+    if (_remaining <= move_speed) {
+        x = target_x;
+        y = target_y;
+        is_moving = false;
+        walk_clock = 0;
+        walk_frame = 0;
+    } else {
+        x += sign(target_x - x) * move_speed;
+        y += sign(target_y - y) * move_speed;
+        walk_clock += delta_time / 1000000;
+        walk_frame = floor(walk_clock * 8) mod 4;
+    }
+} else {
+    var _dx = (keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_check(vk_left) || keyboard_check(ord("A")));
+    var _dy = (keyboard_check(vk_down) || keyboard_check(ord("S"))) - (keyboard_check(vk_up) || keyboard_check(ord("W")));
+    if (_dx != 0) _dy = 0;
+
+    if (_dx != 0 || _dy != 0) {
+        if (_dx < 0) facing = FaceDirection.LEFT;
+        if (_dx > 0) facing = FaceDirection.RIGHT;
+        if (_dy < 0) facing = FaceDirection.UP;
+        if (_dy > 0) facing = FaceDirection.DOWN;
+
+        var _next_x = x + _dx * tile_size;
+        var _next_y = y + _dy * tile_size;
+        if (!character_cell_blocked(id, _next_x, _next_y)) {
+            target_x = _next_x;
+            target_y = _next_y;
+            is_moving = true;
+        }
+    }
+
+    if (keyboard_check_pressed(ord("E"))) {
+        var _target = character_find_interactable(x, y, interaction_range, id);
+        if (_target != noone) _target.interact();
+    }
+}

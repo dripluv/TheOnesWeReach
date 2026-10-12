@@ -13,8 +13,8 @@
   ],
   "name":"Room1",
   "parent":{
-    "name":"TheOnesWeReach",
-    "path":"TheOnesWeReach.yyp",
+    "name":"The Ones We Reach",
+    "path":"The Ones We Reach.yyp",
   },
   "parentRoom":null,
   "physicsSettings":{
