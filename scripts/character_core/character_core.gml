@@ -63,3 +63,15 @@ function ui_show_toast(_text, _seconds = 2.0) {
     global.toast_text = string(_text);
     global.toast_time = _seconds;
 }
+
+function dialogue_is_active() {
+    return variable_global_exists("dialogue_manager")
+        && instance_exists(global.dialogue_manager)
+        && global.dialogue_manager.dialogue_active;
+}
+
+function dialogue_input_consumed() {
+    return variable_global_exists("dialogue_manager")
+        && instance_exists(global.dialogue_manager)
+        && global.dialogue_manager.dialogue_input_consumed;
+}

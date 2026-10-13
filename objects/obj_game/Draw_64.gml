@@ -12,3 +12,38 @@ if (global.toast_time > 0 && global.toast_text != "") {
     draw_text(_right - _width + _padding, _top + _padding, global.toast_text);
     draw_set_color(c_white);
 }
+
+if (dialogue_active) {
+    var _gui_width = display_get_gui_width();
+    var _gui_height = display_get_gui_height();
+    var _split_y = floor(_gui_height * 0.5);
+    var _margin_x = max(32, floor(_gui_width * 0.05));
+    var _content_y = _split_y + 40;
+    var _content_width = _gui_width - _margin_x * 2;
+
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_color(c_black);
+    draw_set_alpha(0.60);
+    draw_rectangle(0, 0, _gui_width, _split_y, false);
+    draw_set_alpha(1);
+    draw_rectangle(0, _split_y, _gui_width, _gui_height, false);
+
+    draw_set_color(c_white);
+    if (dialogue_stage == "TYPING" || dialogue_stage == "HOLD") {
+        var _visible_text = string_copy(dialogue_entry.body, 1, dialogue_reveal_count);
+        draw_text_ext(_margin_x, _content_y, _visible_text, 8, _content_width);
+    } else if (dialogue_stage == "CHOICES") {
+        var _option_y = _content_y;
+        for (var _i = 0; _i < array_length(dialogue_options); ++_i) {
+            var _prefix = (_i == dialogue_selected_option) ? "> " : "  ";
+            draw_text(_margin_x, _option_y, _prefix + dialogue_options[_i]);
+            _option_y += string_height("Mg") + 18;
+        }
+    }
+
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+}

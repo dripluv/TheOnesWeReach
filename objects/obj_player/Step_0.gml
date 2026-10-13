@@ -1,5 +1,9 @@
 event_inherited();
 
+if (dialogue_is_active() || dialogue_input_consumed()) {
+    exit;
+}
+
 if (is_moving) {
     var _remaining = point_distance(x, y, target_x, target_y);
     if (_remaining <= move_speed) {
