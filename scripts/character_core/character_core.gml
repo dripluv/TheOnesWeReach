@@ -1,4 +1,4 @@
-/// Shared character configuration and small prototype helpers.
+/// Shared character configuration, interaction, and dialogue helpers.
 
 enum FaceDirection {
     DOWN  = 0,
@@ -11,7 +11,6 @@ function CharacterConfig(_name, _dialogue_method) constructor {
     display_name = argument_count > 0 ? _name : "Character";
     dialogue_method = argument_count > 1 ? _dialogue_method : undefined;
     tile_size = 32;
-    move_speed = 4;
     interaction_range = 52;
     highlight_near = 96;
     highlight_far = 240;
@@ -31,7 +30,7 @@ function character_cell_blocked(_moving_character, _target_x, _target_y) {
         return true;
     }
 
-    if (collision_rectangle(_target_x - 11, _target_y - 20, _target_x + 11, _target_y - 6, obj_character, false, true) != noone) return true;
+    if (collision_rectangle(_target_x - 11, _target_y - 20, _target_x + 11, _target_y - 6, obj_npc, false, true) != noone) return true;
     if (collision_rectangle(_target_x - 11, _target_y - 20, _target_x + 11, _target_y - 6, obj_debris, false, true) != noone) return true;
     if (collision_rectangle(_target_x - 11, _target_y - 20, _target_x + 11, _target_y - 6, obj_trashcan, false, true) != noone) return true;
     if (collision_rectangle(_target_x - 11, _target_y - 20, _target_x + 11, _target_y - 6, obj_grosstrashcan, false, true) != noone) return true;
@@ -40,7 +39,7 @@ function character_cell_blocked(_moving_character, _target_x, _target_y) {
 
 function character_find_interactable(_x, _y, _radius, _ignore) {
     var _list = ds_list_create();
-    var _count = collision_circle_list(_x, _y, _radius, obj_character, false, true, _list, false);
+    var _count = collision_circle_list(_x, _y, _radius, obj_npc, false, true, _list, false);
     var _best = noone;
     var _best_distance = _radius + 1;
 

@@ -1,7 +1,12 @@
-event_inherited();
-var _player_config = new CharacterConfig("Player", undefined);
-_player_config.move_speed = 4;
-apply_character_config(_player_config);
+tile_size = 32;
+move_speed = 4;
+interaction_range = 52;
+x = floor(x / tile_size) * tile_size + tile_size * 0.5;
+y = floor(y / tile_size) * tile_size + tile_size * 0.5;
+
+facing = FaceDirection.DOWN;
+walk_frame = 0;
+is_moving = false;
 idle_sprites = [
     spr_player_down_idle,
     spr_player_left_idle,
@@ -15,6 +20,7 @@ walk_sprites = [
     spr_player_up_walk
 ];
 sprite_index = idle_sprites[FaceDirection.DOWN];
+image_speed = 0;
 target_x = x;
 target_y = y;
 walk_clock = 0;

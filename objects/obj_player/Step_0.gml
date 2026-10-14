@@ -1,4 +1,6 @@
-event_inherited();
+depth = -y;
+sprite_index = is_moving ? walk_sprites[facing] : idle_sprites[facing];
+image_index = is_moving ? walk_frame : 0;
 
 if (dialogue_is_active() || dialogue_input_consumed()) {
     exit;

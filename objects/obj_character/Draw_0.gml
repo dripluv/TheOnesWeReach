@@ -1,17 +1,14 @@
-var _active_sprite = is_moving ? walk_sprites[facing] : idle_sprites[facing];
-var _active_frame = is_moving ? walk_frame : 0;
-
-if (_active_sprite != noone) {
+if (sprite_index != -1 && sprite_index != noone) {
     if (can_interact && instance_exists(obj_player)) {
         var _distance = point_distance(x, y, obj_player.x, obj_player.y);
         if (_distance >= highlight_near && _distance <= highlight_far) {
             shader_set(shd_silhouette);
-            draw_sprite_ext(_active_sprite, _active_frame, x, y,
+            draw_sprite_ext(sprite_index, image_index, x, y,
                 highlight_scale, highlight_scale, 0, c_yellow, 0.78);
             shader_reset();
         }
     }
-    draw_sprite_ext(_active_sprite, _active_frame, x, y-5, 1, 1, 0, c_white, 1);
+    draw_sprite_ext(sprite_index, image_index, x, y-5, 1, 1, 0, c_white, 1);
 }
 
 if (can_interact && instance_exists(obj_player)) {
