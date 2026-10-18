@@ -95,7 +95,20 @@ function dialogue_story_state() {
     if (!variable_global_exists("dialogue_story_state")) {
         return dialogue_story_reset();
     }
-    return global.dialogue_story_state;
+
+    // Keep the state backward-compatible when the manager survives a room
+    // restart or a hot reload from an older version of the dialogue code.
+    var _state = global.dialogue_story_state;
+    if (!is_struct(_state)) return dialogue_story_reset();
+    if (!variable_struct_exists(_state, "maya_outcome")) _state.maya_outcome = "unknown";
+    if (!variable_struct_exists(_state, "caleb_outcome")) _state.caleb_outcome = "unknown";
+    if (!variable_struct_exists(_state, "thea_tutorial_complete")) _state.thea_tutorial_complete = false;
+    if (!variable_struct_exists(_state, "jacob_met")) _state.jacob_met = false;
+    if (!variable_struct_exists(_state, "lily_met")) _state.lily_met = false;
+    if (!variable_struct_exists(_state, "ethan_met")) _state.ethan_met = false;
+    if (!variable_struct_exists(_state, "lily_outcome_delivered")) _state.lily_outcome_delivered = false;
+    if (!variable_struct_exists(_state, "ethan_outcome_delivered")) _state.ethan_outcome_delivered = false;
+    return _state;
 }
 
 function dialogue_get_patient_outcome(_patient) {
