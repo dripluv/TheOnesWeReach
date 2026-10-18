@@ -7,6 +7,7 @@ highlight_near = config.highlight_near;
 highlight_far = config.highlight_far;
 highlight_scale = config.highlight_scale;
 can_interact = config.can_interact;
+portrait_sprite = config.portrait_sprite;
 
 // Character origins represent their feet and must stay at tile centers.
 // Room instances are also centered, but this keeps duplicated/new characters safe.

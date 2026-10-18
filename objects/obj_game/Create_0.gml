@@ -4,6 +4,15 @@ global.dialogue_manager = id;
 global.dialogue_texts = DialogueDatabase_Create();
 dialogue_story_state();
 
+// Stress (see the Stress region in character_core)
+if (!variable_global_exists("player_stress")) global.player_stress = STRESS_START;
+if (!variable_global_exists("dialogue_asked")) global.dialogue_asked = {}; // questions already asked
+global.stress_last_change = 0;
+global.stress_flash_time = 0;
+stress_hud_visible = true;
+stress_timer_init();   // idle timer (top-right); keeps running across rooms
+timer_hud_visible = true;
+
 dialogue_active = false;
 dialogue_stage = "CLOSED";
 dialogue_owner = noone;
@@ -18,6 +27,34 @@ dialogue_character_seconds = 0.04;
 dialogue_hold_elapsed = 0;
 dialogue_hold_seconds = 0;
 dialogue_input_consumed = false;
+
+// ---- Dialogue box look (tweak these freely) ----
+dialogue_box_alpha        = 0.82;   // text box background opacity
+dialogue_box_color        = make_color_rgb(18, 16, 24);
+dialogue_box_border_color = make_color_rgb(200, 170, 90);
+dialogue_screen_dim       = 0;      // 0 = no dim; try 0.2 for a light dim behind the box
+dialogue_portrait_height  = 0.45;   // portrait height as a fraction of screen height
+dialogue_portrait_duration = 0.28;  // seconds for the portrait slide/pop-in
+
+// Speaker info cached when a dialogue starts.
+dialogue_speaker_name = "";
+dialogue_portrait = -1;
+dialogue_portrait_anim = 1;   // 0 -> 1 while the portrait pops in
+dialogue_chain_owner = noone; // set while a callback runs, so follow-up lines don't re-pop
+
+// Applies a chosen option's stress. Option stress counts once; re-asking the
+// same question costs STRESS_REPEAT_QUESTION instead (wasting time).
+dialogue_apply_choice_stress = function(_key, _index, _option) {
+    var _asked_id = _key + ":" + string(_index);
+    var _already = variable_struct_exists(global.dialogue_asked, _asked_id);
+    variable_struct_set(global.dialogue_asked, _asked_id, true);
+
+    if (!_already) {
+        stress_add(_option.stress, "chose '" + _option.text + "'");
+    } else if (!_option.is_action) {
+        stress_add(STRESS_REPEAT_QUESTION, "repeated '" + _option.text + "'");
+    }
+};
 
 dialogue_close_and_callback = function(_choice_index) {
     var _owner = dialogue_owner;
@@ -36,7 +73,9 @@ dialogue_close_and_callback = function(_choice_index) {
     dialogue_hold_elapsed = 0;
 
     if (instance_exists(_owner) && is_callable(_owner.dialogue_result)) {
+        dialogue_chain_owner = _owner;
         _owner.dialogue_result(_key, _choice_index);
+        dialogue_chain_owner = noone;
     }
 };
 
@@ -68,12 +107,14 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
                 return false;
             }
             if (is_struct(_option)) {
+                if (!variable_struct_exists(_option, "stress")) _option.stress = 0;
                 array_push(_options, _option);
             } else {
                 array_push(_options, {
                     text: DialogueDisplayText(_option),
                     is_action: false,
-                    closes_conversation: false
+                    closes_conversation: false,
+                    stress: 0
                 });
             }
         }
@@ -90,7 +131,25 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     dialogue_character_seconds = max(0, real(_popup_speed));
     dialogue_hold_elapsed = 0;
     dialogue_hold_seconds = max(0, real(_waiting_time));
+    // Speaker portrait: use the NPC's portrait_sprite, fall back to its world sprite.
+    dialogue_speaker_name = variable_instance_exists(_owner, "display_name") ? _owner.display_name : "";
+    dialogue_portrait = -1;
+    if (variable_instance_exists(_owner, "portrait_sprite") && sprite_exists(_owner.portrait_sprite)) {
+        dialogue_portrait = _owner.portrait_sprite;
+    } else if (sprite_exists(_owner.sprite_index)) {
+        dialogue_portrait = _owner.sprite_index;
+    }
+    // Only pop in when a conversation starts, not on each follow-up line.
+    dialogue_portrait_anim = (_owner == dialogue_chain_owner) ? 1 : 0;
+
     dialogue_active = true;
     dialogue_stage = _show_body ? "TYPING" : "CHOICES";
+
+    stress_timer_reset(); // talking to someone counts as an action
+
+    // Line-level stress (DialogueStress) applies whenever the line is shown.
+    if (_show_body && variable_struct_exists(_entry, "stress") && _entry.stress != 0) {
+        stress_add(_entry.stress, "line " + _key);
+    }
     return true;
 };

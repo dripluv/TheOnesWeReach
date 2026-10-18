@@ -20,14 +20,36 @@ function DialogueDisplayText(_text) {
     return _result;
 }
 
-function DialogueAction(_label, _closes_conversation = false) constructor {
+// ---- STRESS IN DIALOGUE ----
+// Plain string option         -> no stress change.
+// new DialogueOption(text, n) -> changes stress by n the FIRST time it's picked
+//                                (+ = poor choice / wasted time, - = helpful).
+//                                Picking the same question again adds STRESS_REPEAT_QUESTION.
+// new DialogueAction(text, closes, n) -> same, for [bracketed] actions (no repeat penalty).
+// DialogueStress(new DialogueText(...), n) -> changes stress by n whenever that line is shown.
+
+function DialogueOption(_label, _stress = 0) constructor {
+    text = DialogueDisplayText(_label);
+    is_action = false;
+    closes_conversation = false;
+    stress = _stress;
+}
+
+function DialogueAction(_label, _closes_conversation = false, _stress = 0) constructor {
     text = DialogueDisplayText(_label);
     is_action = true;
     closes_conversation = _closes_conversation;
+    stress = _stress;
+}
+
+function DialogueStress(_entry, _amount) {
+    _entry.stress = _amount;
+    return _entry;
 }
 
 function DialogueText(_body, _option_1 = undefined, _option_2 = undefined, _option_3 = undefined, _option_4 = undefined) constructor {
     body = DialogueDisplayText(_body);
+    stress = 0; // applied when this line is shown; set with DialogueStress()
     option_1 = _option_1;
     option_2 = _option_2;
     option_3 = _option_3;
@@ -39,9 +61,9 @@ function DialogueDatabase_Create() {
 		#region lily dialogue
 		
 		lily_root: new DialogueText("Oh my goodness are you a doctor? Please, you have to help my daughter, Maya, she’s still in there, she needs help",
-		"Do you know where she is?",
-		"Do you know what happened to her?",
-		"Are you alright?",
+		new DialogueOption("Do you know where she is?", -3),          // useful lead
+		new DialogueOption("Do you know what happened to her?", 3),   // she doesn't know - wasted time
+		new DialogueOption("Are you alright?", 2),                    // she's fine, wants you to go
 		new DialogueAction("Leave Conversation", true)),
 		
 		lily_root_1: new DialogueText("I, I don’t know, she just left the apartment to go see Ethan— I don’t know if she made it there. To the Schaefer apartment, I mean. She might still be in the hallway. I don’t even know if she made it to the elevator. Please, I need to know if she’s okay.",
@@ -56,12 +78,12 @@ function DialogueDatabase_Create() {
 		lily_root_passive: new DialogueText("Please, you have to help my daughter."),
 		
 		lily_maya_lived: new DialogueText("You’re back! Is she okay? Is Maya okay?",
-		"She’ll be alright. I got her stabilized."),
+		new DialogueOption("She’ll be alright. I got her stabilized.", -5)),
 		
 		lily_maya_lived_1: new DialogueText("Oh, thank you, thank God, thank you so much, where is she? Can I see her?",
 		"She’s on a gurney near the ambulance. We’ll take her to the hospital when the roads are clear."),
 
-		lily_maya_lived_2: new DialogueText("Oh, bless you, thank you so much!"),
+		lily_maya_lived_2: DialogueStress(new DialogueText("Oh, bless you, thank you so much!"), -5),
 		
 		lily_maya_lived_passive: new DialogueText("Thank you, oh, thank you so much!"),
 		
@@ -71,7 +93,7 @@ function DialogueDatabase_Create() {
 		lily_maya_died_1: new DialogueText("Oh, no. No, no no no. No, no she’s not— she isn’t—",
 		"Her injuries were too severe. By the time I got to her, she had bled out internally. I’m so sorry."),
 		
-		lily_maya_died_2: new DialogueText("No, no, Maya, no, please, no...."),
+		lily_maya_died_2: DialogueStress(new DialogueText("No, no, Maya, no, please, no...."), 5),
 		
 		lily_maya_died_passive: new DialogueText("Maya..."),
 		
@@ -80,9 +102,9 @@ function DialogueDatabase_Create() {
 		#region ethan dialogue
 		
 		ethan_root: new DialogueText("Why won’t any of you DO SOMETHING?",
-		"Are you alright?",
-		"Do you know where I can find Maya Nguyen?",
-		"Is there anyone you’re looking for?",
+		new DialogueOption("Are you alright?", 2),                          // he's fine - wasted time
+		new DialogueOption("Do you know where I can find Maya Nguyen?", 3), // he doesn't know
+		new DialogueOption("Is there anyone you’re looking for?", -2),      // gets you to Caleb
 		new DialogueAction("Leave Conversation", true)),
 		
 		ethan_root_1: new DialogueText("I’m FINE. It’s Caleb who needs help!",
@@ -92,7 +114,7 @@ function DialogueDatabase_Create() {
 		new DialogueAction("Back to questions")),
 		
 		ethan_root_3: new DialogueText("My brother, Caleb, he wouldn’t wake up and I couldn’t carry him, just PLEASE HELP HIM",
-		"Where is he?"),
+		new DialogueOption("Where is he?", -5)),                            // solves where to go
 		
 		ethan_root_3_response: new DialogueText("Our apartment’s on the second floor, we were in the kitchen when it— when the building collapsed, he won’t wake up, will you just go help him already!?",
 		new DialogueAction("Back to questions")),
@@ -108,7 +130,7 @@ function DialogueDatabase_Create() {
 		ethan_caleb_lived_2: new DialogueText("Where is he?",
 		"Near the ambulance."),
 
-		ethan_caleb_lived_3: new DialogueText("Ethan goes to Caleb."),
+		ethan_caleb_lived_3: DialogueStress(new DialogueText("Ethan goes to Caleb."), -5),
 		
 		ethan_caleb_lived_passive: new DialogueText("Ethan is focused on his brother."),
 		
@@ -118,7 +140,7 @@ function DialogueDatabase_Create() {
 		ethan_caleb_died_1: new DialogueText("...",
 		"His injuries were too severe. By the time I reached him, his heart had stopped. I’m so sorry."),
 		
-		ethan_caleb_died_2: new DialogueText("You. You didn’t save him. YOU DIDN’T SAVE HIM? WHY COULDN’T YOU SAVE HIM! HE’S MY BROTHER, I CAN’T... WHY COULDN’T YOU SAVE HIM?!"),
+		ethan_caleb_died_2: DialogueStress(new DialogueText("You. You didn’t save him. YOU DIDN’T SAVE HIM? WHY COULDN’T YOU SAVE HIM! HE’S MY BROTHER, I CAN’T... WHY COULDN’T YOU SAVE HIM?!"), 10),
 		
 		ethan_caleb_died_passive: new DialogueText("Ethan won't speak to you."),
 		

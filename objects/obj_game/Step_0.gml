@@ -2,6 +2,15 @@ if (global.toast_time > 0) {
     global.toast_time = max(0, global.toast_time - delta_time / 1000000);
 }
 
+if (global.stress_flash_time > 0) {
+    global.stress_flash_time = max(0, global.stress_flash_time - delta_time / 1000000);
+}
+
+// Idle timer: frozen while dialogue text is typing/holding (player can't act yet),
+// but runs while choices are on screen to push the player to decide.
+stress_timer_update(delta_time / 1000000,
+    dialogue_active && (dialogue_stage == "TYPING" || dialogue_stage == "HOLD"));
+
 dialogue_input_consumed = false;
 if (!dialogue_active) exit;
 
@@ -13,6 +22,10 @@ if (keyboard_check_pressed(vk_escape)) {
 }
 
 var _seconds = delta_time / 1000000;
+
+if (dialogue_portrait_anim < 1) {
+    dialogue_portrait_anim = min(1, dialogue_portrait_anim + _seconds / max(0.01, dialogue_portrait_duration));
+}
 
 switch (dialogue_stage) {
     case "TYPING":
@@ -66,6 +79,8 @@ switch (dialogue_stage) {
                 ? DialogueResult.ACTION_CLOSE
                 : dialogue_selected_option;
             dialogue_input_consumed = true;
+            stress_timer_reset(); // making a choice counts as an action
+            dialogue_apply_choice_stress(dialogue_key, dialogue_selected_option, _choice);
             dialogue_close_and_callback(_result);
             exit;
         }

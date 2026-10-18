@@ -24,3 +24,7 @@ image_speed = 0;
 target_x = x;
 target_y = y;
 walk_clock = 0;
+
+// STRESS: 0..STRESS_MAX. Carries over between rooms via global.player_stress.
+// Change it with stress_add()/stress_reduce() (see character_core) so the HUD reacts.
+stress = variable_global_exists("player_stress") ? global.player_stress : STRESS_START;

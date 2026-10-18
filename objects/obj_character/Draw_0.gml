@@ -19,7 +19,7 @@ if (sprite_index != -1 && sprite_index != noone) {
         _character_scale, _character_scale, 0, c_white, 1);
 }
 
-if (can_interact && instance_exists(obj_player)) {
+if (can_interact && instance_exists(obj_player) && !dialogue_is_active()) {
     if (point_distance(x, y, obj_player.x, obj_player.y) <= interaction_range) {
         var _label = display_name + " - Press E to talk";
         var _label_x = x - string_width(_label) * 0.5;

@@ -1,4 +1,7 @@
 depth = -y;
+// Keep stress in range and mirrored to the global so it survives room changes.
+stress = clamp(stress, 0, STRESS_MAX);
+global.player_stress = stress;
 sprite_index = is_moving ? walk_sprites[facing] : idle_sprites[facing];
 image_index = is_moving ? walk_frame : 0;
 
@@ -37,6 +40,7 @@ if (is_moving) {
             target_x = _next_x;
             target_y = _next_y;
             is_moving = true;
+            if (STRESS_IDLE_RESET_ON_MOVE) stress_timer_reset();
         }
     }
 
