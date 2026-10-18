@@ -91,8 +91,6 @@ function dialogue_story_reset() {
     global.dialogue_story_state = {
         maya_outcome: "unknown",
         caleb_outcome: "unknown",
-        thea_tutorial_complete: false,
-        jacob_met: false,
         lily_met: false,
         ethan_met: false,
         lily_outcome_delivered: false,
@@ -112,8 +110,6 @@ function dialogue_story_state() {
     if (!is_struct(_state)) return dialogue_story_reset();
     if (!variable_struct_exists(_state, "maya_outcome")) _state.maya_outcome = "unknown";
     if (!variable_struct_exists(_state, "caleb_outcome")) _state.caleb_outcome = "unknown";
-    if (!variable_struct_exists(_state, "thea_tutorial_complete")) _state.thea_tutorial_complete = false;
-    if (!variable_struct_exists(_state, "jacob_met")) _state.jacob_met = false;
     if (!variable_struct_exists(_state, "lily_met")) _state.lily_met = false;
     if (!variable_struct_exists(_state, "ethan_met")) _state.ethan_met = false;
     if (!variable_struct_exists(_state, "lily_outcome_delivered")) _state.lily_outcome_delivered = false;

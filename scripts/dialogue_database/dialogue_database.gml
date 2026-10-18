@@ -36,57 +36,6 @@ function DialogueText(_body, _option_1 = undefined, _option_2 = undefined, _opti
 
 function DialogueDatabase_Create() {
     return {
-		#region thea dialogue
-		thea_root: new DialogueText("Welcome to Riverside Apartments, kid. Or what's left of it. The hurricane really did a number on this place.",
-		new DialogueAction("Continue")),
-		
-		thea_tutorial_1: new DialogueText("Good thing you're here. I know you're new, but we need all the help we can get.",
-		new DialogueAction("Continue")),
-		
-		thea_tutorial_2: new DialogueText("I'm Thea Blackwell, your division supervisor for the day. I was a paramedic for twenty years, so if you need anything, come ask me. But it better be important. There's people here who need your help.",
-		new DialogueAction("Continue")),
-		
-		thea_tutorial_3: new DialogueText("Your job isn't an easy one. Talk to the residents to get an idea of who needs help and where they might be.",
-		new DialogueAction("Continue")),
-		
-		thea_tutorial_4: new DialogueText("Go find people to treat. Be careful. The building isn't exactly stable.",
-		new DialogueAction("Continue")),
-		
-		thea_tutorial_5: new DialogueText("Assess the patient's status and get them stabilized. Rinse and repeat.",
-		new DialogueAction("Continue")),
-		
-		//highlight stress tracker here
-		thea_tutorial_6: new DialogueText("Try not to freak out too much. The more stressed you are, the more likely you are to screw up.",
-		new DialogueAction("Continue")),
-		
-		//highlight timer here
-		thea_tutorial_7: new DialogueText("And remember: time doesn't pause just for you. The longer you spend talking to the residents or treating one patient, the longer someone else might be bleeding out. Use your time wisely.",
-		new DialogueAction("Get to work", true)),
-
-		thea_passive: new DialogueText("Go find people to treat. Be careful. The building isn't exactly stable."),
-		
-		#endregion thea dialogue
-		
-		#region jacob dialogue
-		
-		//implement mechanical tutorial here
-		jacob_root: new DialogueText("Are you a doctor? Please, I need your help.",
-		"How are you feeling?",
-		"Have you seen anyone else who is injured?",
-		"Does anyone else out here need me?",
-		new DialogueAction("Leave Conversation", true)),
-		
-		jacob_tutorial_1: new DialogueText("Ah, a bit better, with you here. My old nerves aren’t built for days like this one. I’ll bet you know just how to handle it, though. I’ll bet you see days like this all the time.",
-		new DialogueAction("Back to questions")),
-		
-		jacob_tutorial_2: new DialogueText("I don’t know. I haven’t seen Maya out here, she’s my neighbor’s daughter. Real sweet, you know, I remember when they all moved in... I hope she’s alright.",
-		new DialogueAction("Back to questions")),
-		
-		jacob_tutorial_3: new DialogueText("Well, shouldn’t you just assume everyone might need you? I suppose if you’re asking my opinion, I think you should check on Ethan, the youngest Schaefer. I’m certainly glad to see him alive and well, but he’s probably a tad frightened.",
-		new DialogueAction("Back to questions")),
-		
-		#endregion jacob dialogue
-		
 		#region lily dialogue
 		
 		lily_root: new DialogueText("Oh my goodness are you a doctor? Please, you have to help my daughter, Maya, she’s still in there, she needs help",

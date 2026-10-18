@@ -1,7 +1,7 @@
 # Dialogue integration
 
-The current `SpriteExampleRoom` contains Thea, Jacob, Lily, and Ethan. The two
-dialogue demo NPCs and their demo branches have been removed from the project.
+The current `SpriteExampleRoom` contains only Lily and Ethan. The unconfirmed
+Thea and Jacob NPCs and their dialogue have been removed from this branch.
 
 ## Controls and flow
 
@@ -14,7 +14,6 @@ dialogue demo NPCs and their demo branches have been removed from the project.
   use their passive line until their patient's outcome is recorded.
 
 The prose for Lily and Ethan follows [the team's prototype dialogue document](https://docs.google.com/document/d/1YAju3ViS2nMNzMgkxq2agfHoPHggw0JTaObwSwaICBs/edit).
-Thea and Jacob use the formal text already in `dialogue_database.gml`.
 Player actions are `DialogueAction` values; spoken responses remain strings.
 
 ## Patient state hook
