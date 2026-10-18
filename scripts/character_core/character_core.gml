@@ -20,10 +20,13 @@ function CharacterConfig(_name, _dialogue_method) constructor {
 
 function character_cell_blocked(_moving_character, _target_x, _target_y) {
     var _wall_map = layer_tilemap_get_id("WorldWalls");
-    var _left = _target_x - 10;
-    var _right = _target_x + 10;
-    var _top = _target_y - 18;
-    var _bottom = _target_y - 4;
+    // Keep the collision footprint inside the destination tile. The player
+    // sprite is taller than the walkable body area, but only the feet/body
+    // footprint should decide whether a narrow passage is open.
+    var _left = _target_x - 8;
+    var _right = _target_x + 8;
+    var _top = _target_y - 8;
+    var _bottom = _target_y + 6;
 
     if (_wall_map != -1) {
         // Check the whole foot/body rectangle. The old direction-dependent

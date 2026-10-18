@@ -1,6 +1,6 @@
 event_inherited();
 image_speed = 0;
-npc_visual_scale = 2.0;
+npc_visual_scale = 1.5;
 
 dialogue_method = function(_speaker) {
     with (_speaker) {
