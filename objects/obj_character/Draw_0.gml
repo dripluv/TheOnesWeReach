@@ -13,7 +13,7 @@ if (sprite_index != -1 && sprite_index != noone) {
 
 if (can_interact && instance_exists(obj_player)) {
     if (point_distance(x, y, obj_player.x, obj_player.y) <= interaction_range) {
-        var _label = "Press E to interact";
+        var _label = display_name + " - Press E to talk";
         var _label_x = x + 12;
         var _label_y = y - 76;
         draw_set_alpha(0.85);

@@ -5,6 +5,13 @@ if (global.toast_time > 0) {
 dialogue_input_consumed = false;
 if (!dialogue_active) exit;
 
+// Escape is an out-of-band action at every stage, including long responses.
+if (keyboard_check_pressed(vk_escape)) {
+    dialogue_input_consumed = true;
+    dialogue_close_and_callback(DialogueResult.CANCEL);
+    exit;
+}
+
 var _seconds = delta_time / 1000000;
 
 switch (dialogue_stage) {
@@ -34,7 +41,7 @@ switch (dialogue_stage) {
                 dialogue_selected_option = 0;
                 dialogue_stage = "CHOICES";
             } else {
-                dialogue_close_and_callback(-1);
+                dialogue_close_and_callback(DialogueResult.AUTO_CLOSE);
                 exit;
             }
         }
@@ -43,7 +50,7 @@ switch (dialogue_stage) {
     case "CHOICES":
         var _count = array_length(dialogue_options);
         if (_count <= 0) {
-            dialogue_close_and_callback(-1);
+            dialogue_close_and_callback(DialogueResult.AUTO_CLOSE);
             exit;
         }
 
@@ -54,7 +61,10 @@ switch (dialogue_stage) {
             dialogue_selected_option = (dialogue_selected_option + 1) mod _count;
         }
         if (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)) {
-            var _result = dialogue_selected_option;
+            var _choice = dialogue_options[dialogue_selected_option];
+            var _result = _choice.closes_conversation
+                ? DialogueResult.ACTION_CLOSE
+                : dialogue_selected_option;
             dialogue_input_consumed = true;
             dialogue_close_and_callback(_result);
             exit;

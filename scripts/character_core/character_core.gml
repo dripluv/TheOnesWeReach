@@ -74,3 +74,57 @@ function dialogue_input_consumed() {
         && instance_exists(global.dialogue_manager)
         && global.dialogue_manager.dialogue_input_consumed;
 }
+
+// Shared progress survives NPC recreation when rooms change. Treatment code
+// should report Maya/Caleb outcomes through dialogue_set_patient_outcome.
+function dialogue_story_reset() {
+    global.dialogue_story_state = {
+        maya_outcome: "unknown",
+        caleb_outcome: "unknown",
+        thea_tutorial_complete: false,
+        jacob_met: false,
+        lily_met: false,
+        ethan_met: false,
+        lily_outcome_delivered: false,
+        ethan_outcome_delivered: false
+    };
+    return global.dialogue_story_state;
+}
+
+function dialogue_story_state() {
+    if (!variable_global_exists("dialogue_story_state")) {
+        return dialogue_story_reset();
+    }
+    return global.dialogue_story_state;
+}
+
+function dialogue_get_patient_outcome(_patient) {
+    var _state = dialogue_story_state();
+    switch (_patient) {
+        case "maya": return _state.maya_outcome;
+        case "caleb": return _state.caleb_outcome;
+    }
+    show_debug_message("DIALOGUE ERROR: unknown patient '" + string(_patient) + "'.");
+    return "unknown";
+}
+
+function dialogue_set_patient_outcome(_patient, _outcome) {
+    if (_outcome != "unknown" && _outcome != "lived" && _outcome != "died") {
+        show_debug_message("DIALOGUE ERROR: invalid patient outcome '" + string(_outcome) + "'.");
+        return false;
+    }
+
+    var _state = dialogue_story_state();
+    switch (_patient) {
+        case "maya":
+            if (_state.maya_outcome != _outcome) _state.lily_outcome_delivered = false;
+            _state.maya_outcome = _outcome;
+            return true;
+        case "caleb":
+            if (_state.caleb_outcome != _outcome) _state.ethan_outcome_delivered = false;
+            _state.caleb_outcome = _outcome;
+            return true;
+    }
+    show_debug_message("DIALOGUE ERROR: unknown patient '" + string(_patient) + "'.");
+    return false;
+}

@@ -1,2 +1,12 @@
-// User Event 1: initial interaction.
-call_dialogue("lily_root", 0.04, 2.0);
+// User Event 1: patient outcome determines the next conversation.
+var _state = dialogue_story_state();
+var _outcome = dialogue_get_patient_outcome("maya");
+if (_outcome == "lived") {
+    call_dialogue(_state.lily_outcome_delivered ? "lily_maya_lived_passive" : "lily_maya_lived", 0.04, 1.0);
+} else if (_outcome == "died") {
+    call_dialogue(_state.lily_outcome_delivered ? "lily_maya_died_passive" : "lily_maya_died", 0.04, 1.0);
+} else if (_state.lily_met) {
+    call_dialogue("lily_root_passive", 0.04, 1.0);
+} else if (call_dialogue("lily_root", 0.04, 1.0)) {
+    _state.lily_met = true;
+}
