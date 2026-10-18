@@ -20,20 +20,27 @@ function CharacterConfig(_name, _dialogue_method) constructor {
 
 function character_cell_blocked(_moving_character, _target_x, _target_y) {
     var _wall_map = layer_tilemap_get_id("WorldWalls");
+    var _left = _target_x - 10;
+    var _right = _target_x + 10;
+    var _top = _target_y - 18;
+    var _bottom = _target_y - 4;
 
-    if (_wall_map != -1
-    && tilemap_get_at_pixel(
-        _wall_map,
-        _target_x,
-        _target_y - ((_target_y > _moving_character.y) ? 17 : 0)
-    ) != 0) {
-        return true;
+    if (_wall_map != -1) {
+        // Check the whole foot/body rectangle. The old direction-dependent
+        // single-point check sampled the previous row when moving down,
+        // which made the player stick to wall edges until backing away.
+        if (tilemap_get_at_pixel(_wall_map, _left, _top) != 0
+        || tilemap_get_at_pixel(_wall_map, _right, _top) != 0
+        || tilemap_get_at_pixel(_wall_map, _left, _bottom) != 0
+        || tilemap_get_at_pixel(_wall_map, _right, _bottom) != 0) {
+            return true;
+        }
     }
 
-    if (collision_rectangle(_target_x - 11, _target_y - 20, _target_x + 11, _target_y - 6, obj_npc, false, true) != noone) return true;
-    if (collision_rectangle(_target_x - 11, _target_y - 20, _target_x + 11, _target_y - 6, obj_debris, false, true) != noone) return true;
-    if (collision_rectangle(_target_x - 11, _target_y - 20, _target_x + 11, _target_y - 6, obj_trashcan, false, true) != noone) return true;
-    if (collision_rectangle(_target_x - 11, _target_y - 20, _target_x + 11, _target_y - 6, obj_grosstrashcan, false, true) != noone) return true;
+    if (collision_rectangle(_left, _top, _right, _bottom, obj_npc, false, true) != noone) return true;
+    if (collision_rectangle(_left, _top, _right, _bottom, obj_debris, false, true) != noone) return true;
+    if (collision_rectangle(_left, _top, _right, _bottom, obj_trashcan, false, true) != noone) return true;
+    if (collision_rectangle(_left, _top, _right, _bottom, obj_grosstrashcan, false, true) != noone) return true;
     return false;
 }
 
