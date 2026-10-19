@@ -13,6 +13,10 @@ if (variable_global_exists("inventory_input_consumed") && global.inventory_input
     exit;
 }
 
+if (tourniquet_minigame_is_active()) {
+    exit;
+}
+
 if (is_moving) {
     var _remaining = point_distance(x, y, target_x, target_y);
     if (_remaining <= move_speed) {

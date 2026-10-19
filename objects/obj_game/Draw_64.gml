@@ -82,6 +82,7 @@ if (stress_hud_visible) {
 // Temporary item inventory. It is drawn before dialogue so a dialogue box can
 // naturally cover it while the player is talking.
 inventory_draw_gui();
+tourniquet_minigame_draw();
 
 if (dialogue_active) {
     var _gui_width = display_get_gui_width();
@@ -191,7 +192,9 @@ if (dialogue_active) {
             var _option = dialogue_options[_i];
             var _prefix = (_i == dialogue_selected_option) ? "> " : "  ";
             var _label = _option.is_action ? "[" + _option.text + "]" : _option.text;
-            draw_set_color((_i == dialogue_selected_option) ? c_yellow : (_option.is_action ? c_ltgray : c_white));
+            draw_set_color(_option.disabled
+                ? make_color_rgb(110, 110, 120)
+                : ((_i == dialogue_selected_option) ? c_yellow : (_option.is_action ? c_ltgray : c_white)));
             draw_text_ext(_text_x, _option_y, _prefix + _label, _line_step, _text_w);
             _option_y += string_height_ext(_prefix + _label, _line_step, _text_w) + 16;
         }

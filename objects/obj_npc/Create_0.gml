@@ -10,6 +10,7 @@ dialogue_method = function(_speaker) {
 can_interact = true;
 config.dialogue_method = dialogue_method;
 config.can_interact = can_interact;
+can_use_tourniquet = true;
 
 dialogue_result_key = "";
 dialogue_choice_index = -1;

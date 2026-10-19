@@ -14,6 +14,7 @@ stress_timer_init();   // idle timer (top-right); keeps running across rooms
 timer_hud_visible = true;
 inventory_init();
 global.inventory_input_consumed = false;
+tourniquet_minigame_init();
 
 dialogue_active = false;
 dialogue_stage = "CLOSED";
@@ -61,6 +62,7 @@ dialogue_apply_choice_stress = function(_key, _index, _option) {
 dialogue_close_and_callback = function(_choice_index) {
     var _owner = dialogue_owner;
     var _key = dialogue_key;
+    var _start_tourniquet = (_choice_index == DialogueResult.TOURNIQUET);
 
     dialogue_active = false;
     dialogue_stage = "CLOSED";
@@ -78,6 +80,10 @@ dialogue_close_and_callback = function(_choice_index) {
         dialogue_chain_owner = _owner;
         _owner.dialogue_result(_key, _choice_index);
         dialogue_chain_owner = noone;
+    }
+
+    if (_start_tourniquet) {
+        tourniquet_minigame_start(_owner);
     }
 };
 
@@ -116,10 +122,30 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
                     text: DialogueDisplayText(_option),
                     is_action: false,
                     closes_conversation: false,
-                    stress: 0
+                    stress: 0,
+                    disabled: false,
+                    treatment_action: false
                 });
             }
         }
+    }
+
+    // Add the temporary treatment action to NPC interaction choices. Outcome
+    // lines that carry a line-level Stress value intentionally remain automatic
+    // so their existing "outcome delivered" callbacks still run.
+    var _is_auto_outcome_line = array_length(_options) == 0
+        && variable_struct_exists(_entry, "stress")
+        && _entry.stress != 0;
+    if (!_is_auto_outcome_line
+    && variable_instance_exists(_owner, "can_use_tourniquet")
+    && _owner.can_use_tourniquet) {
+        var _treatment = new DialogueAction(
+            inventory_has(TOURNIQUET_ITEM_ID) ? "Use Tourniquet" : "Use Tourniquet (need one)",
+            true
+        );
+        _treatment.disabled = !inventory_has(TOURNIQUET_ITEM_ID);
+        _treatment.treatment_action = true;
+        array_push(_options, _treatment);
     }
 
     dialogue_owner = _owner;

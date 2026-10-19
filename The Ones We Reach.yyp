@@ -48,6 +48,7 @@
     {"id":{"name":"character_core","path":"scripts/character_core/character_core.yy",},},
     {"id":{"name":"dialogue_database","path":"scripts/dialogue_database/dialogue_database.yy",},},
     {"id":{"name":"inventory_system","path":"scripts/inventory_system/inventory_system.yy",},},
+    {"id":{"name":"tourniquet_minigame","path":"scripts/tourniquet_minigame/tourniquet_minigame.yy",},},
     {"id":{"name":"shd_silhouette","path":"shaders/shd_silhouette/shd_silhouette.yy",},},
     {"id":{"name":"AmbulanceAnimation","path":"sprites/AmbulanceAnimation/AmbulanceAnimation.yy",},},
     {"id":{"name":"AmbulanceFrame1","path":"sprites/AmbulanceFrame1/AmbulanceFrame1.yy",},},

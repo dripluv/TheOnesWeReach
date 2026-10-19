@@ -72,27 +72,17 @@ function inventory_draw_gui() {
     var _gui_height = display_get_gui_height();
     var _slot_size = 54;
     var _slot_gap = 8;
-    var _padding = 12;
     var _slot_count = max(1, global.inventory_capacity);
-    var _panel_width = _padding * 2 + _slot_count * _slot_size + (_slot_count - 1) * _slot_gap;
-    var _panel_height = 92;
-    var _panel_x = _gui_width - _panel_width - 16;
-    var _panel_y = _gui_height - _panel_height - 16;
+    var _slots_width = _slot_count * _slot_size + (_slot_count - 1) * _slot_gap;
+    var _slots_x = _gui_width - _slots_width - 16;
+    var _slots_y = _gui_height - _slot_size - 16;
 
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
-    draw_set_alpha(0.86);
-    draw_set_color(c_black);
-    draw_roundrect(_panel_x, _panel_y, _panel_x + _panel_width, _panel_y + _panel_height, false);
-    draw_set_alpha(1);
-    draw_set_color(make_color_rgb(200, 170, 90));
-    draw_roundrect(_panel_x, _panel_y, _panel_x + _panel_width, _panel_y + _panel_height, true);
-    draw_set_color(c_white);
-    draw_text(_panel_x + _padding, _panel_y + 8, "INVENTORY");
 
     for (var _i = 0; _i < _slot_count; ++_i) {
-        var _slot_x = _panel_x + _padding + _i * (_slot_size + _slot_gap);
-        var _slot_y = _panel_y + 30;
+        var _slot_x = _slots_x + _i * (_slot_size + _slot_gap);
+        var _slot_y = _slots_y;
         draw_set_color(make_color_rgb(38, 38, 46));
         draw_rectangle(_slot_x, _slot_y, _slot_x + _slot_size, _slot_y + _slot_size, false);
         draw_set_color(make_color_rgb(120, 120, 130));
@@ -118,9 +108,6 @@ function inventory_draw_gui() {
                 draw_set_color(c_white);
                 draw_text(_slot_x + _slot_size - 16, _slot_y + _slot_size - 20, string(_item.count));
             }
-        } else {
-            draw_set_color(make_color_rgb(90, 90, 100));
-            draw_text(_slot_x + 20, _slot_y + 16, "-");
         }
     }
 

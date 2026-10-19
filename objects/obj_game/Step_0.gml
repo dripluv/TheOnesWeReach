@@ -11,7 +11,14 @@ if (global.stress_flash_time > 0) {
 // Idle timer: frozen while dialogue text is typing/holding (player can't act yet),
 // but runs while choices are on screen to push the player to decide.
 stress_timer_update(delta_time / 1000000,
-    dialogue_active && (dialogue_stage == "TYPING" || dialogue_stage == "HOLD"));
+    (dialogue_active && (dialogue_stage == "TYPING" || dialogue_stage == "HOLD"))
+    || tourniquet_minigame_is_active());
+
+if (tourniquet_minigame_is_active()) {
+    dialogue_input_consumed = true;
+    tourniquet_minigame_step(delta_time / 1000000);
+    exit;
+}
 
 dialogue_input_consumed = false;
 if (!dialogue_active) exit;
@@ -69,17 +76,30 @@ switch (dialogue_stage) {
             exit;
         }
 
-        if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))) {
-            dialogue_selected_option = (dialogue_selected_option + _count - 1) mod _count;
-        }
-        if (keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))) {
-            dialogue_selected_option = (dialogue_selected_option + 1) mod _count;
+        var _move = 0;
+        if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))) _move = -1;
+        if (keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))) _move = 1;
+        if (_move != 0) {
+            var _candidate = dialogue_selected_option;
+            for (var _skip = 0; _skip < _count; ++_skip) {
+                _candidate = (_candidate + _move + _count) mod _count;
+                if (!dialogue_options[_candidate].disabled) {
+                    dialogue_selected_option = _candidate;
+                    break;
+                }
+            }
         }
         if (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)) {
             var _choice = dialogue_options[dialogue_selected_option];
+            if (_choice.disabled) {
+                dialogue_input_consumed = true;
+                ui_show_toast("You need a tourniquet first");
+                exit;
+            }
             var _result = _choice.closes_conversation
                 ? DialogueResult.ACTION_CLOSE
                 : dialogue_selected_option;
+            if (_choice.treatment_action) _result = DialogueResult.TOURNIQUET;
             dialogue_input_consumed = true;
             stress_timer_reset(); // making a choice counts as an action
             dialogue_apply_choice_stress(dialogue_key, dialogue_selected_option, _choice);

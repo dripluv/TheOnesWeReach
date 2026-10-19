@@ -94,6 +94,8 @@ function dialogue_story_reset() {
         caleb_outcome: "unknown",
         lily_met: false,
         ethan_met: false,
+        lily_return_to_root_after_treatment: false,
+        ethan_return_to_root_after_treatment: false,
         lily_outcome_delivered: false,
         ethan_outcome_delivered: false
     };
@@ -113,6 +115,8 @@ function dialogue_story_state() {
     if (!variable_struct_exists(_state, "caleb_outcome")) _state.caleb_outcome = "unknown";
     if (!variable_struct_exists(_state, "lily_met")) _state.lily_met = false;
     if (!variable_struct_exists(_state, "ethan_met")) _state.ethan_met = false;
+    if (!variable_struct_exists(_state, "lily_return_to_root_after_treatment")) _state.lily_return_to_root_after_treatment = false;
+    if (!variable_struct_exists(_state, "ethan_return_to_root_after_treatment")) _state.ethan_return_to_root_after_treatment = false;
     if (!variable_struct_exists(_state, "lily_outcome_delivered")) _state.lily_outcome_delivered = false;
     if (!variable_struct_exists(_state, "ethan_outcome_delivered")) _state.ethan_outcome_delivered = false;
     return _state;
@@ -168,7 +172,7 @@ function dialogue_set_patient_outcome(_patient, _outcome) {
 //   stress_set(50);  stress_get();  stress_get_percent();  stress_get_level();
 
 #macro STRESS_MAX              100
-#macro STRESS_START            20
+#macro STRESS_START            40
 #macro STRESS_REPEAT_QUESTION  2    // asking the same dialogue question again (wasting time)
 #macro STRESS_PATIENT_LIVED   -15   // applied by dialogue_set_patient_outcome
 #macro STRESS_PATIENT_DIED     20
