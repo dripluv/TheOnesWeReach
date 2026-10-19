@@ -79,6 +79,10 @@ if (stress_hud_visible) {
     draw_set_color(c_white);
 }
 
+// Temporary item inventory. It is drawn before dialogue so a dialogue box can
+// naturally cover it while the player is talking.
+inventory_draw_gui();
+
 if (dialogue_active) {
     var _gui_width = display_get_gui_width();
     var _gui_height = display_get_gui_height();

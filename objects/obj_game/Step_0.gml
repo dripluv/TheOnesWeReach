@@ -2,6 +2,8 @@ if (global.toast_time > 0) {
     global.toast_time = max(0, global.toast_time - delta_time / 1000000);
 }
 
+global.inventory_input_consumed = false;
+
 if (global.stress_flash_time > 0) {
     global.stress_flash_time = max(0, global.stress_flash_time - delta_time / 1000000);
 }

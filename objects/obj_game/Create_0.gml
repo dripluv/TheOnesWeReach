@@ -12,6 +12,8 @@ global.stress_flash_time = 0;
 stress_hud_visible = true;
 stress_timer_init();   // idle timer (top-right); keeps running across rooms
 timer_hud_visible = true;
+inventory_init();
+global.inventory_input_consumed = false;
 
 dialogue_active = false;
 dialogue_stage = "CLOSED";
