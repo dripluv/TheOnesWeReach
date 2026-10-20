@@ -50,7 +50,7 @@ function DialogueAction(_label, _closes_conversation = false, _stress = 0) const
 function DialogueStress(_entry, _amount) {
     _entry.stress = _amount;
     return _entry;
-}
+} 
 
 function DialogueText(_body, _option_1 = undefined, _option_2 = undefined, _option_3 = undefined, _option_4 = undefined) constructor {
     body = DialogueDisplayText(_body);

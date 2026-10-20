@@ -231,9 +231,9 @@ function stress_reset() {
 // player does something meaningful. Use stress_timer_pause(true) during
 // cutscenes or menus (and false to resume).
 
-#macro STRESS_IDLE_GRACE          15     // seconds of no action before stress starts rising
-#macro STRESS_IDLE_INTERVAL       3      // seconds between each stress tick after that
-#macro STRESS_IDLE_AMOUNT         1      // stress added per tick
+#macro STRESS_IDLE_GRACE          10     // seconds of no action before stress starts rising
+#macro STRESS_IDLE_INTERVAL       2      // seconds between each stress tick after that
+#macro STRESS_IDLE_AMOUNT         2      // stress added per tick
 #macro STRESS_IDLE_RESET_ON_MOVE  false  // true = walking counts as an action
 
 function stress_timer_init() {

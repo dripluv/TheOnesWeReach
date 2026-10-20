@@ -172,16 +172,16 @@ function tourniquet_minigame_finish() {
         _state.grade = "Failed";
         // Failed treatment adds a small amount of stress in the existing
         // project convention; the consumed item is not restored.
-        stress_increase(5, "tourniquet treatment failed");
+        stress_increase(20, "tourniquet treatment failed");
     } else if (_state.total_score >= 90) {
         _state.grade = "Excellent";
-        stress_reduce(15, "excellent tourniquet treatment");
+        stress_reduce(50, "excellent tourniquet treatment");
     } else if (_state.total_score >= 75) {
         _state.grade = "Good";
-        stress_reduce(10, "good tourniquet treatment");
+        stress_reduce(30, "good tourniquet treatment");
     } else {
         _state.grade = "Acceptable";
-        stress_reduce(5, "acceptable tourniquet treatment");
+        stress_reduce(15, "acceptable tourniquet treatment");
     }
 
     if (!_state.item_consumed) {
@@ -294,11 +294,11 @@ function tourniquet_minigame_step(_seconds) {
             if (_pressed == _expected) {
                 var _growth_spread = lerp(0.06, 0.20, _instability);
                 var _growth = tourniquet_minigame_force_growth()
-                    * random_range(1 - _growth_spread, 1 + _growth_spread);
+                    * random_range(.2 - _growth_spread, .2 + _growth_spread);
                 _state.force = clamp(_state.force + _growth, 0, 1);
                 _state.sequence_index = (_state.sequence_index + 1) mod array_length(_state.sequence);
             } else {
-                // Wrong keys only reduce a little force, as agreed.
+                // Wrong keys only reduce a little force
                 _state.force = max(0, _state.force - 0.06);
             }
             stress_timer_reset();
