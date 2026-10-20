@@ -13,9 +13,11 @@ if (dialogue_choice_index == DialogueResult.TOURNIQUET) {
 switch (dialogue_result_key) {
     case "ethan_root":
         switch (dialogue_choice_index) {
-            case 0: call_dialogue("ethan_root_1", 0.04, 1.0); break;
-            case 1: call_dialogue("ethan_root_2", 0.04, 1.0); break;
-            case 2: call_dialogue("ethan_root_3", 0.04, 1.0); break;
+			
+			// First float is text read speed and second is on screen pause
+            case 0: call_dialogue("ethan_root_1", 0.04, 3.0); break;
+            case 1: call_dialogue("ethan_root_2", 0.04, 3.0); break;
+            case 2: call_dialogue("ethan_root_3", 0.04, 3.0); break;
         }
         break;
     case "ethan_root_1":
@@ -24,22 +26,22 @@ switch (dialogue_result_key) {
         if (dialogue_choice_index == 0) call_dialogue("ethan_root", 0.04, 0, false);
         break;
     case "ethan_root_3":
-        if (dialogue_choice_index == 0) call_dialogue("ethan_root_3_response", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("ethan_root_3_response", 0.04, 3.0);
         break;
     case "ethan_caleb_lived":
-        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_lived_1", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_lived_1", 0.04, 3.0);
         break;
     case "ethan_caleb_lived_1":
-        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_lived_2", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_lived_2", 0.04, 3.0);
         break;
     case "ethan_caleb_lived_2":
-        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_lived_3", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_lived_3", 0.04, 3.0);
         break;
     case "ethan_caleb_died":
-        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_died_1", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_died_1", 0.04, 3.0);
         break;
     case "ethan_caleb_died_1":
-        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_died_2", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_died_2", 0.04, 3.0);
         break;
     case "ethan_caleb_lived_3":
     case "ethan_caleb_died_2":
