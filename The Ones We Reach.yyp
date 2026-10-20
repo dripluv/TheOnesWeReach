@@ -10,14 +10,13 @@
   },
   "defaultScriptType":0,
   "Folders":[
+<<<<<<<< HEAD:TheOnesWeReach.yyp
+========
     {"$GMFolder":"","%Name":"Actors","folderPath":"folders/Actors.yy","name":"Actors","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Objects","folderPath":"folders/Objects.yy","name":"Objects","resourceType":"GMFolder","resourceVersion":"2.0",},
+>>>>>>>> dialogue-fixes-10-17:The Ones We Reach.yyp
     {"$GMFolder":"","%Name":"RawSprites","folderPath":"folders/RawSprites.yy","name":"RawSprites","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Characters","folderPath":"folders/RawSprites/Characters.yy","name":"Characters","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"FullCharacters","folderPath":"folders/RawSprites/Characters/FullCharacters.yy","name":"FullCharacters","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"WorldCharacters","folderPath":"folders/RawSprites/Characters/WorldCharacters.yy","name":"WorldCharacters","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Objects","folderPath":"folders/RawSprites/Objects.yy","name":"Objects","resourceType":"GMFolder","resourceVersion":"2.0",},
-    {"$GMFolder":"","%Name":"Ambulance","folderPath":"folders/RawSprites/Objects/Ambulance.yy","name":"Ambulance","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"World","folderPath":"folders/RawSprites/World.yy","name":"World","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Scripts","folderPath":"folders/Scripts.yy","name":"Scripts","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Shaders","folderPath":"folders/Shaders.yy","name":"Shaders","resourceType":"GMFolder","resourceVersion":"2.0",},
@@ -32,6 +31,8 @@
   },
   "name":"The Ones We Reach",
   "resources":[
+<<<<<<<< HEAD:TheOnesWeReach.yyp
+========
     {"id":{"name":"obj_camera","path":"objects/obj_camera/obj_camera.yy",},},
     {"id":{"name":"obj_character","path":"objects/obj_character/obj_character.yy",},},
     {"id":{"name":"obj_debris","path":"objects/obj_debris/obj_debris.yy",},},
@@ -63,15 +64,13 @@
     {"id":{"name":"Car3alt","path":"sprites/Car3alt/Car3alt.yy",},},
     {"id":{"name":"CaraltOUTLINE","path":"sprites/CaraltOUTLINE/CaraltOUTLINE.yy",},},
     {"id":{"name":"CarOUTLINE","path":"sprites/CarOUTLINE/CarOUTLINE.yy",},},
+>>>>>>>> dialogue-fixes-10-17:The Ones We Reach.yyp
     {"id":{"name":"ConcreteFloorTileMap","path":"sprites/ConcreteFloorTileMap/ConcreteFloorTileMap.yy",},},
     {"id":{"name":"concretetilesetFIXED","path":"sprites/concretetilesetFIXED/concretetilesetFIXED.yy",},},
     {"id":{"name":"Debris1","path":"sprites/Debris1/Debris1.yy",},},
-    {"id":{"name":"Debris1OUTLINE","path":"sprites/Debris1OUTLINE/Debris1OUTLINE.yy",},},
-    {"id":{"name":"FallenPalm","path":"sprites/FallenPalm/FallenPalm.yy",},},
-    {"id":{"name":"FallenPalm2","path":"sprites/FallenPalm2/FallenPalm2.yy",},},
-    {"id":{"name":"FallenPalm2OUTLINE","path":"sprites/FallenPalm2OUTLINE/FallenPalm2OUTLINE.yy",},},
-    {"id":{"name":"FallenPalmOUTLINE","path":"sprites/FallenPalmOUTLINE/FallenPalmOUTLINE.yy",},},
     {"id":{"name":"grosstrashcan","path":"sprites/grosstrashcan/grosstrashcan.yy",},},
+<<<<<<<< HEAD:TheOnesWeReach.yyp
+========
     {"id":{"name":"grosstrashcanOUTLINE","path":"sprites/grosstrashcanOUTLINE/grosstrashcanOUTLINE.yy",},},
     {"id":{"name":"OutsideTileMap","path":"sprites/OutsideTileMap/OutsideTileMap.yy",},},
     {"id":{"name":"PalmTrashLarge1","path":"sprites/PalmTrashLarge1/PalmTrashLarge1.yy",},},
@@ -130,16 +129,22 @@
     {"id":{"name":"spr_player_right_walk","path":"sprites/spr_player_right_walk/spr_player_right_walk.yy",},},
     {"id":{"name":"spr_player_up_idle","path":"sprites/spr_player_up_idle/spr_player_up_idle.yy",},},
     {"id":{"name":"spr_player_up_walk","path":"sprites/spr_player_up_walk/spr_player_up_walk.yy",},},
+>>>>>>>> dialogue-fixes-10-17:The Ones We Reach.yyp
     {"id":{"name":"trashcan","path":"sprites/trashcan/trashcan.yy",},},
-    {"id":{"name":"trashcanOUTLINE","path":"sprites/trashcanOUTLINE/trashcanOUTLINE.yy",},},
     {"id":{"name":"ts_concretefloors","path":"tilesets/ts_concretefloors/ts_concretefloors.yy",},},
     {"id":{"name":"ts_concretewalls","path":"tilesets/ts_concretewalls/ts_concretewalls.yy",},},
+    {"id":{"name":"Rm_Tutorial","path":"rooms/Rm_Tutorial/Rm_Tutorial.yy",},},
+    {"id":{"name":"Ground_Placeholder","path":"sprites/Ground_Placeholder/Ground_Placeholder.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",
   "RoomOrderNodes":[
+<<<<<<<< HEAD:TheOnesWeReach.yyp
+    {"roomId":{"name":"Rm_Tutorial","path":"rooms/Rm_Tutorial/Rm_Tutorial.yy",},},
+========
     {"roomId":{"name":"SpriteExampleRoom","path":"rooms/SpriteExampleRoom/SpriteExampleRoom.yy",},},
     {"roomId":{"name":"Room1","path":"rooms/Room1/Room1.yy",},},
+>>>>>>>> dialogue-fixes-10-17:The Ones We Reach.yyp
   ],
   "templateType":"game",
   "TextureGroups":[
