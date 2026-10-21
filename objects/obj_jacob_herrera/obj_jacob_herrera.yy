@@ -35,8 +35,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"person1",
-    "path":"sprites/person1/person1.yy",
+    "name":"person2",
+    "path":"sprites/person2/person2.yy",
   },
   "spriteMaskId":null,
   "visible":true,

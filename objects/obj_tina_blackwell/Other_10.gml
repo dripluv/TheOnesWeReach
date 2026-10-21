@@ -32,5 +32,13 @@ switch (dialogue_result_key) {
 	case "tina_tutorial_6":
         if (dialogue_choice_index == 0) call_dialogue("tina_tutorial_7", 0.04, 2.0);
         break;
+	
+	case "tina_repeat_prompt":
+		switch (dialogue_choice_index) {
+            case 0: call_dialogue("tina_root", 0.04, 1.0); break;
+            
+        }
+        break;
+		
 
 }

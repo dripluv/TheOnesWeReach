@@ -22,4 +22,6 @@ switch (dialogue_result_key) {
     case "jacob_tutorial_1":
 	case "jacob_tutorial_2":
 	case "jacob_tutorial_3":
+	if (dialogue_choice_index == 0) call_dialogue("jacob_root", 0.04, 0, false);
+        break;
 }

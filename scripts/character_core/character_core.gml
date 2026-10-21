@@ -90,7 +90,7 @@ function dialogue_input_consumed() {
 // should report Maya/Caleb outcomes through dialogue_set_patient_outcome.
 function dialogue_story_reset() {
     global.dialogue_story_state = {
-        maya_outcome: "unknown",
+		maya_outcome: "unknown",
         caleb_outcome: "unknown",
         lily_met: false,
         ethan_met: false,

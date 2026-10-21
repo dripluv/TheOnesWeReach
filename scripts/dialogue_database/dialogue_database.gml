@@ -91,9 +91,7 @@ function DialogueDatabase_Create() {
 		tina_tutorial_7: new DialogueText("And remember: time doesn't pause just for you. The longer you spend talking to the residents or treating one patient, the longer someone else might be bleeding out. Use your time wisely.",
 		"Get to work"),
 		
-		tina_repeat_prompt: new DialogueText("Do you want me to repeat your instructions?", "Yes", "No,"),
-		
-		tina_passive: new DialogueText("Get back to work."),
+		tina_repeat_prompt: new DialogueText("Do you want me to repeat your instructions?", "Yes", new DialogueAction("Get back to work", true)),
 		
 		#endregion tina dialogue
 		
@@ -101,18 +99,19 @@ function DialogueDatabase_Create() {
 		
 		//implement mechanical tutorial here
 		jacob_root: new DialogueText("Are you a doctor? Please, I need your help.",
-		"How are you feeling?",
-		"Have you seen anyone else who is injured?",
-		"Does anyone else out here need me?"),
+		new DialogueOption("How are you feeling?", 2), // wasted time
+		new DialogueOption("Have you seen anyone else who is injured?", 2), // wasted time
+		new DialogueOption("Does anyone else out here need me?", 3), // wasted time and he implied you aren't doing enough
+		new DialogueAction("Get back to work", true)),
 		
 		jacob_tutorial_1: new DialogueText("Ah, a bit better, with you here. My old nerves aren’t built for days like this one. I’ll bet you know just how to handle it, though. I’ll bet you see days like this all the time.",
-		"Return"),
+		new DialogueAction("Back to questions")),
 		
 		jacob_tutorial_2: new DialogueText("I don’t know. I haven’t seen Maya out here, she’s my neighbor’s daughter. Real sweet, you know, I remember when they all moved in... I hope she’s alright.",
-		"Return"),
+		new DialogueAction("Back to questions")),
 		
 		jacob_tutorial_3: new DialogueText("Well, shouldn’t you just assume everyone might need you? I suppose if you’re asking my opinion, I think you should check on Ethan, the youngest Schaefer. I’m certainly glad to see him alive and well, but he’s probably a tad frightened.",
-		"Return"),
+		new DialogueAction("Back to questions")),
 		
 		#endregion jacob dialogue
 
@@ -123,7 +122,7 @@ function DialogueDatabase_Create() {
 		new DialogueOption("Do you know where she is?", -3),          // useful lead
 		new DialogueOption("Do you know what happened to her?", 3),   // she doesn't know - wasted time
 		new DialogueOption("Are you alright?", 2),                    // she's fine, wants you to go
-		new DialogueAction("Leave Conversation", true)),
+		new DialogueAction("Get back to work", true)),
 		
 		lily_root_1: new DialogueText("I, I don’t know, she just left the apartment to go see Ethan— I don’t know if she made it there. To the Schaefer apartment, I mean. She might still be in the hallway. I don’t even know if she made it to the elevator. Please, I need to know if she’s okay.",
 		new DialogueAction("Back to questions")),
@@ -164,7 +163,7 @@ function DialogueDatabase_Create() {
 		new DialogueOption("Are you alright?", 2),                          // he's fine - wasted time
 		new DialogueOption("Do you know where I can find Maya Nguyen?", 3), // he doesn't know
 		new DialogueOption("Is there anyone you’re looking for?", -2),      // gets you to Caleb
-		new DialogueAction("Leave Conversation", true)),
+		new DialogueAction("Get back to work", true)),
 		
 		ethan_root_1: new DialogueText("I’m FINE. It’s Caleb who needs help!",
 		new DialogueAction("Back to questions")),
