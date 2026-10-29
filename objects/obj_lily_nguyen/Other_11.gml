@@ -7,9 +7,9 @@ if (_outcome == "lived") {
     call_dialogue(_state.lily_outcome_delivered ? "lily_maya_died_passive" : "lily_maya_died", 0.04, 1.0);
 } else if (_state.lily_return_to_root_after_treatment) {
     _state.lily_return_to_root_after_treatment = false;
-    call_dialogue("lily_root", 0.04, 1.0);
+    call_dialogue("lily_root", 0.03, 1.5);
 } else if (_state.lily_met) {
-    call_dialogue("lily_root_passive", 0.04, 1.0);
-} else if (call_dialogue("lily_root", 0.04, 1.0)) {
+    call_dialogue("lily_root_passive", 0.03, 1.0);
+} else if (call_dialogue("lily_root", 0.03, 1.5)) {
     _state.lily_met = true;
 }

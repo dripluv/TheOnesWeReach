@@ -13,27 +13,27 @@ if (dialogue_choice_index == DialogueResult.TOURNIQUET) {
 switch (dialogue_result_key) {
     case "lily_root":
         switch (dialogue_choice_index) {
-            case 0: call_dialogue("lily_root_1", 0.04, 1.0); break;
-            case 1: call_dialogue("lily_root_2", 0.04, 1.0); break;
-            case 2: call_dialogue("lily_root_3", 0.04, 1.0); break;
+            case 0: call_dialogue("lily_root_1", 0.025, 1.5); break;
+            case 1: call_dialogue("lily_root_2", 0.03, 1.5); break;
+            case 2: call_dialogue("lily_root_3", 0.03, 1.5); break;
         }
         break;
     case "lily_root_1":
     case "lily_root_2":
     case "lily_root_3":
-        if (dialogue_choice_index == 0) call_dialogue("lily_root", 0.04, 0, false);
+        if (dialogue_choice_index == 0) call_dialogue("lily_root", 0.03, 0, false);
         break;
     case "lily_maya_lived":
-        if (dialogue_choice_index == 0) call_dialogue("lily_maya_lived_1", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("lily_maya_lived_1", 0.03, 1.5);
         break;
     case "lily_maya_lived_1":
-        if (dialogue_choice_index == 0) call_dialogue("lily_maya_lived_2", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("lily_maya_lived_2", 0.03, 1.5);
         break;
     case "lily_maya_died":
-        if (dialogue_choice_index == 0) call_dialogue("lily_maya_died_1", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("lily_maya_died_1", 0.03, 1.5);
         break;
     case "lily_maya_died_1":
-        if (dialogue_choice_index == 0) call_dialogue("lily_maya_died_2", 0.04, 1.0);
+        if (dialogue_choice_index == 0) call_dialogue("lily_maya_died_2", 0.03, 1.5);
         break;
     case "lily_maya_lived_2":
     case "lily_maya_died_2":

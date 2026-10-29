@@ -117,7 +117,7 @@ function DialogueDatabase_Create() {
 
 		
 		#region lily dialogue
-		
+		// lily conversation 1
 		lily_root: new DialogueText("Oh my goodness are you a doctor? Please, you have to help my daughter, Maya, she’s still in there, she needs help",
 		new DialogueOption("Do you know where she is?", -3),          // useful lead
 		new DialogueOption("Do you know what happened to her?", 3),   // she doesn't know - wasted time
@@ -135,6 +135,7 @@ function DialogueDatabase_Create() {
 		
 		lily_root_passive: new DialogueText("Please, you have to help my daughter."),
 		
+		//lily conversation 2
 		lily_maya_lived: new DialogueText("You’re back! Is she okay? Is Maya okay?",
 		new DialogueOption("She’ll be alright. I got her stabilized.", -5)),
 		
@@ -159,6 +160,7 @@ function DialogueDatabase_Create() {
 		
 		#region ethan dialogue
 		
+		//ethan conversation 1
 		ethan_root: new DialogueText("Why won’t any of you DO SOMETHING?",
 		new DialogueOption("Are you alright?", 2),                          // he's fine - wasted time
 		new DialogueOption("Do you know where I can find Maya Nguyen?", 3), // he doesn't know
@@ -179,6 +181,7 @@ function DialogueDatabase_Create() {
 		
 		ethan_root_passive: new DialogueText("Why aren’t you going to help my brother?"),
 		
+		//ethan conversation 2
 		ethan_caleb_lived: new DialogueText("Is Caleb ok?",
 		"He’s stable. Once we get him to the hospital, we’ll have a better idea of his chances."),
 		

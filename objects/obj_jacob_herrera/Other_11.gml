@@ -14,4 +14,4 @@
 //    _state.lily_met = true;
 //}
 
-call_dialogue("jacob_root", 0.04, 1.0);
+call_dialogue("jacob_root", 0.06, 1.0);
