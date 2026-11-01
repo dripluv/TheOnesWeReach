@@ -145,6 +145,21 @@ function dialogue_set_patient_outcome(_patient, _outcome) {
         if (_outcome == "lived") stress_add(STRESS_PATIENT_LIVED, _patient + " lived");
         if (_outcome == "died")  stress_add(STRESS_PATIENT_DIED, _patient + " died");
     }
+    // To-do: the rescue is over either way; next, tell the family.
+    if (_outcome != "unknown") {
+        switch (_patient) {
+            case "maya":
+                todo_complete("find_tourniquet", false);
+                todo_complete("save_maya");
+                todo_add("tell_lily", "Tell Lily what happened to Maya");
+                break;
+            case "caleb":
+                todo_complete("find_tourniquet", false);
+                todo_complete("save_caleb");
+                todo_add("tell_ethan", "Tell Ethan what happened to Caleb");
+                break;
+        }
+    }
     switch (_patient) {
         case "maya":
             if (_state.maya_outcome != _outcome) _state.lily_outcome_delivered = false;
@@ -276,5 +291,262 @@ function stress_timer_update(_seconds, _hold = false) {
 function stress_timer_get_idle_percent() {
     stress_timer_init();
     return clamp(global.stress_idle_time / max(0.01, STRESS_IDLE_GRACE), 0, 1);
+}
+#endregion
+
+
+#region Mouse hover + click interaction
+// Anything the player can click on (NPCs, floor pickups) needs:
+//   - get_hover_bounds()  method returning [left, top, right, bottom] in room space
+//   - interact()          method that runs when it's clicked while in range
+//   - interaction_range   how close the player must be for a click to work
+// obj_player calls interact_hover_update() every step; Draw events ask
+// interact_is_hovered(id) to decide whether to draw the highlight outline.
+// To make a new object clickable, add it to INTERACTABLE_TYPES below.
+
+#macro INTERACTABLE_TYPES    [obj_character, obj_item_pickup]
+#macro HIGHLIGHT_OUTLINE_PX  2   // outline thickness in pixels
+
+function interact_hover_update() {
+    global.hover_target = noone;
+    if (dialogue_is_active() || tourniquet_minigame_is_active() || breakdown_is_active()) return noone;
+    if (todo_mouse_over_ui()) return noone; // mouse is on the to-do tab/clipboard
+
+    var _mx = mouse_x;
+    var _my = mouse_y;
+    var _best = noone;
+    var _best_depth = infinity;
+    var _types = INTERACTABLE_TYPES;
+
+    for (var _t = 0; _t < array_length(_types); ++_t) {
+        with (_types[_t]) {
+            if (variable_instance_exists(id, "can_interact") && !can_interact) continue;
+            if (!variable_instance_exists(id, "get_hover_bounds")) continue;
+            var _b = get_hover_bounds();
+            if (_mx >= _b[0] && _mx <= _b[2] && _my >= _b[1] && _my <= _b[3]) {
+                // Lowest depth is drawn on top, so it wins overlapping hovers.
+                if (depth < _best_depth) {
+                    _best_depth = depth;
+                    _best = id;
+                }
+            }
+        }
+    }
+
+    global.hover_target = _best;
+    return _best;
+}
+
+function interact_is_hovered(_inst) {
+    return variable_global_exists("hover_target")
+        && global.hover_target != noone
+        && global.hover_target == _inst;
+}
+
+function interact_in_range(_target, _player) {
+    if (!instance_exists(_target) || !instance_exists(_player)) return false;
+    return point_distance(_target.x, _target.y, _player.x, _player.y) <= _target.interaction_range;
+}
+
+// Draws a yellow outline around a sprite (drawn underneath the real sprite).
+function draw_sprite_highlight(_sprite, _subimg, _x, _y, _xscale, _yscale) {
+    var _o = HIGHLIGHT_OUTLINE_PX;
+    shader_set(shd_silhouette);
+    draw_sprite_ext(_sprite, _subimg, _x - _o, _y,      _xscale, _yscale, 0, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x + _o, _y,      _xscale, _yscale, 0, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x,      _y - _o, _xscale, _yscale, 0, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x,      _y + _o, _xscale, _yscale, 0, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x - _o, _y - _o, _xscale, _yscale, 0, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x + _o, _y - _o, _xscale, _yscale, 0, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x - _o, _y + _o, _xscale, _yscale, 0, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x + _o, _y + _o, _xscale, _yscale, 0, c_white, 1);
+    shader_reset();
+}
+#endregion
+
+
+#region Stress effects (fuzzy dialogue, slow movement)
+// Every effect ramps from 0 at its START percent to full strength at 100% stress.
+// Tweak these numbers to tune how stress feels.
+
+#macro STRESS_FUZZ_START        0.50  // NPC dialogue starts getting fuzzy at 50% stress
+#macro STRESS_FUZZ_MAX_SCRAMBLE 0.30  // at max stress, up to 30% of letters are scrambled
+#macro STRESS_FUZZ_MAX_GHOST    0.55  // opacity of the blurry "double vision" copy at max
+#macro STRESS_FUZZ_REFRESH      0.12  // seconds between scramble flickers
+
+#macro STRESS_SLOW_START        0.40  // player starts slowing at 40% stress
+#macro STRESS_SLOW_MIN_MULT     0.45  // at max stress the player moves at 45% speed
+
+// 0..1 ramp for an effect that begins at _start (fraction of max stress).
+function stress_effect_amount(_start) {
+    return clamp((stress_get_percent() - _start) / max(0.01, 1 - _start), 0, 1);
+}
+
+function stress_fuzz_amount() { return stress_effect_amount(STRESS_FUZZ_START); }
+
+// Movement multiplier: 1 = normal speed, STRESS_SLOW_MIN_MULT at max stress.
+function stress_move_multiplier() {
+    return lerp(1, STRESS_SLOW_MIN_MULT, stress_effect_amount(STRESS_SLOW_START));
+}
+
+// Returns _text with some letters swapped for noise, more as stress rises.
+// Spaces/newlines/punctuation are kept so word wrapping doesn't jump around.
+function stress_fuzz_text(_text) {
+    var _amount = stress_fuzz_amount();
+    if (_amount <= 0) return _text;
+
+    var _chance = _amount * STRESS_FUZZ_MAX_SCRAMBLE;
+    var _noise = "abcdefghijklmnopqrstuvwxyz#%&?~";
+    var _noise_len = string_length(_noise);
+    var _tick = floor(current_time / (STRESS_FUZZ_REFRESH * 1000));
+    var _out = "";
+    var _len = string_length(_text);
+
+    for (var _i = 1; _i <= _len; ++_i) {
+        var _ch = string_char_at(_text, _i);
+        var _is_letter = string_lettersdigits(_ch) != "";
+        // Cheap deterministic hash so letters flicker per tick, not every frame.
+        var _h = ((_i * 7919 + _tick * 104729) mod 10007) / 10007;
+        if (_is_letter && _h < _chance) {
+            var _pick = 1 + ((_i * 31 + _tick * 17) mod _noise_len);
+            _out += string_char_at(_noise, _pick);
+        } else {
+            _out += _ch;
+        }
+    }
+    return _out;
+}
+
+// Draws NPC dialogue text with stress fuzz (scrambled letters + blurry ghost copy).
+function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w) {
+    var _amount = stress_fuzz_amount();
+    if (_amount <= 0) {
+        draw_text_ext(_x, _y, _text, _sep, _w);
+        return;
+    }
+    var _fuzzed = stress_fuzz_text(_text);
+    var _wobble = current_time / 180;
+    var _off = 1 + _amount * 3;
+    var _old_alpha = draw_get_alpha();
+    var _old_col = draw_get_color();
+
+    // Blurry ghost copies that drift around the real text.
+    draw_set_alpha(_old_alpha * STRESS_FUZZ_MAX_GHOST * _amount);
+    draw_set_color(merge_colour(_old_col, make_color_rgb(255, 120, 120), _amount * 0.5));
+    draw_text_ext(_x + sin(_wobble) * _off, _y + cos(_wobble * 1.3) * _off * 0.5, _fuzzed, _sep, _w);
+    draw_text_ext(_x - sin(_wobble * 0.8) * _off, _y - cos(_wobble) * _off * 0.5, _fuzzed, _sep, _w);
+
+    draw_set_alpha(_old_alpha);
+    draw_set_color(_old_col);
+    draw_text_ext(_x, _y, _fuzzed, _sep, _w);
+}
+#endregion
+
+
+#region Breakdown (stress maxed out)
+// When stress hits STRESS_MAX the player freezes, any conversation is cut off,
+// and the breakdown cutscene plays. When it finishes, stress resets to
+// STRESS_BREAKDOWN_RESET. If the tourniquet minigame is running, the
+// breakdown waits until it ends.
+//
+// FOR ARTISTS - three ways to plug in the real cutscene:
+//   1. Player animation: make a sprite named  spr_player_breakdown.
+//      obj_player plays it automatically while the breakdown is active.
+//   2. Full-screen art / overlay: replace the body of breakdown_draw_gui().
+//   3. Longer/shorter scene: change BREAKDOWN_DURATION, or call
+//      breakdown_finish() yourself when your sequence/animation is done
+//      (and set BREAKDOWN_DURATION very high so the timer doesn't end it first).
+
+#macro STRESS_BREAKDOWN_RESET  50    // stress after a breakdown (middle of the bar)
+#macro BREAKDOWN_DURATION      4.0   // seconds the placeholder cutscene lasts
+
+function breakdown_init() {
+    if (!variable_global_exists("breakdown_active")) global.breakdown_active = false;
+    if (!variable_global_exists("breakdown_time")) global.breakdown_time = 0;
+}
+
+function breakdown_is_active() {
+    breakdown_init();
+    return global.breakdown_active;
+}
+
+// 0..1 progress through the cutscene (handy for fades in the draw code).
+function breakdown_progress() {
+    breakdown_init();
+    return clamp(global.breakdown_time / max(0.01, BREAKDOWN_DURATION), 0, 1);
+}
+
+function breakdown_start() {
+    breakdown_init();
+    if (global.breakdown_active) return;
+    // Cut off any conversation. NPCs ignore CANCEL, so story state is untouched.
+    if (variable_global_exists("dialogue_manager") && instance_exists(global.dialogue_manager)
+    && global.dialogue_manager.dialogue_active) {
+        global.dialogue_manager.dialogue_close_and_callback(DialogueResult.CANCEL);
+    }
+    global.breakdown_active = true;
+    global.breakdown_time = 0;
+    show_debug_message("BREAKDOWN started (stress maxed)");
+}
+
+function breakdown_finish() {
+    breakdown_init();
+    if (!global.breakdown_active) return;
+    global.breakdown_active = false;
+    global.breakdown_time = 0;
+    stress_set(STRESS_BREAKDOWN_RESET, "breakdown recovery");
+    stress_timer_reset();
+    show_debug_message("BREAKDOWN finished");
+}
+
+// Called every step by obj_game. Starts the breakdown when stress maxes out.
+function breakdown_update(_seconds) {
+    breakdown_init();
+    if (!global.breakdown_active) {
+        if (stress_get() >= STRESS_MAX && !tourniquet_minigame_is_active()) {
+            breakdown_start();
+        }
+        return;
+    }
+    global.breakdown_time += _seconds;
+    if (global.breakdown_time >= BREAKDOWN_DURATION) breakdown_finish();
+}
+
+// PLACEHOLDER cutscene drawn on the GUI layer. Artists: replace this.
+function breakdown_draw_gui() {
+    if (!breakdown_is_active()) return;
+    var _w = display_get_gui_width();
+    var _h = display_get_gui_height();
+    var _p = breakdown_progress();
+    // Fade in quickly, hold, fade out at the end.
+    var _fade = min(1, _p * 5, (1 - _p) * 4);
+    var _pulse = 0.5 + 0.5 * sin(current_time / 140);
+
+    draw_set_alpha(0.55 * _fade);
+    draw_set_color(c_black);
+    draw_rectangle(0, 0, _w, _h, false);
+    // Red edges that pulse like a heartbeat.
+    var _edge = 60 + _pulse * 40;
+    draw_set_alpha((0.35 + 0.25 * _pulse) * _fade);
+    draw_set_color(make_color_rgb(140, 0, 0));
+    draw_rectangle(0, 0, _w, _edge, false);
+    draw_rectangle(0, _h - _edge, _w, _h, false);
+    draw_rectangle(0, 0, _edge, _h, false);
+    draw_rectangle(_w - _edge, 0, _w, _h, false);
+
+    draw_set_alpha(_fade);
+    draw_set_color(c_white);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    var _shake = 3 * _pulse;
+    draw_text(_w * 0.5 + irandom_range(-_shake, _shake), _h * 0.5 + irandom_range(-_shake, _shake),
+        "I can't... I can't do this.");
+    draw_set_color(c_ltgray);
+    draw_text(_w * 0.5, _h * 0.5 + 32, "[ breakdown cutscene placeholder ]");
+
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 #endregion

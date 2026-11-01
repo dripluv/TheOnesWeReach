@@ -1,4 +1,5 @@
 // User Event 1: patient outcome determines the next conversation.
+
 //var _state = dialogue_story_state();
 //var _outcome = dialogue_get_patient_outcome("maya");
 //if (_outcome == "lived") {

@@ -1,7 +1,12 @@
 if (global.toast_time > 0 && global.toast_text != "") {
     var _padding = 8;
     var _right = display_get_gui_width() - 12;
-    var _top = 52; // below the clock
+    var _top = TODO_TAB_Y + TODO_TAB_H + 8; // below the clock and the to-do tab
+    // Slide left of the clipboard while it's open so they don't overlap.
+    if (global.todo_anim > 0 && todo_ui_visible()) {
+        var _todo_rect = todo_panel_rect();
+        _right = _todo_rect[0] - 12;
+    }
     var _width = string_width(global.toast_text) + _padding * 2;
     var _height = string_height(global.toast_text) + _padding * 2;
     draw_set_alpha(0.88);
@@ -78,6 +83,9 @@ if (stress_hud_visible) {
     draw_set_alpha(1);
     draw_set_color(c_white);
 }
+
+// To-do tab + clipboard (top right, under the clock).
+todo_draw_gui();
 
 // Temporary item inventory. It is drawn before dialogue so a dialogue box can
 // naturally cover it while the player is talking.
@@ -180,7 +188,8 @@ if (dialogue_active) {
     draw_set_color(c_white);
     if (dialogue_stage == "TYPING" || dialogue_stage == "HOLD") {
         var _visible_text = string_copy(dialogue_entry.body, 1, dialogue_reveal_count);
-        draw_text_ext(_text_x, _content_y, _visible_text, _line_step, _text_w);
+        // NPC lines get fuzzier as stress rises (see "Stress effects" in character_core).
+        draw_text_stress_fuzzy(_text_x, _content_y, _visible_text, _line_step, _text_w);
     } else if (dialogue_stage == "CHOICES") {
         var _option_y = _content_y;
         if (!dialogue_show_body) {
@@ -188,15 +197,29 @@ if (dialogue_active) {
             draw_text(_text_x, _option_y, "Ask another question or leave:");
             _option_y += _line_step + 18;
         }
+        dialogue_option_rects = [];
         for (var _i = 0; _i < array_length(dialogue_options); ++_i) {
             var _option = dialogue_options[_i];
             var _prefix = (_i == dialogue_selected_option) ? "> " : "  ";
             var _label = _option.is_action ? "[" + _option.text + "]" : _option.text;
+            var _opt_h = string_height_ext(_prefix + _label, _line_step, _text_w);
+            // Clickable area for this option (checked by obj_game Step).
+            var _rx1 = _text_x - 8;
+            var _ry1 = _option_y - 6;
+            var _rx2 = _box_x2 - _pad + 8;
+            var _ry2 = _option_y + _opt_h + 6;
+            dialogue_option_rects[_i] = [_rx1, _ry1, _rx2, _ry2];
+            if (_i == dialogue_hover_option) {
+                draw_set_alpha(_option.disabled ? 0.10 : 0.18);
+                draw_set_color(_option.disabled ? c_gray : c_yellow);
+                draw_rectangle(_rx1, _ry1, _rx2, _ry2, false);
+                draw_set_alpha(1);
+            }
             draw_set_color(_option.disabled
                 ? make_color_rgb(110, 110, 120)
                 : ((_i == dialogue_selected_option) ? c_yellow : (_option.is_action ? c_ltgray : c_white)));
             draw_text_ext(_text_x, _option_y, _prefix + _label, _line_step, _text_w);
-            _option_y += string_height_ext(_prefix + _label, _line_step, _text_w) + 16;
+            _option_y += _opt_h + 16;
         }
     }
 
@@ -205,3 +228,6 @@ if (dialogue_active) {
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
 }
+
+// Breakdown cutscene draws over everything (placeholder until the artists' version is in).
+breakdown_draw_gui();

@@ -15,6 +15,9 @@ timer_hud_visible = true;
 inventory_init();
 global.inventory_input_consumed = false;
 tourniquet_minigame_init();
+breakdown_init();
+todo_init();
+audio_init();          // music stems, infrasound, footsteps, ambience (see scripts/audio_manager)           // story to-do clipboard (see scripts/todo_list)      // stress-maxed breakdown cutscene (see character_core)
 
 dialogue_active = false;
 dialogue_stage = "CLOSED";
@@ -30,6 +33,10 @@ dialogue_character_seconds = 0.04;
 dialogue_hold_elapsed = 0;
 dialogue_hold_seconds = 0;
 dialogue_input_consumed = false;
+// Clickable choices: Draw GUI fills in each option's screen rectangle every frame,
+// Step checks the mouse against them. -1 = mouse isn't over any option.
+dialogue_option_rects = [];
+dialogue_hover_option = -1;
 
 // ---- Dialogue box look (tweak these freely) ----
 dialogue_box_alpha        = 0.82;   // text box background opacity
@@ -72,6 +79,8 @@ dialogue_close_and_callback = function(_choice_index) {
     dialogue_options = [];
     dialogue_show_body = true;
     dialogue_selected_option = 0;
+    dialogue_option_rects = [];
+    dialogue_hover_option = -1;
     dialogue_reveal_count = 0;
     dialogue_character_elapsed = 0;
     dialogue_hold_elapsed = 0;
@@ -154,6 +163,8 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     dialogue_options = _options;
     dialogue_show_body = _show_body;
     dialogue_selected_option = 0;
+    dialogue_option_rects = [];
+    dialogue_hover_option = -1;
     dialogue_reveal_count = _show_body ? 0 : string_length(_entry.body);
     dialogue_character_elapsed = 0;
     dialogue_character_seconds = max(0, real(_popup_speed));

@@ -58,7 +58,7 @@ function inventory_remove(_item_id, _quantity = 1) {
     var _item = global.inventory[_index];
     _item.count -= _quantity;
     if (_item.count <= 0) {
-        global.inventory = array_delete(global.inventory, _index, 1);
+        array_delete(global.inventory, _index, 1); // edits in place (it returns nothing)
     } else {
         global.inventory[_index] = _item;
     }
