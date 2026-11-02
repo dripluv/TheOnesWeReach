@@ -1,4 +1,4 @@
-/// Shared character configuration, interaction, and dialogue helpers.
+/// parent character configuration, interaction, and dialogue helpers
 
 enum FaceDirection {
     DOWN  = 0,
@@ -16,23 +16,17 @@ function CharacterConfig(_name, _dialogue_method) constructor {
     highlight_far = 240;
     highlight_scale = 1.20;
     can_interact = false;
-    portrait_sprite = -1; // dialogue portrait; -1 = use the character's world sprite
+    portrait_sprite = -1; // -1 = use the character's world sprite (default)
 }
 
 function character_cell_blocked(_moving_character, _target_x, _target_y) {
     var _wall_map = layer_tilemap_get_id("WorldWalls");
-    // Keep the collision footprint inside the destination tile. The player
-    // sprite is taller than the walkable body area, but only the feet/body
-    // footprint should decide whether a narrow passage is open.
     var _left = _target_x - 8;
     var _right = _target_x + 8;
     var _top = _target_y - 8;
     var _bottom = _target_y + 6;
 
     if (_wall_map != -1) {
-        // Check the whole foot/body rectangle. The old direction-dependent
-        // single-point check sampled the previous row when moving down,
-        // which made the player stick to wall edges until backing away.
         if (tilemap_get_at_pixel(_wall_map, _left, _top) != 0
         || tilemap_get_at_pixel(_wall_map, _right, _top) != 0
         || tilemap_get_at_pixel(_wall_map, _left, _bottom) != 0
@@ -86,8 +80,8 @@ function dialogue_input_consumed() {
         && global.dialogue_manager.dialogue_input_consumed;
 }
 
-// Shared progress survives NPC recreation when rooms change. Treatment code
-// should report Maya/Caleb outcomes through dialogue_set_patient_outcome.
+// progress survives NPC recreation when rooms change Treatment code
+// should report Maya/Caleb outcomes through dialogue_set_patient_outcome
 function dialogue_story_reset() {
     global.dialogue_story_state = {
 		maya_outcome: "unknown",
@@ -106,9 +100,6 @@ function dialogue_story_state() {
     if (!variable_global_exists("dialogue_story_state")) {
         return dialogue_story_reset();
     }
-
-    // Keep the state backward-compatible when the manager survives a room
-    // restart or a hot reload from an older version of the dialogue code.
     var _state = global.dialogue_story_state;
     if (!is_struct(_state)) return dialogue_story_reset();
     if (!variable_struct_exists(_state, "maya_outcome")) _state.maya_outcome = "unknown";
@@ -145,7 +136,7 @@ function dialogue_set_patient_outcome(_patient, _outcome) {
         if (_outcome == "lived") stress_add(STRESS_PATIENT_LIVED, _patient + " lived");
         if (_outcome == "died")  stress_add(STRESS_PATIENT_DIED, _patient + " died");
     }
-    // To-do: the rescue is over either way; next, tell the family.
+	
     if (_outcome != "unknown") {
         switch (_patient) {
             case "maya":
@@ -176,15 +167,11 @@ function dialogue_set_patient_outcome(_patient, _outcome) {
 
 
 #region Stress system
-// Stress lives on the player:  obj_player.stress  (0 .. STRESS_MAX)
-// You can read/write obj_player.stress directly, but prefer these helpers
-// from dialogue, minigames, triggers etc. - they clamp, persist across rooms,
-// show the HUD pop-up, and log every change to the Output window.
+// Stress lives on the playe:  obj_player.stress 
 //
-//   stress_add(5, "wasted time");      // + raises, - lowers
-//   stress_increase(5, "reason");      // always raises
-//   stress_reduce(10, "saved Maya");   // always lowers
-//   stress_set(50);  stress_get();  stress_get_percent();  stress_get_level();
+//   stress_add			// + raises, - lowers
+//   stress_increase	// always raises
+//   stress_reduce		// always lowers
 
 #macro STRESS_MAX              100
 #macro STRESS_START            40
@@ -222,7 +209,7 @@ function stress_increase(_amount, _reason = "") { return stress_add(abs(_amount)
 function stress_reduce(_amount, _reason = "")   { return stress_add(-abs(_amount), _reason); }
 function stress_get_percent() { return stress_get() / STRESS_MAX; }
 
-// "calm" (< 34%), "tense" (< 67%), "overwhelmed" (67%+). Handy for branching later.
+// "calm" (< 34%), "tense" (< 67%), "overwhelmed" (67%+)
 function stress_get_level() {
     var _p = stress_get_percent();
     if (_p < 0.34) return "calm";
@@ -238,17 +225,14 @@ function stress_reset() {
 
 
 #region Idle stress timer
-// Top-right timer. While the player isn't acting, the idle meter fills over
-// STRESS_IDLE_GRACE seconds; after that stress rises by STRESS_IDLE_AMOUNT
-// every STRESS_IDLE_INTERVAL seconds until they do something.
 // Dialogue choices, starting a conversation and patient outcomes reset it
 // automatically. Call stress_timer_reset() from minigames/puzzles when the
 // player does something meaningful. Use stress_timer_pause(true) during
 // cutscenes or menus (and false to resume).
 
-#macro STRESS_IDLE_GRACE          15     // seconds of no action before stress starts rising
-#macro STRESS_IDLE_INTERVAL       3      // seconds between each stress tick after that
-#macro STRESS_IDLE_AMOUNT         1      // stress added per tick
+#macro STRESS_IDLE_GRACE          12     
+#macro STRESS_IDLE_INTERVAL       1      
+#macro STRESS_IDLE_AMOUNT         2      
 #macro STRESS_IDLE_RESET_ON_MOVE  false  // true = walking counts as an action
 
 function stress_timer_init() {
@@ -269,8 +253,6 @@ function stress_timer_pause(_paused) {
     global.stress_timer_paused = _paused;
 }
 
-// Call once per step with the elapsed seconds. _hold = true freezes the idle
-// meter for this step (e.g. while dialogue text is still typing).
 function stress_timer_update(_seconds, _hold = false) {
     stress_timer_init();
     if (global.stress_timer_paused) return;
@@ -287,7 +269,6 @@ function stress_timer_update(_seconds, _hold = false) {
     }
 }
 
-// 0..1 how full the idle meter is (1 = stress is rising).
 function stress_timer_get_idle_percent() {
     stress_timer_init();
     return clamp(global.stress_idle_time / max(0.01, STRESS_IDLE_GRACE), 0, 1);
@@ -296,12 +277,10 @@ function stress_timer_get_idle_percent() {
 
 
 #region Mouse hover + click interaction
-// Anything the player can click on (NPCs, floor pickups) needs:
+// Anything the player can click on (NPCs, floor pickups) needs ALL of the folowing
 //   - get_hover_bounds()  method returning [left, top, right, bottom] in room space
 //   - interact()          method that runs when it's clicked while in range
 //   - interaction_range   how close the player must be for a click to work
-// obj_player calls interact_hover_update() every step; Draw events ask
-// interact_is_hovered(id) to decide whether to draw the highlight outline.
 // To make a new object clickable, add it to INTERACTABLE_TYPES below.
 
 #macro INTERACTABLE_TYPES    [obj_character, obj_item_pickup]
@@ -310,7 +289,7 @@ function stress_timer_get_idle_percent() {
 function interact_hover_update() {
     global.hover_target = noone;
     if (dialogue_is_active() || tourniquet_minigame_is_active() || breakdown_is_active()) return noone;
-    if (todo_mouse_over_ui()) return noone; // mouse is on the to-do tab/clipboard
+    if (todo_mouse_over_ui()) return noone;
 
     var _mx = mouse_x;
     var _my = mouse_y;
@@ -324,7 +303,7 @@ function interact_hover_update() {
             if (!variable_instance_exists(id, "get_hover_bounds")) continue;
             var _b = get_hover_bounds();
             if (_mx >= _b[0] && _mx <= _b[2] && _my >= _b[1] && _my <= _b[3]) {
-                // Lowest depth is drawn on top, so it wins overlapping hovers.
+
                 if (depth < _best_depth) {
                     _best_depth = depth;
                     _best = id;
@@ -348,7 +327,7 @@ function interact_in_range(_target, _player) {
     return point_distance(_target.x, _target.y, _player.x, _player.y) <= _target.interaction_range;
 }
 
-// Draws a yellow outline around a sprite (drawn underneath the real sprite).
+// Outline
 function draw_sprite_highlight(_sprite, _subimg, _x, _y, _xscale, _yscale) {
     var _o = HIGHLIGHT_OUTLINE_PX;
     shader_set(shd_silhouette);
@@ -365,32 +344,30 @@ function draw_sprite_highlight(_sprite, _subimg, _x, _y, _xscale, _yscale) {
 #endregion
 
 
-#region Stress effects (fuzzy dialogue, slow movement)
+#region Stress effects
 // Every effect ramps from 0 at its START percent to full strength at 100% stress.
-// Tweak these numbers to tune how stress feels.
 
-#macro STRESS_FUZZ_START        0.50  // NPC dialogue starts getting fuzzy at 50% stress
-#macro STRESS_FUZZ_MAX_SCRAMBLE 0.30  // at max stress, up to 30% of letters are scrambled
-#macro STRESS_FUZZ_MAX_GHOST    0.55  // opacity of the blurry "double vision" copy at max
-#macro STRESS_FUZZ_REFRESH      0.12  // seconds between scramble flickers
+#macro STRESS_FUZZ_START        0.50 
+#macro STRESS_FUZZ_MAX_SCRAMBLE 0.30 
+#macro STRESS_FUZZ_MAX_GHOST    0.55 
+#macro STRESS_FUZZ_REFRESH      0.12  
 
-#macro STRESS_SLOW_START        0.40  // player starts slowing at 40% stress
-#macro STRESS_SLOW_MIN_MULT     0.45  // at max stress the player moves at 45% speed
+#macro STRESS_SLOW_START        0.40  
+#macro STRESS_SLOW_MIN_MULT     0.45  
 
-// 0..1 ramp for an effect that begins at _start (fraction of max stress).
+
 function stress_effect_amount(_start) {
     return clamp((stress_get_percent() - _start) / max(0.01, 1 - _start), 0, 1);
 }
 
 function stress_fuzz_amount() { return stress_effect_amount(STRESS_FUZZ_START); }
 
-// Movement multiplier: 1 = normal speed, STRESS_SLOW_MIN_MULT at max stress.
+// Movement multiplier: 1 = normal speed
 function stress_move_multiplier() {
     return lerp(1, STRESS_SLOW_MIN_MULT, stress_effect_amount(STRESS_SLOW_START));
 }
 
-// Returns _text with some letters swapped for noise, more as stress rises.
-// Spaces/newlines/punctuation are kept so word wrapping doesn't jump around.
+// text jumbling with stress
 function stress_fuzz_text(_text) {
     var _amount = stress_fuzz_amount();
     if (_amount <= 0) return _text;
@@ -405,7 +382,7 @@ function stress_fuzz_text(_text) {
     for (var _i = 1; _i <= _len; ++_i) {
         var _ch = string_char_at(_text, _i);
         var _is_letter = string_lettersdigits(_ch) != "";
-        // Cheap deterministic hash so letters flicker per tick, not every frame.
+
         var _h = ((_i * 7919 + _tick * 104729) mod 10007) / 10007;
         if (_is_letter && _h < _chance) {
             var _pick = 1 + ((_i * 31 + _tick * 17) mod _noise_len);
@@ -417,7 +394,7 @@ function stress_fuzz_text(_text) {
     return _out;
 }
 
-// Draws NPC dialogue text with stress fuzz (scrambled letters + blurry ghost copy).
+// text haze
 function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w) {
     var _amount = stress_fuzz_amount();
     if (_amount <= 0) {
@@ -430,7 +407,6 @@ function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w) {
     var _old_alpha = draw_get_alpha();
     var _old_col = draw_get_color();
 
-    // Blurry ghost copies that drift around the real text.
     draw_set_alpha(_old_alpha * STRESS_FUZZ_MAX_GHOST * _amount);
     draw_set_color(merge_colour(_old_col, make_color_rgb(255, 120, 120), _amount * 0.5));
     draw_text_ext(_x + sin(_wobble) * _off, _y + cos(_wobble * 1.3) * _off * 0.5, _fuzzed, _sep, _w);
@@ -444,11 +420,7 @@ function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w) {
 
 
 #region Breakdown (stress maxed out)
-// When stress hits STRESS_MAX the player freezes, any conversation is cut off,
-// and the breakdown cutscene plays. When it finishes, stress resets to
-// STRESS_BREAKDOWN_RESET. If the tourniquet minigame is running, the
-// breakdown waits until it ends.
-//
+
 // FOR ARTISTS - three ways to plug in the real cutscene:
 //   1. Player animation: make a sprite named  spr_player_breakdown.
 //      obj_player plays it automatically while the breakdown is active.
@@ -457,8 +429,8 @@ function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w) {
 //      breakdown_finish() yourself when your sequence/animation is done
 //      (and set BREAKDOWN_DURATION very high so the timer doesn't end it first).
 
-#macro STRESS_BREAKDOWN_RESET  50    // stress after a breakdown (middle of the bar)
-#macro BREAKDOWN_DURATION      4.0   // seconds the placeholder cutscene lasts
+#macro STRESS_BREAKDOWN_RESET  10    
+#macro BREAKDOWN_DURATION      4.0   
 
 function breakdown_init() {
     if (!variable_global_exists("breakdown_active")) global.breakdown_active = false;
@@ -470,7 +442,7 @@ function breakdown_is_active() {
     return global.breakdown_active;
 }
 
-// 0..1 progress through the cutscene (handy for fades in the draw code).
+
 function breakdown_progress() {
     breakdown_init();
     return clamp(global.breakdown_time / max(0.01, BREAKDOWN_DURATION), 0, 1);
@@ -479,7 +451,7 @@ function breakdown_progress() {
 function breakdown_start() {
     breakdown_init();
     if (global.breakdown_active) return;
-    // Cut off any conversation. NPCs ignore CANCEL, so story state is untouched.
+
     if (variable_global_exists("dialogue_manager") && instance_exists(global.dialogue_manager)
     && global.dialogue_manager.dialogue_active) {
         global.dialogue_manager.dialogue_close_and_callback(DialogueResult.CANCEL);
@@ -499,7 +471,7 @@ function breakdown_finish() {
     show_debug_message("BREAKDOWN finished");
 }
 
-// Called every step by obj_game. Starts the breakdown when stress maxes out.
+
 function breakdown_update(_seconds) {
     breakdown_init();
     if (!global.breakdown_active) {
@@ -512,20 +484,22 @@ function breakdown_update(_seconds) {
     if (global.breakdown_time >= BREAKDOWN_DURATION) breakdown_finish();
 }
 
-// PLACEHOLDER cutscene drawn on the GUI layer. Artists: replace this.
+// PLACEHOLDER cutscene drawn on the GUI layer. replace all between comments
+
+// ----------------------------------
 function breakdown_draw_gui() {
     if (!breakdown_is_active()) return;
     var _w = display_get_gui_width();
     var _h = display_get_gui_height();
     var _p = breakdown_progress();
-    // Fade in quickly, hold, fade out at the end.
+
     var _fade = min(1, _p * 5, (1 - _p) * 4);
     var _pulse = 0.5 + 0.5 * sin(current_time / 140);
 
     draw_set_alpha(0.55 * _fade);
     draw_set_color(c_black);
     draw_rectangle(0, 0, _w, _h, false);
-    // Red edges that pulse like a heartbeat.
+
     var _edge = 60 + _pulse * 40;
     draw_set_alpha((0.35 + 0.25 * _pulse) * _fade);
     draw_set_color(make_color_rgb(140, 0, 0));
@@ -549,4 +523,6 @@ function breakdown_draw_gui() {
     draw_set_alpha(1);
     draw_set_color(c_white);
 }
+
+// --------------------------------------
 #endregion

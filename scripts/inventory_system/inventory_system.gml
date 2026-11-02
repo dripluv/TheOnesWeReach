@@ -1,7 +1,4 @@
-// Temporary inventory contract.
-// Items are intentionally data-driven so NPC rewards and real item sprites can
-// replace the floor pickup without changing the HUD or minigame callers.
-
+// inventory contract
 function inventory_init() {
     if (!variable_global_exists("inventory")) global.inventory = [];
     if (!variable_global_exists("inventory_capacity")) global.inventory_capacity = 4;
@@ -97,7 +94,7 @@ function inventory_draw_gui() {
                 draw_sprite_ext(_icon, 0, _slot_x + _slot_size * 0.5, _slot_y + _slot_size * 0.5,
                     _scale, _scale, 0, c_white, 1);
             } else {
-                // Temporary medical-item placeholder: amber box plus a white cross.
+                // temporary medical-item placeholder: amber box plus a white cross
                 draw_set_color(make_color_rgb(190, 125, 48));
                 draw_rectangle(_slot_x + 12, _slot_y + 12, _slot_x + _slot_size - 12, _slot_y + _slot_size - 12, false);
                 draw_set_color(c_white);
@@ -111,7 +108,39 @@ function inventory_draw_gui() {
         }
     }
 
+    // hover tooltip
+    var _mx = device_mouse_x_to_gui(0);
+    var _my = device_mouse_y_to_gui(0);
+    for (var _i = 0; _i < min(_slot_count, array_length(global.inventory)); ++_i) {
+        var _slot_x = _slots_x + _i * (_slot_size + _slot_gap);
+        if (_mx >= _slot_x && _mx <= _slot_x + _slot_size && _my >= _slots_y && _my <= _slots_y + _slot_size) {
+            inventory_draw_tooltip(global.inventory[_i].label, _slot_x + _slot_size * 0.5, _slots_y - 6);
+            break;
+        }
+    }
+
     draw_set_color(c_white);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
+}
+
+// small name box centred above 
+function inventory_draw_tooltip(_text, _x, _bottom) {
+    var _pad = 6;
+    var _w = string_width(_text) + _pad * 2;
+    var _h = string_height(_text) + _pad * 2;
+    var _left = clamp(_x - _w * 0.5, 4, display_get_gui_width() - _w - 4);
+    var _top = _bottom - _h;
+
+    draw_set_alpha(0.9);
+    draw_set_color(make_color_rgb(24, 24, 30));
+    draw_rectangle(_left, _top, _left + _w, _top + _h, false);
+    draw_set_alpha(1);
+    draw_set_color(make_color_rgb(120, 120, 130));
+    draw_rectangle(_left, _top, _left + _w, _top + _h, true);
+
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_color(c_white);
+    draw_text(_left + _pad, _top + _pad, _text);
 }
