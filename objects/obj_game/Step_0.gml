@@ -4,6 +4,12 @@ if (global.toast_time > 0) {
 
 global.inventory_input_consumed = false;
 
+// To-do clipboard tab (click / Tab key) and its slide animation.
+todo_update(delta_time / 1000000);
+
+// All game audio (music mix follows stress / tension, footsteps, ambience).
+audio_update(delta_time / 1000000);
+
 if (global.stress_flash_time > 0) {
     global.stress_flash_time = max(0, global.stress_flash_time - delta_time / 1000000);
 }
@@ -12,7 +18,15 @@ if (global.stress_flash_time > 0) {
 // but runs while choices are on screen to push the player to decide.
 stress_timer_update(delta_time / 1000000,
     (dialogue_active && (dialogue_stage == "TYPING" || dialogue_stage == "HOLD"))
-    || tourniquet_minigame_is_active());
+    || tourniquet_minigame_is_active()
+    || breakdown_is_active());
+
+// Stress maxed out -> breakdown cutscene (cuts off dialogue, freezes the player).
+breakdown_update(delta_time / 1000000);
+if (breakdown_is_active()) {
+    dialogue_input_consumed = true;
+    exit;
+}
 
 if (tourniquet_minigame_is_active()) {
     dialogue_input_consumed = true;
@@ -89,7 +103,30 @@ switch (dialogue_stage) {
                 }
             }
         }
-        if (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)) {
+        // Mouse: hovering an option selects it, left click chooses it.
+        // (Rects are filled in by Draw GUI, so they're empty on the first frame.)
+        var _gui_mx = device_mouse_x_to_gui(0);
+        var _gui_my = device_mouse_y_to_gui(0);
+        dialogue_hover_option = -1;
+        // Ignore the mouse while it's over the to-do tab/clipboard.
+        if (!todo_mouse_over_ui()) for (var _r = 0; _r < min(_count, array_length(dialogue_option_rects)); ++_r) {
+            var _rect = dialogue_option_rects[_r];
+            if (_gui_mx >= _rect[0] && _gui_mx <= _rect[2] && _gui_my >= _rect[1] && _gui_my <= _rect[3]) {
+                dialogue_hover_option = _r;
+                break;
+            }
+        }
+        if (dialogue_hover_option != -1 && !dialogue_options[dialogue_hover_option].disabled) {
+            dialogue_selected_option = dialogue_hover_option;
+        }
+
+        var _confirm = keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter);
+        if (mouse_check_button_pressed(mb_left) && dialogue_hover_option != -1) {
+            dialogue_selected_option = dialogue_hover_option;
+            _confirm = true;
+        }
+
+        if (_confirm) {
             var _choice = dialogue_options[dialogue_selected_option];
             if (_choice.disabled) {
                 dialogue_input_consumed = true;

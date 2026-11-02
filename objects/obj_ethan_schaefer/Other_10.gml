@@ -1,9 +1,6 @@
 // User Event 0: return to questions, then deliver the outcome once.
 if (dialogue_choice_index == DialogueResult.CANCEL || dialogue_choice_index == DialogueResult.ACTION_CLOSE) exit;
 
-// Treatment is currently independent from the dialogue outcome system. After
-// the minigame, the next interaction should show Ethan's original questions
-// again until a future treatment-specific branch is implemented.
 if (dialogue_choice_index == DialogueResult.TOURNIQUET) {
     var _state = dialogue_story_state();
     _state.ethan_return_to_root_after_treatment = true;
@@ -48,6 +45,7 @@ switch (dialogue_result_key) {
         if (dialogue_choice_index == DialogueResult.AUTO_CLOSE) {
             var _state = dialogue_story_state();
             _state.ethan_outcome_delivered = true;
+            todo_complete("tell_ethan");
         }
         break;
 }

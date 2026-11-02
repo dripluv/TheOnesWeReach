@@ -1,15 +1,10 @@
 depth = -y;
+// Keep in sync in case pickup_radius is changed in instance creation code.
+interaction_range = pickup_radius;
+// Picking up is handled by obj_player's left-click (see interact() in Create).
 
-if (dialogue_is_active() || dialogue_input_consumed()) exit;
-
-var _player = instance_find(obj_player, 0);
-if (_player == noone || point_distance(x, y, _player.x, _player.y) > pickup_radius) exit;
-
-if (keyboard_check_pressed(ord("E"))) {
-    if (inventory_add(item_id, item_label, item_icon_sprite, 1)) {
-        stress_timer_reset();
-        global.inventory_input_consumed = true;
-        ui_show_toast("Picked up " + item_label);
-        instance_destroy();
-    }
+// Respawn: while hidden, wait until the player has used the item
+// (their count dropped below what it was right after picking this one up).
+if (waiting_for_use && inventory_count(item_id) < held_count_after_pickup) {
+    pickup_respawn();
 }
