@@ -14,6 +14,17 @@ portrait_sprite = config.portrait_sprite;
 x = floor(x / tile_size) * tile_size + tile_size * 0.5;
 y = floor(y / tile_size) * tile_size + tile_size * 0.5;
 
+// Room-space rectangle the character is drawn in (matches Draw_0), used for mouse hover.
+get_hover_bounds = function() {
+    if (sprite_index == -1 || sprite_index == noone) return [x, y, x, y];
+    var _scale = variable_instance_exists(id, "npc_visual_scale") ? npc_visual_scale : 1;
+    var _w = sprite_get_width(sprite_index) * _scale;
+    var _h = sprite_get_height(sprite_index) * _scale;
+    var _left = x - _w * 0.5;
+    var _top = y + 6 - _h;
+    return [_left, _top, _left + _w, _top + _h];
+};
+
 interact = function() {
     if (is_callable(dialogue_method)) {
         dialogue_method(id);
