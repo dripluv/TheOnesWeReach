@@ -35,8 +35,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"person3",
-    "path":"sprites/person3/person3.yy",
+    "name":"EthanWorld",
+    "path":"sprites/EthanWorld/EthanWorld.yy",
   },
   "spriteMaskId":null,
   "visible":true,

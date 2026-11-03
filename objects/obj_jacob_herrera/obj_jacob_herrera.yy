@@ -35,8 +35,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"person2",
-    "path":"sprites/person2/person2.yy",
+    "name":"JacobWorld",
+    "path":"sprites/JacobWorld/JacobWorld.yy",
   },
   "spriteMaskId":null,
   "visible":true,
