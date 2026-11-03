@@ -35,8 +35,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"person1",
-    "path":"sprites/person1/person1.yy",
+    "name":"TinaWorld",
+    "path":"sprites/TinaWorld/TinaWorld.yy",
   },
   "spriteMaskId":null,
   "visible":true,
