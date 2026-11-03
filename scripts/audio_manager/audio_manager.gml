@@ -4,16 +4,16 @@
 #region SETTINGS
 
 // BMG
-#macro AUDIO_BASS_CALM        0.35   // bass at 0 stress
-#macro AUDIO_BASS_STRESSED    1.00   // bass at max stress
-#macro AUDIO_PULSE_NORMAL     0.25   // ticking while exploring
-#macro AUDIO_PULSE_TENSE      1.00   // ticking in the minigame
-#macro AUDIO_SFX_LAYER        0.55   
+#macro AUDIO_BASS_CALM        0.5   // bass at 0 stress
+#macro AUDIO_BASS_STRESSED    1.40   // bass at max stress
+#macro AUDIO_PULSE_NORMAL     0.4   // ticking while exploring
+#macro AUDIO_PULSE_TENSE      1.70   // ticking in the minigame
+#macro AUDIO_SFX_LAYER        0.7   
 #macro AUDIO_MUSIC_FADE       1.5    
 
 // infrasound
-#macro AUDIO_INFRA_START      0.40   // 40% stress
-#macro AUDIO_INFRA_MAX        0.70   // 100% stress
+#macro AUDIO_INFRA_START      0.70   // 40% stress
+#macro AUDIO_INFRA_MAX        1.00   // 100% stress
 #macro AUDIO_INFRA_FADE       3.0    
 
 // cutscene
@@ -21,14 +21,14 @@
 #macro AUDIO_BREAKDOWN_INFRA  1.00  
 
 // footsteps
-#macro AUDIO_FOOTSTEP_VOLUME  0.55
+#macro AUDIO_FOOTSTEP_VOLUME  0.8
 #macro AUDIO_FOOTSTEP_PITCH   1.15   
 #macro AUDIO_FOOTSTEP_GRACE   0.15  
 
 // ---- Random ambience ----
-#macro AUDIO_AMBIENCE_MIN_GAP 20   
-#macro AUDIO_AMBIENCE_MAX_GAP 40   
-#macro AUDIO_AMBIENCE_FIRST   6     
+#macro AUDIO_AMBIENCE_MIN_GAP 10   
+#macro AUDIO_AMBIENCE_MAX_GAP 30   
+#macro AUDIO_AMBIENCE_FIRST   3     
 #macro AUDIO_AMBIENCE_PAN     0.8    
 
 
