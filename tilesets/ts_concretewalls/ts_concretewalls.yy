@@ -3,9 +3,12 @@
   "%Name":"ts_concretewalls",
   "autoTileSets":[],
   "macroPageTiles":{
-    "SerialiseHeight":0,
-    "SerialiseWidth":0,
-    "TileSerialiseData":[],
+    "SerialiseHeight":7,
+    "SerialiseWidth":6,
+    "TileCompressedData":[
+      -14,0,1,6,-5,0,2,6,8,-4,0,1,6,-3,8,-2,0,-4,8,-2,0,4,8,0,8,8,
+    ],
+    "TileDataFormat":1,
   },
   "name":"ts_concretewalls",
   "out_columns":4,
