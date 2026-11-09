@@ -216,7 +216,6 @@ function DialogueDatabase_Create() {
 		caleb_root: new DialogueText("oughh....."),
 		
 		
-		
 		#endregion patient dialogue
 		
 		
