@@ -36,6 +36,7 @@
   "name":"The Ones We Reach",
   "resources":[
     {"id":{"name":"obj_ambulance","path":"objects/obj_ambulance/obj_ambulance.yy",},},
+    {"id":{"name":"obj_caleb_schaefer","path":"objects/obj_caleb_schaefer/obj_caleb_schaefer.yy",},},
     {"id":{"name":"obj_camera","path":"objects/obj_camera/obj_camera.yy",},},
     {"id":{"name":"obj_character","path":"objects/obj_character/obj_character.yy",},},
     {"id":{"name":"obj_door_pull","path":"objects/obj_door_pull/obj_door_pull.yy",},},
@@ -46,6 +47,7 @@
     {"id":{"name":"obj_jacob_herrera","path":"objects/obj_jacob_herrera/obj_jacob_herrera.yy",},},
     {"id":{"name":"obj_lily_nguyen","path":"objects/obj_lily_nguyen/obj_lily_nguyen.yy",},},
     {"id":{"name":"obj_main_menu","path":"objects/obj_main_menu/obj_main_menu.yy",},},
+    {"id":{"name":"obj_maya_nguyen","path":"objects/obj_maya_nguyen/obj_maya_nguyen.yy",},},
     {"id":{"name":"obj_npc","path":"objects/obj_npc/obj_npc.yy",},},
     {"id":{"name":"obj_player","path":"objects/obj_player/obj_player.yy",},},
     {"id":{"name":"obj_stairs","path":"objects/obj_stairs/obj_stairs.yy",},},

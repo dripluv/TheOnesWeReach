@@ -209,6 +209,17 @@ function DialogueDatabase_Create() {
 		
 		#endregion ethan dialogue
 		
+		#region patient dialogue
+		
+		maya_root: new DialogueText("nnngghh....."),
+		
+		caleb_root: new DialogueText("oughh....."),
+		
+		
+		
+		#endregion patient dialogue
+		
+		
 		#region cpr rejections
 		// Shown when the player tries CPR on someone whose cpr_reaction is CprReaction.REJECT.
 		// No options = the line closes by itself. The stress is added every time it's shown.
