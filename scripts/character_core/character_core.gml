@@ -52,6 +52,9 @@ function character_cell_blocked(_moving_character, _target_x, _target_y) {
         }
     }
 
+    // Sprites placed on an Asset layer (cars, rubble, palms...) block too.
+    if (!_is_doorway && asset_layers_blocked(_left, _top, _right, _bottom)) return true;
+
     var _tile_x = floor(_target_x / 32);
     var _tile_y = floor(_target_y / 32);
     var _blocked = false;
@@ -76,6 +79,71 @@ function character_cell_blocked(_moving_character, _target_x, _target_y) {
     if (collision_rectangle(_left, _top, _right, _bottom, obj_ambulance, false, true) != noone) return true;
     return false;
 }
+
+#region Asset layer collision
+// Every sprite on these Asset layers blocks movement, using the sprite's collision
+
+#macro BLOCKING_ASSET_LAYERS ["Assets", "assets", "WorldAssets"]
+
+function asset_layers_build() {
+    global.asset_block_room = room;
+    global.asset_block_rects = [];
+    var _names = BLOCKING_ASSET_LAYERS;
+    for (var _n = 0; _n < array_length(_names); _n++) {
+        var _layer = layer_get_id(_names[_n]);
+        if (_layer == -1) continue;
+        var _elements = layer_get_all_elements(_layer);
+        for (var _e = 0; _e < array_length(_elements); _e++) {
+            var _el = _elements[_e];
+            if (layer_get_element_type(_el) != layerelementtype_sprite) continue;
+            var _spr = layer_sprite_get_sprite(_el);
+            if (!sprite_exists(_spr)) continue;
+
+            var _sx = layer_sprite_get_x(_el);
+            var _sy = layer_sprite_get_y(_el);
+            var _xs = layer_sprite_get_xscale(_el);
+            var _ys = layer_sprite_get_yscale(_el);
+            var _ang = layer_sprite_get_angle(_el);
+            var _xo = sprite_get_xoffset(_spr);
+            var _yo = sprite_get_yoffset(_spr);
+         
+            var _l = sprite_get_bbox_left(_spr) - _xo;
+            var _r = sprite_get_bbox_right(_spr) + 1 - _xo;
+            var _t = sprite_get_bbox_top(_spr) - _yo;
+            var _b = sprite_get_bbox_bottom(_spr) + 1 - _yo;
+            var _cx = [_l, _r, _r, _l];
+            var _cy = [_t, _t, _b, _b];
+            var _c = dcos(_ang), _s = dsin(_ang);
+            var _minx = infinity, _miny = infinity, _maxx = -infinity, _maxy = -infinity;
+            for (var _k = 0; _k < 4; _k++) {
+                var _px = _cx[_k] * _xs;
+                var _py = _cy[_k] * _ys;
+               
+                var _rx = _sx + _px * _c + _py * _s;
+                var _ry = _sy - _px * _s + _py * _c;
+                _minx = min(_minx, _rx); _maxx = max(_maxx, _rx);
+                _miny = min(_miny, _ry); _maxy = max(_maxy, _ry);
+            }
+            array_push(global.asset_block_rects, [_minx, _miny, _maxx, _maxy]);
+        }
+    }
+}
+
+function asset_layers_blocked(_left, _top, _right, _bottom) {
+    if (!variable_global_exists("asset_block_room") || global.asset_block_room != room) asset_layers_build();
+    var _rects = global.asset_block_rects;
+    for (var _i = 0; _i < array_length(_rects); _i++) {
+        var _r = _rects[_i];
+        if (_left < _r[2] && _right > _r[0] && _top < _r[3] && _bottom > _r[1]) return true;
+    }
+    return false;
+}
+
+// Call this if you add/move/remove asset sprites in game
+function asset_layers_refresh() {
+    asset_layers_build();
+}
+#endregion
 
 function character_find_interactable(_x, _y, _radius, _ignore) {
     var _list = ds_list_create();

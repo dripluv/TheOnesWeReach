@@ -10,8 +10,8 @@
   "name":"obj_jacob_herrera",
   "overriddenProperties":[],
   "parent":{
-    "name":"The Ones We Reach",
-    "path":"The Ones We Reach.yyp",
+    "name":"Objects",
+    "path":"folders/Objects.yy",
   },
   "parentObjectId":{
     "name":"obj_npc",

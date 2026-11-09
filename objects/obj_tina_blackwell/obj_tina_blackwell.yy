@@ -10,8 +10,8 @@
   "name":"obj_tina_blackwell",
   "overriddenProperties":[],
   "parent":{
-    "name":"The Ones We Reach",
-    "path":"The Ones We Reach.yyp",
+    "name":"Objects",
+    "path":"folders/Objects.yy",
   },
   "parentObjectId":{
     "name":"obj_npc",
