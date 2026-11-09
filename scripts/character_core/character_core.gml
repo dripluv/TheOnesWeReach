@@ -73,10 +73,7 @@ function character_cell_blocked(_moving_character, _target_x, _target_y) {
         }
     }
     if (_blocked) return true;
-    if (collision_rectangle(_left, _top, _right, _bottom, obj_debris, false, true) != noone) return true;
     if (collision_rectangle(_left, _top, _right, _bottom, obj_ambulance, false, true) != noone) return true;
-    if (collision_rectangle(_left, _top, _right, _bottom, obj_trashcan, false, true) != noone) return true;
-    if (collision_rectangle(_left, _top, _right, _bottom, obj_grosstrashcan, false, true) != noone) return true;
     return false;
 }
 
