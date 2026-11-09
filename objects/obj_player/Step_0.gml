@@ -34,7 +34,7 @@ if (variable_global_exists("inventory_input_consumed") && global.inventory_input
     exit;
 }
 
-if (tourniquet_minigame_is_active()) {
+if (tourniquet_minigame_is_active() || cpr_minigame_is_active()) {
     exit;
 }
 

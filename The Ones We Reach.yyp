@@ -54,6 +54,7 @@
     {"id":{"name":"SpriteExampleRoom","path":"rooms/SpriteExampleRoom/SpriteExampleRoom.yy",},},
     {"id":{"name":"audio_manager","path":"scripts/audio_manager/audio_manager.yy",},},
     {"id":{"name":"character_core","path":"scripts/character_core/character_core.yy",},},
+    {"id":{"name":"cpr_minigame","path":"scripts/cpr_minigame/cpr_minigame.yy",},},
     {"id":{"name":"dialogue_database","path":"scripts/dialogue_database/dialogue_database.yy",},},
     {"id":{"name":"inventory_system","path":"scripts/inventory_system/inventory_system.yy",},},
     {"id":{"name":"todo_list","path":"scripts/todo_list/todo_list.yy",},},

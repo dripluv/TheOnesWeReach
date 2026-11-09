@@ -91,6 +91,7 @@ todo_draw_gui();
 // naturally cover it while the player is talking.
 inventory_draw_gui();
 tourniquet_minigame_draw();
+cpr_minigame_draw();
 
 if (dialogue_active) {
     var _gui_width = display_get_gui_width();

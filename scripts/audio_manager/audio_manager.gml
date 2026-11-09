@@ -87,7 +87,7 @@ function audio_update(_seconds) {
     var _stress = clamp(stress_get_percent(), 0, 1);
 
     // tense
-    var _tense = tourniquet_minigame_is_active()
+    var _tense = tourniquet_minigame_is_active() || cpr_minigame_is_active()
         || (dialogue_is_active() && global.dialogue_manager.dialogue_stage == "CHOICES");
 
     // stems

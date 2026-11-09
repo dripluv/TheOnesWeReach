@@ -15,6 +15,7 @@ timer_hud_visible = true;
 inventory_init();
 global.inventory_input_consumed = false;
 tourniquet_minigame_init();
+cpr_minigame_init();
 breakdown_init();
 todo_init();
 audio_init();          // music stems, infrasound, footsteps, ambience (see scripts/audio_manager)           // story to-do clipboard (see scripts/todo_list)      // stress-maxed breakdown cutscene (see character_core)
@@ -70,6 +71,7 @@ dialogue_close_and_callback = function(_choice_index) {
     var _owner = dialogue_owner;
     var _key = dialogue_key;
     var _start_tourniquet = (_choice_index == DialogueResult.TOURNIQUET);
+    var _start_cpr = (_choice_index == DialogueResult.CPR);
 
     dialogue_active = false;
     dialogue_stage = "CLOSED";
@@ -87,12 +89,15 @@ dialogue_close_and_callback = function(_choice_index) {
 
     if (instance_exists(_owner) && is_callable(_owner.dialogue_result)) {
         dialogue_chain_owner = _owner;
-        _owner.dialogue_result(_key, _choice_index);
+        _owner.dialogue_result(_key, _start_cpr ? DialogueResult.ACTION_CLOSE : _choice_index);
         dialogue_chain_owner = noone;
     }
 
     if (_start_tourniquet) {
         tourniquet_minigame_start(_owner);
+    }
+    if (_start_cpr) {
+        cpr_minigame_start(_owner);
     }
 };
 
@@ -133,7 +138,8 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
                     closes_conversation: false,
                     stress: 0,
                     disabled: false,
-                    treatment_action: false
+                    treatment_action: false,
+                    cpr_action: false
                 });
             }
         }
@@ -155,6 +161,12 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
         _treatment.disabled = !inventory_has(TOURNIQUET_ITEM_ID);
         _treatment.treatment_action = true;
         array_push(_options, _treatment);
+    }
+    // Temporary access for all NPCs; patient eligibility can be connected later.
+    if (!_is_auto_outcome_line && variable_instance_exists(_owner, "can_use_tourniquet")) {
+        var _cpr = new DialogueAction("Perform CPR", true);
+        _cpr.cpr_action = true;
+        array_push(_options, _cpr);
     }
 
     dialogue_owner = _owner;

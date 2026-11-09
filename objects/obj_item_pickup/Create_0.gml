@@ -1,7 +1,7 @@
-// Temporary floor pickup. Replace item_icon_sprite when a real item sprite is ready.
+// Default tourniquet pickup; room creation code can configure other item types.
 item_id = "tourniquet";
 item_label = "Tourniquet";
-item_icon_sprite = -1;
+item_icon_sprite = TourniquetItem;
 pickup_radius = 44;
 interaction_range = pickup_radius; // synced from pickup_radius every step
 can_interact = true;

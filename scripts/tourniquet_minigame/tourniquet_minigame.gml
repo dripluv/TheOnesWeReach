@@ -1,9 +1,3 @@
-/// Temporary tourniquet treatment minigame.
-///
-/// The minigame deliberately keeps the medical result separate from the UI:
-/// it reports position/tightness scores now, while patient outcomes can consume
-/// those scores later.
-
 #macro TOURNIQUET_ITEM_ID       "tourniquet"
 #macro TOURNIQUET_TIGHTEN_TIME  5
 
@@ -20,8 +14,11 @@ function tourniquet_minigame_init() {
             force_target: 0.70,
             force_score: 0,
             timer: 0,
-            sequence: [ord("W"), ord("D"), ord("S"), ord("A")],
-            sequence_index: 0,
+            mouse_tracking: false,
+            mouse_angle: 0,
+            rotation: 0,
+            elapsed: 0,
+            arm_sprite: ArmBase1,
             result_visible: false,
             total_score: 0,
             grade: "",
@@ -81,10 +78,36 @@ function tourniquet_minigame_force_window() {
     return lerp(0.090, 0.020, _difficulty);
 }
 
-function tourniquet_minigame_force_growth() {
+function tourniquet_minigame_force_per_turn() {
     var _instability = tourniquet_minigame_stress_instability();
-    // High Stress makes each correct input less predictable and less useful.
-    return lerp(0.20, 0.12, _instability);
+    // Account for the faster high-Stress decay while keeping a full treatment
+    // near five to six turns over the existing five-second window.
+    return lerp(0.20, 0.31, _instability);
+}
+
+// Shared GUI geometry keeps the mouse target and the drawing in the same place.
+function tourniquet_minigame_layout() {
+    var _gui_w = display_get_gui_width();
+    var _gui_h = display_get_gui_height();
+    var _w = min(740, _gui_w - 32);
+    var _h = min(540, _gui_h - 32);
+    var _x = (_gui_w - _w) * 0.5;
+    var _y = (_gui_h - _h) * 0.5;
+    var _scale = min(_w / 740, _h / 540);
+    return {
+        x: _x, y: _y, w: _w, h: _h, scale: _scale,
+        arm_x: _x + _w * 0.27,
+        arm_top: _y + 62 * _scale,
+        arm_height: 335 * _scale,
+        dial_x: _x + _w * 0.73,
+        dial_y: _y + 216 * _scale,
+        dial_radius: 72 * _scale
+    };
+}
+
+// Positive is clockwise. Wrapping avoids a jump when the cursor passes 0 degrees.
+function tourniquet_minigame_turn_delta(_previous, _current) {
+    return ((_previous - _current + 540) mod 360) - 180;
 }
 
 function tourniquet_minigame_start(_owner) {
@@ -107,7 +130,11 @@ function tourniquet_minigame_start(_owner) {
     _state.force_target = 0.70;
     _state.force_score = 0;
     _state.timer = TOURNIQUET_TIGHTEN_TIME;
-    _state.sequence_index = 0;
+    _state.mouse_tracking = false;
+    _state.mouse_angle = 0;
+    _state.rotation = 0;
+    _state.elapsed = 0;
+    _state.arm_sprite = choose(ArmBase1, ArmBase2, ArmBase3);
     _state.result_visible = false;
     _state.total_score = 0;
     _state.grade = "";
@@ -132,7 +159,10 @@ function tourniquet_minigame_restart() {
     _state.force = 0;
     _state.force_score = 0;
     _state.timer = TOURNIQUET_TIGHTEN_TIME;
-    _state.sequence_index = 0;
+    _state.mouse_tracking = false;
+    _state.mouse_angle = 0;
+    _state.rotation = 0;
+    _state.elapsed = 0;
     _state.result_visible = false;
     _state.total_score = 0;
     _state.grade = "";
@@ -190,6 +220,7 @@ function tourniquet_minigame_finish() {
     }
 
     _state.phase = "RESULT";
+    _state.mouse_tracking = false;
     _state.result_visible = true;
     global.tourniquet_minigame = _state;
     global.inventory_input_consumed = true;
@@ -201,28 +232,23 @@ function tourniquet_minigame_cancel() {
     var _state = global.tourniquet_minigame;
     if (!_state.active) return;
 
-    // Escape is a non-attempt exit and therefore does not consume the item.
+    // Before submission Escape does not consume the item; after a result it
+    // only closes the already-completed attempt.
     _state.active = false;
     _state.phase = "CLOSED";
     _state.owner = noone;
     _state.result_visible = false;
+    _state.mouse_tracking = false;
     global.tourniquet_minigame = _state;
     global.inventory_input_consumed = true;
     stress_timer_reset();
-}
-
-function tourniquet_minigame_read_pressed_key() {
-    if (keyboard_check_pressed(ord("W"))) return ord("W");
-    if (keyboard_check_pressed(ord("D"))) return ord("D");
-    if (keyboard_check_pressed(ord("S"))) return ord("S");
-    if (keyboard_check_pressed(ord("A"))) return ord("A");
-    return -1;
 }
 
 function tourniquet_minigame_step(_seconds) {
     tourniquet_minigame_init();
     var _state = global.tourniquet_minigame;
     if (!_state.active) return;
+    _state.elapsed += _seconds;
 
     // Prevent the same key press from moving the player or opening another
     // interaction while the treatment overlay owns the controls.
@@ -271,7 +297,8 @@ function tourniquet_minigame_step(_seconds) {
             _state.phase = "TIGHTEN";
             _state.force = 0;
             _state.timer = TOURNIQUET_TIGHTEN_TIME;
-            _state.sequence_index = 0;
+            _state.mouse_tracking = false;
+            _state.rotation = 0;
             stress_timer_reset();
         }
     } else if (_state.phase == "TIGHTEN") {
@@ -288,20 +315,27 @@ function tourniquet_minigame_step(_seconds) {
             _state.force = clamp(_state.force + _force_drift * _seconds * 0.08 * _instability, 0, 1);
         }
 
-        var _pressed = tourniquet_minigame_read_pressed_key();
-        if (_pressed != -1) {
-            var _expected = _state.sequence[_state.sequence_index];
-            if (_pressed == _expected) {
-                var _growth_spread = lerp(0.06, 0.20, _instability);
-                var _growth = tourniquet_minigame_force_growth()
-                    * random_range(.2 - _growth_spread, .2 + _growth_spread);
-                _state.force = clamp(_state.force + _growth, 0, 1);
-                _state.sequence_index = (_state.sequence_index + 1) mod array_length(_state.sequence);
-            } else {
-                // Wrong keys only reduce a little force
-                _state.force = max(0, _state.force - 0.06);
+        var _layout = tourniquet_minigame_layout();
+        var _mx = device_mouse_x_to_gui(0);
+        var _my = device_mouse_y_to_gui(0);
+        var _radius = point_distance(_layout.dial_x, _layout.dial_y, _mx, _my);
+        var _in_ring = _radius >= 24 * _layout.scale && _radius <= 112 * _layout.scale;
+        if (mouse_check_button(mb_left) && _in_ring) {
+            var _angle = point_direction(_layout.dial_x, _layout.dial_y, _mx, _my);
+            if (_state.mouse_tracking) {
+                var _turn = tourniquet_minigame_turn_delta(_state.mouse_angle, _angle);
+                // Ignore teleports across the dial. Re-gripping only sets a baseline.
+                if (abs(_turn) <= 90) {
+                    _state.force = clamp(_state.force
+                        + _turn / 360 * tourniquet_minigame_force_per_turn(), 0, 1);
+                    _state.rotation += _turn;
+                    if (abs(_turn) > 0.25) stress_timer_reset();
+                }
             }
-            stress_timer_reset();
+            _state.mouse_angle = _angle;
+            _state.mouse_tracking = true;
+        } else {
+            _state.mouse_tracking = false;
         }
 
         if (keyboard_check_pressed(ord("E"))) {
@@ -313,19 +347,19 @@ function tourniquet_minigame_step(_seconds) {
             tourniquet_minigame_finish();
             return;
         }
-    } else if (_state.phase == "RESULT") {
-        if (keyboard_check_pressed(ord("E"))) {
-            _state.active = false;
-            _state.phase = "CLOSED";
-            _state.owner = noone;
-            _state.result_visible = false;
-            global.tourniquet_minigame = _state;
-            global.inventory_input_consumed = true;
-            stress_timer_reset();
-        }
     }
 
     global.tourniquet_minigame = _state;
+}
+
+// Rotate around the image centre without changing the source Sprite origins.
+function tourniquet_minigame_draw_centered(_sprite, _frame, _cx, _cy, _scale, _angle = 0) {
+    var _ox = (sprite_get_width(_sprite) * 0.5 - sprite_get_xoffset(_sprite)) * _scale;
+    var _oy = (sprite_get_height(_sprite) * 0.5 - sprite_get_yoffset(_sprite)) * _scale;
+    draw_sprite_ext(_sprite, _frame,
+        _cx - lengthdir_x(_ox, _angle) - lengthdir_x(_oy, _angle - 90),
+        _cy - lengthdir_y(_ox, _angle) - lengthdir_y(_oy, _angle - 90),
+        _scale, _scale, _angle, c_white, 1);
 }
 
 function tourniquet_minigame_draw() {
@@ -335,13 +369,15 @@ function tourniquet_minigame_draw() {
 
     var _w = display_get_gui_width();
     var _h = display_get_gui_height();
-    // Keep the treatment panel mostly stable. A small shake reinforces stress
-    // during the active phases, while the actionable difficulty still comes
-    // from position/force drift. There is no shake on the result screen.
-    var _shake_phase = (_state.phase == "POSITION" || _state.phase == "TIGHTEN");
-    var _shake = _shake_phase ? tourniquet_minigame_stress_instability() * 0.75 : 0;
-    var _sx = (_shake > 0) ? random_range(-_shake, _shake) : 0;
-    var _sy = (_shake > 0) ? random_range(-_shake, _shake) : 0;
+    var _layout = tourniquet_minigame_layout();
+    var _s = _layout.scale;
+    var _panel_x = _layout.x;
+    var _panel_y = _layout.y;
+    var _panel_w = _layout.w;
+    var _panel_h = _layout.h;
+    // Keep the mouse target stable; Stress still affects placement and pressure.
+    var _old_filter = gpu_get_texfilter();
+    gpu_set_texfilter(false);
 
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
@@ -350,10 +386,6 @@ function tourniquet_minigame_draw() {
     draw_rectangle(0, 0, _w, _h, false);
     draw_set_alpha(1);
 
-    var _panel_w = min(620, _w - 40);
-    var _panel_h = min(500, _h - 40);
-    var _panel_x = (_w - _panel_w) * 0.5 + _sx;
-    var _panel_y = (_h - _panel_h) * 0.5 + _sy;
     draw_set_color(make_color_rgb(24, 22, 30));
     draw_rectangle(_panel_x, _panel_y, _panel_x + _panel_w, _panel_y + _panel_h, false);
     // Neutral outline keeps the treatment panel readable without the old
@@ -361,21 +393,16 @@ function tourniquet_minigame_draw() {
     draw_set_color(make_color_rgb(72, 68, 80));
     draw_rectangle(_panel_x, _panel_y, _panel_x + _panel_w, _panel_y + _panel_h, true);
 
-    var _limb_x1 = _panel_x + _panel_w * 0.39;
-    var _limb_x2 = _panel_x + _panel_w * 0.61;
-    var _limb_y1 = _panel_y + 48;
-    var _limb_y2 = _panel_y + _panel_h - 70;
-    draw_set_color(make_color_rgb(184, 139, 111));
-    draw_rectangle(_limb_x1, _limb_y1, _limb_x2, _limb_y2, false);
-    draw_set_color(make_color_rgb(104, 72, 62));
-    draw_rectangle(_limb_x1, _limb_y1, _limb_x2, _limb_y2, true);
-
-    // Fixed red bleed area. The player must place the band above it.
-    var _bleed_y = lerp(_limb_y1, _limb_y2, 0.68);
-    draw_set_color(make_color_rgb(210, 45, 42));
-    draw_circle((_limb_x1 + _limb_x2) * 0.5, _bleed_y, 18, false);
+    var _limb_x = _layout.arm_x;
+    var _limb_y1 = _layout.arm_top;
+    var _limb_y2 = _limb_y1 + _layout.arm_height;
+    tourniquet_minigame_draw_centered(_state.arm_sprite, 0, _limb_x,
+        (_limb_y1 + _limb_y2) * 0.5, _s);
+    var _wound_frame = floor(_state.elapsed * 6) mod sprite_get_number(WoundAnimated);
+    tourniquet_minigame_draw_centered(WoundAnimated, _wound_frame,
+        _limb_x, lerp(_limb_y1, _limb_y2, 0.68), _s * 0.65);
     draw_set_color(c_white);
-    draw_text(_limb_x2 + 16, _bleed_y - 9, "BLEEDING");
+    draw_text(_panel_x + 24, _panel_y + 20, "Tourniquet");
 
     // The position correct region is visible, while the player still has to
     // move the band into it manually with W/S.
@@ -385,26 +412,62 @@ function tourniquet_minigame_draw() {
         var _zone_y2 = lerp(_limb_y1, _limb_y2, _state.position_target + _position_tolerance);
         draw_set_alpha(0.38);
         draw_set_color(make_color_rgb(75, 205, 105));
-        draw_rectangle(_limb_x1 - 10, _zone_y1, _limb_x2 + 10, _zone_y2, false);
+        draw_rectangle(_limb_x - 60 * _s, _zone_y1, _limb_x + 60 * _s, _zone_y2, false);
         draw_set_alpha(1);
         draw_set_color(make_color_rgb(130, 240, 150));
-        draw_rectangle(_limb_x1 - 10, _zone_y1, _limb_x2 + 10, _zone_y2, true);
+        draw_rectangle(_limb_x - 60 * _s, _zone_y1, _limb_x + 60 * _s, _zone_y2, true);
     }
 
     var _band_y = lerp(_limb_y1, _limb_y2, _state.position);
-    draw_set_color(make_color_rgb(210, 170, 52));
-    draw_rectangle(_limb_x1 - 10, _band_y - 8, _limb_x2 + 10, _band_y + 8, false);
-    draw_set_color(c_white);
-    draw_rectangle(_limb_x1 - 10, _band_y - 8, _limb_x2 + 10, _band_y + 8, true);
+    if (_state.phase == "POSITION") {
+        tourniquet_minigame_draw_centered(Tourniquet, 0, _limb_x, _band_y, _s);
+    } else {
+        var _spread = lerp(2, -10, _state.force) * _s;
+        tourniquet_minigame_draw_centered(TourniquetLeftHalf, 0, _limb_x - _spread, _band_y, _s);
+        tourniquet_minigame_draw_centered(TourniquetRightHalf, 0, _limb_x + _spread, _band_y, _s);
+        tourniquet_minigame_draw_centered(WindlassRod, 0, _limb_x, _band_y,
+            _s * 0.46, 90 - _state.rotation);
+    }
+
+    var _text_x = _panel_x + _panel_w * 0.49;
+    var _text_w = _panel_w * 0.47 - 20;
 
     if (_state.phase == "POSITION") {
         draw_set_color(c_white);
-        draw_text(_panel_x + 24, _panel_y + _panel_h - 52, "W/S: move tourniquet     E: confirm     R: restart     ESC: cancel");
+        draw_text(_text_x, _panel_y + 90 * _s, "1. POSITION");
+        draw_text_ext(_text_x, _panel_y + 124 * _s,
+            "Move the strap onto the green area above the wound.", -1, _text_w);
+        draw_text(_text_x, _panel_y + 214 * _s, "W / S: move strap");
+        draw_text(_text_x, _panel_y + 248 * _s, "E: lock position");
     } else if (_state.phase == "TIGHTEN") {
-        var _bar_x1 = _panel_x + 50;
-        var _bar_x2 = _panel_x + _panel_w - 50;
-        var _bar_y = _panel_y + _panel_h - 142;
-        var _bar_h = 24;
+        draw_set_color(c_white);
+        draw_text(_text_x, _panel_y + 58 * _s, "2. TIGHTEN");
+        draw_text_ext(_text_x, _panel_y + 88 * _s,
+            "Hold left mouse and circle around the rod.", -1, _text_w);
+        var _cx = _layout.dial_x;
+        var _cy = _layout.dial_y;
+        var _radius = _layout.dial_radius;
+        draw_set_color(_state.mouse_tracking ? make_color_rgb(130, 230, 190) : make_color_rgb(110, 120, 140));
+        draw_circle(_cx, _cy, _radius, true);
+        draw_triangle(_cx + _radius, _cy + 18 * _s,
+            _cx + _radius - 6 * _s, _cy + 6 * _s,
+            _cx + _radius + 6 * _s, _cy + 6 * _s, false);
+        draw_triangle(_cx - _radius, _cy - 18 * _s,
+            _cx - _radius - 6 * _s, _cy - 6 * _s,
+            _cx - _radius + 6 * _s, _cy - 6 * _s, false);
+        if (_state.mouse_tracking) {
+            draw_circle(_cx + lengthdir_x(_radius, _state.mouse_angle),
+                _cy + lengthdir_y(_radius, _state.mouse_angle), 5 * _s, false);
+        }
+        tourniquet_minigame_draw_centered(WindlassRod, 0, _cx, _cy, _s * 1.15, 90 - _state.rotation);
+        draw_set_color(c_white);
+        draw_text(_text_x, _panel_y + 302 * _s, "Clockwise: tighten");
+        draw_text(_text_x, _panel_y + 328 * _s, "Counterclockwise: loosen");
+
+        var _bar_x1 = _text_x;
+        var _bar_x2 = _panel_x + _panel_w - 28;
+        var _bar_y = _panel_y + _panel_h - 150 * _s;
+        var _bar_h = 20 * _s;
         var _window = tourniquet_minigame_force_window();
         var _window_x1 = lerp(_bar_x1, _bar_x2, _state.force_target - _window);
         var _window_x2 = lerp(_bar_x1, _bar_x2, _state.force_target + _window);
@@ -412,31 +475,33 @@ function tourniquet_minigame_draw() {
         draw_rectangle(_bar_x1, _bar_y, _bar_x2, _bar_y + _bar_h, false);
         draw_set_color(make_color_rgb(80, 190, 100));
         draw_rectangle(_window_x1, _bar_y, _window_x2, _bar_y + _bar_h, false);
+        draw_set_color(make_color_rgb(235, 210, 70));
+        draw_rectangle(_bar_x1, _bar_y + _bar_h * 0.65,
+            lerp(_bar_x1, _bar_x2, _state.force), _bar_y + _bar_h, false);
         draw_set_color(c_white);
         draw_rectangle(_bar_x1, _bar_y, _bar_x2, _bar_y + _bar_h, true);
-        draw_set_color(make_color_rgb(235, 210, 70));
-        draw_rectangle(_bar_x1, _bar_y, lerp(_bar_x1, _bar_x2, _state.force), _bar_y + _bar_h, false);
-
-        var _sequence_text = "Sequence: ";
-        for (var _i = 0; _i < array_length(_state.sequence); ++_i) {
-            var _letter = chr(_state.sequence[_i]);
-            _sequence_text += (_i == _state.sequence_index ? "[" + _letter + "] " : _letter + " ");
-        }
-        draw_set_color(c_white);
-        draw_text(_panel_x + 24, _panel_y + _panel_h - 112, _sequence_text);
-        draw_text(_panel_x + 24, _panel_y + _panel_h - 82, "Time: " + string_format(max(0, _state.timer), 2, 1) + "    E: confirm");
-        draw_text(_panel_x + 24, _panel_y + _panel_h - 52, "W-D-S-A: tighten     R: restart     ESC: cancel");
+        var _pressure_x = lerp(_bar_x1, _bar_x2, _state.force);
+        draw_line(_pressure_x, _bar_y - 3, _pressure_x, _bar_y + _bar_h + 3);
+        draw_text(_text_x, _bar_y - 26 * _s,
+            "Tightness: " + string_format(_state.force * 100, 2, 0) + "%");
+        draw_text(_text_x, _panel_y + _panel_h - 100 * _s,
+            "Time: " + string_format(max(0, _state.timer), 2, 1) + "    E: submit");
     } else if (_state.phase == "RESULT") {
-        var _result_y = _panel_y + _panel_h - 140;
+        var _result_y = _panel_y + 110 * _s;
         draw_set_color(_state.failed ? make_color_rgb(240, 100, 90) : make_color_rgb(130, 230, 145));
-        draw_text(_panel_x + 24, _result_y, _state.grade);
+        draw_text(_text_x, _result_y, _state.grade);
         draw_set_color(c_white);
-        draw_text(_panel_x + 24, _result_y + 30, "Position: " + string_format(_state.position_score * 100, 2, 0) + "%");
-        draw_text(_panel_x + 24, _result_y + 54, "Tightness: " + string_format(_state.force_score * 100, 2, 0) + "%");
-        draw_text(_panel_x + 24, _result_y + 78, "Total: " + string_format(_state.total_score, 2, 0) + "%");
-        draw_text(_panel_x + 24, _result_y + 112, "Press E to return");
+        draw_text(_text_x, _result_y + 42, "Position: " + string_format(_state.position_score * 100, 2, 0) + "%");
+        draw_text(_text_x, _result_y + 76, "Tightness: " + string_format(_state.force_score * 100, 2, 0) + "%");
+        draw_text(_text_x, _result_y + 110, "Total: " + string_format(_state.total_score, 2, 0) + "%");
+        draw_text(_text_x, _result_y + 170, "Press ESC to return");
     }
 
+    if (_state.phase != "RESULT") {
+        draw_set_color(make_color_rgb(190, 190, 200));
+        draw_text(_panel_x + 24, _panel_y + _panel_h - 42, "R: restart     ESC: cancel");
+    }
     draw_set_alpha(1);
     draw_set_color(c_white);
+    gpu_set_texfilter(_old_filter);
 }
