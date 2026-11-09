@@ -57,7 +57,7 @@ tutorial_pages = [
         lines: [
             "Find a tourniquet, then choose \"Use Tourniquet\" when talking to someone.",
             "1. Position: use W / S to slide the strap onto the green area above the bleeding, then press E to lock it in.",
-            "2. Tighten: press W, D, S, A in that order to build pressure into the green zone. Wrong keys undo tightness, press E when it's right.",
+            "2. Tighten: hold the left mouse button and circle around the rod. Clockwise tightens; counterclockwise loosens. Press E in the green zone.",
             "Higher stress makes the strap drift and the target smaller, so stay calm.",
             "R restarts the attempt, Esc cancels."
         ]

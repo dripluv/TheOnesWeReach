@@ -288,7 +288,7 @@ function stress_timer_get_idle_percent() {
 
 function interact_hover_update() {
     global.hover_target = noone;
-    if (dialogue_is_active() || tourniquet_minigame_is_active() || breakdown_is_active()) return noone;
+    if (dialogue_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || breakdown_is_active()) return noone;
     if (todo_mouse_over_ui()) return noone;
 
     var _mx = mouse_x;
@@ -475,7 +475,7 @@ function breakdown_finish() {
 function breakdown_update(_seconds) {
     breakdown_init();
     if (!global.breakdown_active) {
-        if (stress_get() >= STRESS_MAX && !tourniquet_minigame_is_active()) {
+        if (stress_get() >= STRESS_MAX && !tourniquet_minigame_is_active() && !cpr_minigame_is_active()) {
             breakdown_start();
         }
         return;

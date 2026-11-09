@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"cpr_minigame",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"cpr_minigame",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

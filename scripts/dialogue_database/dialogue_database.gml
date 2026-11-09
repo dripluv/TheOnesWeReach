@@ -4,7 +4,8 @@ enum DialogueResult {
     AUTO_CLOSE = -1,
     CANCEL = -2,
     ACTION_CLOSE = -3,
-    TOURNIQUET = -4
+    TOURNIQUET = -4,
+    CPR = -5
 }
 
 // The default GameMaker font omits some typographic punctuation. Preserve the
@@ -36,6 +37,7 @@ function DialogueOption(_label, _stress = 0) constructor {
     stress = _stress;
     disabled = false;
     treatment_action = false;
+    cpr_action = false;
 }
 
 function DialogueAction(_label, _closes_conversation = false, _stress = 0) constructor {
@@ -45,6 +47,7 @@ function DialogueAction(_label, _closes_conversation = false, _stress = 0) const
     stress = _stress;
     disabled = false;
     treatment_action = false;
+    cpr_action = false;
 }
 
 function DialogueStress(_entry, _amount) {
@@ -65,31 +68,30 @@ function DialogueDatabase_Create() {
     return {
 		
 		#region tina dialogue
-		tina_root: new DialogueText("Welcome to Riverside Apartments, kid. Or what's left of it. The hurricane really did a number on this place.",
-		"Next"),
+		tina_root: new DialogueText("Welcome to what's left of Riverside Apartments, kid. Do you want some instructions, or are you good on your own?",
+		new DialogueOption("Where do I start?"), 
+		new DialogueAction("Get to work", true)),
 		
-		tina_tutorial_1: new DialogueText("Good thing you're here. I know you're new, but we need all the help we can get.",
-		"Next"),
+		tina_tutorial_1: new DialogueText("Talk to the residents to get an idea of who needs help and where they might be.",
+		new DialogueOption("Keep talking."), 
+		new DialogueAction("Get to work", true)),
 		
-		tina_tutorial_2: new DialogueText("I'm Thea Blackwell, your division supervisor for the day. I was a paramedic for twenty years, so if you need anything, come ask me. But it better be important. There's people here who need your help.",
-		"Next"),
+		tina_tutorial_2: new DialogueText("Go find people to treat.",
+		new DialogueOption("Keep talking."), 
+		new DialogueAction("Get to work", true)),
 		
-		tina_tutorial_3: new DialogueText("Your job isn't an easy one. Talk to the residents to get an idea of who needs help and where they might be.",
-		"Next"),
-		
-		tina_tutorial_4: new DialogueText("Go find people to treat. Be careful. The building isn't exactly stable.",
-		"Next"),
-		
-		tina_tutorial_5: new DialogueText("Assess the patient's status and get them stabilized. Rinse and repeat.",
-		"Next"),
+		tina_tutorial_3: new DialogueText("Assess the patient's status and get them stabilized. Rinse and repeat.",
+		new DialogueOption("Keep talking."), 
+		new DialogueAction("Get to work", true)),
 		
 		//highlight stress tracker here
-		tina_tutorial_6: new DialogueText("Try not to freak out too much. The more stressed you are, the more likely you are to screw up.",
-		"Next"),
+		tina_tutorial_4: new DialogueText("Try not to freak out too much. The more stressed you are, the more likely you are to screw up.",
+		new DialogueOption("Keep talking."), 
+		new DialogueAction("Get to work", true)),
 		
 		//highlight timer here
-		tina_tutorial_7: new DialogueText("And remember: time doesn't pause just for you. The longer you spend talking to the residents or treating one patient, the longer someone else might be bleeding out. Use your time wisely.",
-		"Get to work"),
+		tina_tutorial_5: new DialogueText("Remember: the longer you spend talking to the residents or treating one patient, the longer someone else might be bleeding out. Use your time wisely.",
+		new DialogueAction("Get to work")),
 		
 		tina_repeat_prompt: new DialogueText("Do you want me to repeat your instructions?", "Yes", new DialogueAction("Get back to work", true)),
 		
@@ -186,7 +188,7 @@ function DialogueDatabase_Create() {
 		"He’s stable. Once we get him to the hospital, we’ll have a better idea of his chances."),
 		
 		ethan_caleb_lived_1: new DialogueText("You don’t— don’t you know if he’ll be okay? Why don’t you know if he’ll be okay?",
-		"We know he has some level of traumatic brain injury. That’s why he wouldn’t wake up. Once he’s in the hospital, we’ll be able to do more tests to know how bad the injury was."),
+		"Once he’s in the hospital, we’ll be able to do more tests to know how bad the injury was."),
 		
 		ethan_caleb_lived_2: new DialogueText("Where is he?",
 		"Near the ambulance."),

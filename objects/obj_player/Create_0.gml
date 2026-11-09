@@ -9,16 +9,16 @@ facing = FaceDirection.DOWN;
 walk_frame = 0;
 is_moving = false;
 idle_sprites = [
-    spr_player_down_idle,
-    spr_player_left_idle,
-    spr_player_right_idle,
-    spr_player_up_idle
+    PlayerWorldDownIdle,
+    PlayerWorldLeftIdle,
+    PlayerWorldRightIdle,
+    PlayerWorldUpIdle
 ];
 walk_sprites = [
-    spr_player_down_walk,
-    spr_player_left_walk,
-    spr_player_right_walk,
-    spr_player_up_walk
+    PlayerWorldDownAnimation,
+    PlayerWorldLeftAnimation,
+    PlayerWorldRightAnimation,
+    PlayerWorldUpAnimation
 ];
 sprite_index = idle_sprites[FaceDirection.DOWN];
 image_speed = 0;

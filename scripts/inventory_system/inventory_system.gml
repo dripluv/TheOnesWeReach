@@ -91,7 +91,11 @@ function inventory_draw_gui() {
             if (_icon != -1 && _icon != noone && sprite_exists(_icon)) {
                 var _scale = min((_slot_size - 12) / max(1, sprite_get_width(_icon)),
                     (_slot_size - 12) / max(1, sprite_get_height(_icon)));
-                draw_sprite_ext(_icon, 0, _slot_x + _slot_size * 0.5, _slot_y + _slot_size * 0.5,
+                var _icon_x = _slot_x + _slot_size * 0.5
+                    - (sprite_get_width(_icon) * 0.5 - sprite_get_xoffset(_icon)) * _scale;
+                var _icon_y = _slot_y + _slot_size * 0.5
+                    - (sprite_get_height(_icon) * 0.5 - sprite_get_yoffset(_icon)) * _scale;
+                draw_sprite_ext(_icon, 0, _icon_x, _icon_y,
                     _scale, _scale, 0, c_white, 1);
             } else {
                 // temporary medical-item placeholder: amber box plus a white cross

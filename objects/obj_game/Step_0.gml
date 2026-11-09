@@ -19,6 +19,7 @@ if (global.stress_flash_time > 0) {
 stress_timer_update(delta_time / 1000000,
     (dialogue_active && (dialogue_stage == "TYPING" || dialogue_stage == "HOLD"))
     || tourniquet_minigame_is_active()
+    || cpr_minigame_is_active()
     || breakdown_is_active());
 
 // Stress maxed out -> breakdown cutscene (cuts off dialogue, freezes the player).
@@ -31,6 +32,12 @@ if (breakdown_is_active()) {
 if (tourniquet_minigame_is_active()) {
     dialogue_input_consumed = true;
     tourniquet_minigame_step(delta_time / 1000000);
+    exit;
+}
+
+if (cpr_minigame_is_active()) {
+    dialogue_input_consumed = true;
+    cpr_minigame_step(delta_time / 1000000);
     exit;
 }
 
@@ -137,6 +144,7 @@ switch (dialogue_stage) {
                 ? DialogueResult.ACTION_CLOSE
                 : dialogue_selected_option;
             if (_choice.treatment_action) _result = DialogueResult.TOURNIQUET;
+            if (_choice.cpr_action) _result = DialogueResult.CPR;
             dialogue_input_consumed = true;
             stress_timer_reset(); // making a choice counts as an action
             dialogue_apply_choice_stress(dialogue_key, dialogue_selected_option, _choice);
