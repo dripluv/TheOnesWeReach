@@ -1,9 +1,13 @@
 {
   "$GMObject":"",
-  "%Name":"obj_grosstrashcan",
-  "eventList":[],
+  "%Name":"obj_door_push",
+  "eventList":[
+    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
+    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":3,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
+    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":8,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
+  ],
   "managed":true,
-  "name":"obj_grosstrashcan",
+  "name":"obj_door_push",
   "overriddenProperties":[],
   "parent":{
     "name":"Objects",
@@ -28,8 +32,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"grosstrashcan",
-    "path":"sprites/grosstrashcan/grosstrashcan.yy",
+    "name":"pushdoor",
+    "path":"sprites/pushdoor/pushdoor.yy",
   },
   "spriteMaskId":null,
   "visible":true,

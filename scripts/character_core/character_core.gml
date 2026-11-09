@@ -20,13 +20,30 @@ function CharacterConfig(_name, _dialogue_method) constructor {
 }
 
 function character_cell_blocked(_moving_character, _target_x, _target_y) {
-    var _wall_map = layer_tilemap_get_id("WorldWalls");
     var _left = _target_x - 8;
     var _right = _target_x + 8;
     var _top = _target_y - 8;
     var _bottom = _target_y + 6;
 
-    if (_wall_map != -1) {
+    var _push_door = collision_rectangle(_left, _top, _right, _bottom, obj_door_push, false, true);
+    if (_push_door != noone && !_push_door.is_open) return true;
+    var _is_doorway = _push_door != noone;
+    if (!_is_doorway) {
+        with (obj_door_pull) {
+            var _r = get_trigger_rect();
+            if (point_in_rectangle(_target_x, _target_y, _r[0], _r[1], _r[2], _r[3])) {
+                _is_doorway = true;
+                break;
+            }
+        }
+    }
+
+    var _wall_layers = _is_doorway ? [] : ["WorldWalls", "Walls", "walls"];
+    for (var _i = 0; _i < array_length(_wall_layers); _i++) {
+        var _layer = layer_get_id(_wall_layers[_i]);
+        if (_layer == -1) continue;
+        var _wall_map = layer_tilemap_get_id(_layer);
+        if (_wall_map == -1) continue;
         if (tilemap_get_at_pixel(_wall_map, _left, _top) != 0
         || tilemap_get_at_pixel(_wall_map, _right, _top) != 0
         || tilemap_get_at_pixel(_wall_map, _left, _bottom) != 0
@@ -35,8 +52,29 @@ function character_cell_blocked(_moving_character, _target_x, _target_y) {
         }
     }
 
-    if (collision_rectangle(_left, _top, _right, _bottom, obj_npc, false, true) != noone) return true;
+    var _tile_x = floor(_target_x / 32);
+    var _tile_y = floor(_target_y / 32);
+    var _blocked = false;
+    with (obj_character) {
+        if (id == _moving_character) continue;
+        if ((floor(x / 32) == _tile_x && floor(y / 32) == _tile_y)
+        || (variable_instance_exists(id, "target_x") && floor(target_x / 32) == _tile_x && floor(target_y / 32) == _tile_y)) {
+            _blocked = true;
+            break;
+        }
+    }
+    if (_blocked) return true;
+    with (obj_player) {
+        if (id == _moving_character) continue;
+        if ((floor(x / 32) == _tile_x && floor(y / 32) == _tile_y)
+        || (floor(target_x / 32) == _tile_x && floor(target_y / 32) == _tile_y)) {
+            _blocked = true;
+            break;
+        }
+    }
+    if (_blocked) return true;
     if (collision_rectangle(_left, _top, _right, _bottom, obj_debris, false, true) != noone) return true;
+    if (collision_rectangle(_left, _top, _right, _bottom, obj_ambulance, false, true) != noone) return true;
     if (collision_rectangle(_left, _top, _right, _bottom, obj_trashcan, false, true) != noone) return true;
     if (collision_rectangle(_left, _top, _right, _bottom, obj_grosstrashcan, false, true) != noone) return true;
     return false;
@@ -80,8 +118,6 @@ function dialogue_input_consumed() {
         && global.dialogue_manager.dialogue_input_consumed;
 }
 
-// progress survives NPC recreation when rooms change Treatment code
-// should report Maya/Caleb outcomes through dialogue_set_patient_outcome
 function dialogue_story_reset() {
     global.dialogue_story_state = {
 		maya_outcome: "unknown",
@@ -168,16 +204,33 @@ function dialogue_set_patient_outcome(_patient, _outcome) {
 
 #region Stress system
 // Stress lives on the playe:  obj_player.stress 
-//
-//   stress_add			// + raises, - lowers
-//   stress_increase	// always raises
-//   stress_reduce		// always lowers
+//   stress_add			+ raises, - lowers
+//   stress_increase	always raises
+//   stress_reduce		always lowers
 
 #macro STRESS_MAX              100
-#macro STRESS_START            40
-#macro STRESS_REPEAT_QUESTION  2    // asking the same dialogue question again (wasting time)
-#macro STRESS_PATIENT_LIVED   -15   // applied by dialogue_set_patient_outcome
+#macro STRESS_START_MIN        3    
+#macro STRESS_START_MAX        14   
+#macro STRESS_START            stress_start_value()
+#macro STRESS_REPEAT_QUESTION  2    
+#macro STRESS_PATIENT_LIVED   -15   
 #macro STRESS_PATIENT_DIED     20
+#macro STRESS_CPR_REJECTED      8    
+
+
+enum CprReaction {
+    NONE,     // no CPR option at all
+    REJECT,   // refuses, berates the player (cpr_reject_dialogue), adds STRESS_CPR_REJECTED
+    NEEDS     // actually needs it: starts the CPR minigame
+}
+
+function stress_start_value(_reroll = false) {
+    if (_reroll || !variable_global_exists("stress_start_rolled")) {
+        randomize();
+        global.stress_start_rolled = irandom_range(STRESS_START_MIN, STRESS_START_MAX);
+    }
+    return global.stress_start_rolled;
+}
 
 function stress_get() {
     if (instance_exists(obj_player)) return obj_player.stress;
@@ -219,7 +272,7 @@ function stress_get_level() {
 
 function stress_reset() {
     global.dialogue_asked = {};
-    return stress_set(STRESS_START, "reset");
+    return stress_set(stress_start_value(true), "reset");
 }
 #endregion
 
@@ -232,8 +285,8 @@ function stress_reset() {
 
 #macro STRESS_IDLE_GRACE          12     
 #macro STRESS_IDLE_INTERVAL       1      
-#macro STRESS_IDLE_AMOUNT         2      
-#macro STRESS_IDLE_RESET_ON_MOVE  false  // true = walking counts as an action
+#macro STRESS_IDLE_AMOUNT         1      
+#macro STRESS_IDLE_RESET_ON_MOVE  false  
 
 function stress_timer_init() {
     if (!variable_global_exists("game_time"))           global.game_time = 0;
@@ -283,8 +336,8 @@ function stress_timer_get_idle_percent() {
 //   - interaction_range   how close the player must be for a click to work
 // To make a new object clickable, add it to INTERACTABLE_TYPES below.
 
-#macro INTERACTABLE_TYPES    [obj_character, obj_item_pickup]
-#macro HIGHLIGHT_OUTLINE_PX  2   // outline thickness in pixels
+#macro INTERACTABLE_TYPES    [obj_character, obj_item_pickup, obj_door_push]
+#macro HIGHLIGHT_OUTLINE_PX  2   
 
 function interact_hover_update() {
     global.hover_target = noone;
@@ -328,24 +381,65 @@ function interact_in_range(_target, _player) {
 }
 
 // Outline
-function draw_sprite_highlight(_sprite, _subimg, _x, _y, _xscale, _yscale) {
+function draw_sprite_highlight(_sprite, _subimg, _x, _y, _xscale, _yscale, _rot = 0) {
     var _o = HIGHLIGHT_OUTLINE_PX;
     shader_set(shd_silhouette);
-    draw_sprite_ext(_sprite, _subimg, _x - _o, _y,      _xscale, _yscale, 0, c_white, 1);
-    draw_sprite_ext(_sprite, _subimg, _x + _o, _y,      _xscale, _yscale, 0, c_white, 1);
-    draw_sprite_ext(_sprite, _subimg, _x,      _y - _o, _xscale, _yscale, 0, c_white, 1);
-    draw_sprite_ext(_sprite, _subimg, _x,      _y + _o, _xscale, _yscale, 0, c_white, 1);
-    draw_sprite_ext(_sprite, _subimg, _x - _o, _y - _o, _xscale, _yscale, 0, c_white, 1);
-    draw_sprite_ext(_sprite, _subimg, _x + _o, _y - _o, _xscale, _yscale, 0, c_white, 1);
-    draw_sprite_ext(_sprite, _subimg, _x - _o, _y + _o, _xscale, _yscale, 0, c_white, 1);
-    draw_sprite_ext(_sprite, _subimg, _x + _o, _y + _o, _xscale, _yscale, 0, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x - _o, _y,      _xscale, _yscale, _rot, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x + _o, _y,      _xscale, _yscale, _rot, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x,      _y - _o, _xscale, _yscale, _rot, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x,      _y + _o, _xscale, _yscale, _rot, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x - _o, _y - _o, _xscale, _yscale, _rot, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x + _o, _y - _o, _xscale, _yscale, _rot, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x - _o, _y + _o, _xscale, _yscale, _rot, c_white, 1);
+    draw_sprite_ext(_sprite, _subimg, _x + _o, _y + _o, _xscale, _yscale, _rot, c_white, 1);
     shader_reset();
+}
+
+
+function draw_world_label(_x, _bottom, _text, _col = c_yellow) {
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    var _w = string_width(_text);
+    var _h = string_height(_text);
+    var _lx = _x - _w * 0.5;
+    var _ly = _bottom - _h - 4;
+    draw_set_alpha(0.85);
+    draw_set_color(c_black);
+    draw_roundrect(_lx - 4, _ly - 4, _lx + _w + 4, _ly + _h + 4, false);
+    draw_set_alpha(1);
+    draw_set_color(_col);
+    draw_text(_lx, _ly, _text);
+    draw_set_color(c_white);
+}
+
+
+function world_mouse_hovering(_left, _top, _right, _bottom) {
+    if (dialogue_is_active() || breakdown_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active()) return false;
+    if (todo_mouse_over_ui()) return false;
+    if (variable_global_exists("hover_target") && global.hover_target != noone) return false;
+    return point_in_rectangle(mouse_x, mouse_y, _left, _top, _right, _bottom);
+}
+
+
+function room_display_name(_room) {
+    if (_room == noone || !room_exists(_room)) return "";
+    var _n = room_get_name(_room);
+    if (string_copy(_n, 1, 3) == "rm_") _n = string_delete(_n, 1, 3);
+    _n = string_replace_all(_n, "_", " ");
+    if (_n != "" && string_digits(_n) == _n) return "Room " + _n;
+    var _out = "";
+    var _cap = true;
+    for (var _i = 1; _i <= string_length(_n); _i++) {
+        var _c = string_char_at(_n, _i);
+        _out += _cap ? string_upper(_c) : _c;
+        _cap = (_c == " ");
+    }
+    return _out;
 }
 #endregion
 
 
 #region Stress effects
-// Every effect ramps from 0 at its START percent to full strength at 100% stress.
 
 #macro STRESS_FUZZ_START        0.50 
 #macro STRESS_FUZZ_MAX_SCRAMBLE 0.30 
@@ -362,7 +456,7 @@ function stress_effect_amount(_start) {
 
 function stress_fuzz_amount() { return stress_effect_amount(STRESS_FUZZ_START); }
 
-// Movement multiplier: 1 = normal speed
+
 function stress_move_multiplier() {
     return lerp(1, STRESS_SLOW_MIN_MULT, stress_effect_amount(STRESS_SLOW_START));
 }

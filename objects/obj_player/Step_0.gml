@@ -23,59 +23,95 @@ if (breakdown_is_active()) {
 sprite_index = is_moving ? walk_sprites[facing] : idle_sprites[facing];
 image_index = is_moving ? walk_frame : 0;
 
+// walking through an obj_door_pull, freeze until the room changes
+if (variable_global_exists("door_transitioning") && global.door_transitioning) {
+    global.hover_target = noone;
+    exit;
+}
+
 // check mouse
 interact_hover_update();
 
-if (dialogue_is_active() || dialogue_input_consumed()) {
-    exit;
+// New moves/clicks are blocked while UI is busy, but a step that's already
+// underway always finishes so the player never gets stuck between tiles.
+var _can_input = !(dialogue_is_active() || dialogue_input_consumed()
+    || (variable_global_exists("inventory_input_consumed") && global.inventory_input_consumed)
+    || tourniquet_minigame_is_active() || cpr_minigame_is_active());
+
+// ---- Grid movement --------------------------------------------------------
+// Most recently pressed direction wins, so turning corners while holding
+// another key feels responsive (instead of left/right always winning).
+var _held = [
+    keyboard_check(vk_down)  || keyboard_check(ord("S")),
+    keyboard_check(vk_left)  || keyboard_check(ord("A")),
+    keyboard_check(vk_right) || keyboard_check(ord("D")),
+    keyboard_check(vk_up)    || keyboard_check(ord("W"))
+];
+if (keyboard_check_pressed(vk_down)  || keyboard_check_pressed(ord("S"))) last_pressed_dir = FaceDirection.DOWN;
+if (keyboard_check_pressed(vk_left)  || keyboard_check_pressed(ord("A"))) last_pressed_dir = FaceDirection.LEFT;
+if (keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D"))) last_pressed_dir = FaceDirection.RIGHT;
+if (keyboard_check_pressed(vk_up)    || keyboard_check_pressed(ord("W"))) last_pressed_dir = FaceDirection.UP;
+
+var _want = -1;
+if (_can_input) {
+    if (last_pressed_dir != -1 && _held[last_pressed_dir]) {
+        _want = last_pressed_dir;
+    } else {
+        for (var _d = 0; _d < 4; _d++) if (_held[_d]) { _want = _d; break; }
+    }
 }
 
-if (variable_global_exists("inventory_input_consumed") && global.inventory_input_consumed) {
-    exit;
-}
-
-if (tourniquet_minigame_is_active() || cpr_minigame_is_active()) {
-    exit;
-}
+// How far we can travel this frame. Leftover distance after reaching a tile
+// carries straight into the next step, so holding a key gives one smooth
+// glide instead of a tiny stop on every tile.
+var _budget = move_speed;
 
 if (is_moving) {
-    var _remaining = point_distance(x, y, target_x, target_y);
-    if (_remaining <= move_speed) {
+    var _remaining = abs(target_x - x) + abs(target_y - y);
+    if (_remaining > _budget) {
+        x += sign(target_x - x) * _budget;
+        y += sign(target_y - y) * _budget;
+        _budget = 0;
+    } else {
         x = target_x;
         y = target_y;
+        _budget -= _remaining;
         is_moving = false;
-        walk_clock = 0;
-        walk_frame = 0;
-    } else {
-        x += sign(target_x - x) * move_speed;
-        y += sign(target_y - y) * move_speed;
-        walk_clock += delta_time / 1000000;
-        walk_frame = floor(walk_clock * 8 * _stress_mult) mod 4; // legs slow down too
     }
-} else {
-    var _dx = (keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_check(vk_left) || keyboard_check(ord("A")));
-    var _dy = (keyboard_check(vk_down) || keyboard_check(ord("S"))) - (keyboard_check(vk_up) || keyboard_check(ord("W")));
-    if (_dx != 0) _dy = 0;
+}
 
-    if (_dx != 0 || _dy != 0) {
-        if (_dx < 0) facing = FaceDirection.LEFT;
-        if (_dx > 0) facing = FaceDirection.RIGHT;
-        if (_dy < 0) facing = FaceDirection.UP;
-        if (_dy > 0) facing = FaceDirection.DOWN;
-
-        var _next_x = x + _dx * tile_size;
-        var _next_y = y + _dy * tile_size;
-        if (!character_cell_blocked(id, _next_x, _next_y)) {
-            target_x = _next_x;
-            target_y = _next_y;
-            is_moving = true;
-            if (STRESS_IDLE_RESET_ON_MOVE) stress_timer_reset();
+if (!is_moving && _want != -1) {
+    facing = _want;   // always turn to face the key, even if the way is blocked
+    var _dx = (_want == FaceDirection.RIGHT) - (_want == FaceDirection.LEFT);
+    var _dy = (_want == FaceDirection.DOWN)  - (_want == FaceDirection.UP);
+    var _next_x = x + _dx * tile_size;
+    var _next_y = y + _dy * tile_size;
+    if (!character_cell_blocked(id, _next_x, _next_y)) {
+        target_x = _next_x;
+        target_y = _next_y;
+        is_moving = true;
+        if (STRESS_IDLE_RESET_ON_MOVE) stress_timer_reset();
+        if (_budget > 0) {
+            x += _dx * min(_budget, tile_size);
+            y += _dy * min(_budget, tile_size);
         }
     }
 }
 
+// Walk cycle keeps running across tiles while moving, resets when stopped
+if (is_moving) {
+    walk_clock += delta_time / 1000000;
+    walk_frame = floor(walk_clock * 8 * _stress_mult) mod 4; // legs slow down with stress too
+} else {
+    walk_clock = 0;
+    walk_frame = 0;
+}
+sprite_index = is_moving ? walk_sprites[facing] : idle_sprites[facing];
+image_index = is_moving ? walk_frame : 0;
+depth = -y;
+
 // left click on a highlighted object to interact with it
-if (mouse_check_button_pressed(mb_left)) {
+if (_can_input && mouse_check_button_pressed(mb_left)) {
     var _target = global.hover_target;
     if (_target != noone && instance_exists(_target)) {
         if (interact_in_range(_target, id)) {

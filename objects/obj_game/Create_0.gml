@@ -71,7 +71,12 @@ dialogue_close_and_callback = function(_choice_index) {
     var _owner = dialogue_owner;
     var _key = dialogue_key;
     var _start_tourniquet = (_choice_index == DialogueResult.TOURNIQUET);
-    var _start_cpr = (_choice_index == DialogueResult.CPR);
+    var _chose_cpr = (_choice_index == DialogueResult.CPR);
+    // Only start the minigame if this NPC actually needs CPR; otherwise they refuse.
+    var _cpr_reaction = (instance_exists(_owner) && variable_instance_exists(_owner, "cpr_reaction"))
+        ? _owner.cpr_reaction : CprReaction.NEEDS;
+    var _start_cpr = _chose_cpr && _cpr_reaction == CprReaction.NEEDS;
+    var _reject_cpr = _chose_cpr && _cpr_reaction == CprReaction.REJECT;
 
     dialogue_active = false;
     dialogue_stage = "CLOSED";
@@ -89,7 +94,7 @@ dialogue_close_and_callback = function(_choice_index) {
 
     if (instance_exists(_owner) && is_callable(_owner.dialogue_result)) {
         dialogue_chain_owner = _owner;
-        _owner.dialogue_result(_key, _start_cpr ? DialogueResult.ACTION_CLOSE : _choice_index);
+        _owner.dialogue_result(_key, _chose_cpr ? DialogueResult.ACTION_CLOSE : _choice_index);
         dialogue_chain_owner = noone;
     }
 
@@ -98,6 +103,23 @@ dialogue_close_and_callback = function(_choice_index) {
     }
     if (_start_cpr) {
         cpr_minigame_start(_owner);
+    }
+    if (_reject_cpr && instance_exists(_owner)) {
+        cpr_reject(_owner);
+    }
+};
+
+// The NPC refuses CPR: show their berating line (which carries the stress).
+cpr_reject = function(_owner) {
+    var _key = variable_instance_exists(_owner, "cpr_reject_dialogue") ? _owner.cpr_reject_dialogue : "cpr_reject_generic";
+    if (!variable_struct_exists(global.dialogue_texts, _key)) _key = "cpr_reject_generic";
+    dialogue_chain_owner = _owner;   // keep the portrait steady, it's the same conversation
+    var _ok = start_dialogue(_owner, _key, 0.03, 2.5);
+    dialogue_chain_owner = noone;
+    if (!_ok) {
+        // couldn't show the line for some reason - still apply the consequence
+        stress_add(STRESS_CPR_REJECTED, "CPR refused");
+        ui_show_toast("They pushed you away - they don't need CPR");
     }
 };
 
@@ -162,8 +184,11 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
         _treatment.treatment_action = true;
         array_push(_options, _treatment);
     }
-    // Temporary access for all NPCs; patient eligibility can be connected later.
-    if (!_is_auto_outcome_line && variable_instance_exists(_owner, "can_use_tourniquet")) {
+    // CPR option for NPCs, unless their cpr_reaction is CprReaction.NONE.
+    // Whether it works or gets refused is decided in dialogue_close_and_callback.
+    if (!_is_auto_outcome_line
+    && variable_instance_exists(_owner, "cpr_reaction")
+    && _owner.cpr_reaction != CprReaction.NONE) {
         var _cpr = new DialogueAction("Perform CPR", true);
         _cpr.cpr_action = true;
         array_push(_options, _cpr);

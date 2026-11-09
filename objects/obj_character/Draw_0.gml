@@ -5,7 +5,7 @@ if (sprite_index != -1 && sprite_index != noone) {
     var _draw_width = sprite_get_width(sprite_index) * _character_scale;
     var _draw_height = sprite_get_height(sprite_index) * _character_scale;
     var _draw_x = x - _draw_width * 0.5;
-    // Keep the character's feet on the same ground line as the player.
+   
     var _draw_y = y + 6 - _draw_height;
 
     // Mouse-over highlight: yellow outline drawn underneath the sprite.

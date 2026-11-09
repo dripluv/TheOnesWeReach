@@ -1,6 +1,6 @@
 /// Main menu
 
-#macro MENU_PLAY_ROOM  SpriteExampleRoom   
+#macro MENU_PLAY_ROOM  rm_apartment_base
 
 menu_time = 0;
 
@@ -50,16 +50,6 @@ tutorial_pages = [
             "Open your clipboard (to-do list) to see what you still need to do.",
             "Hover over people and items to highlight them, then left-click to talk or pick up. Get close first.",
             "Pay attention to what people tell you. Your choices in conversation decide who you can help.",
-        ]
-    },
-    {
-        title: "Tourniquet Game",
-        lines: [
-            "Find a tourniquet, then choose \"Use Tourniquet\" when talking to someone.",
-            "1. Position: use W / S to slide the strap onto the green area above the bleeding, then press E to lock it in.",
-            "2. Tighten: hold the left mouse button and circle around the rod. Clockwise tightens; counterclockwise loosens. Press E in the green zone.",
-            "Higher stress makes the strap drift and the target smaller, so stay calm.",
-            "R restarts the attempt, Esc cancels."
         ]
     }
 ];

@@ -9,12 +9,11 @@ highlight_scale = config.highlight_scale;
 can_interact = config.can_interact;
 portrait_sprite = config.portrait_sprite;
 
-// Character origins represent their feet and must stay at tile centers.
-// Room instances are also centered, but this keeps duplicated/new characters safe.
+
 x = floor(x / tile_size) * tile_size + tile_size * 0.5;
 y = floor(y / tile_size) * tile_size + tile_size * 0.5;
 
-// Room-space rectangle the character is drawn in (matches Draw_0), used for mouse hover.
+
 get_hover_bounds = function() {
     if (sprite_index == -1 || sprite_index == noone) return [x, y, x, y];
     var _scale = variable_instance_exists(id, "npc_visual_scale") ? npc_visual_scale : 1;
@@ -46,5 +45,5 @@ call_dialogue = function(_key, _popup_speed = 0.04, _waiting_time = 2.0, _show_b
 };
 
 dialogue_result = function(_key, _choice_index) {
-    // Characters override this callback to implement their own branches.
+    
 };
