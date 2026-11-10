@@ -41,6 +41,7 @@
     {"id":{"name":"obj_character","path":"objects/obj_character/obj_character.yy",},},
     {"id":{"name":"obj_door_pull","path":"objects/obj_door_pull/obj_door_pull.yy",},},
     {"id":{"name":"obj_door_push","path":"objects/obj_door_push/obj_door_push.yy",},},
+    {"id":{"name":"obj_eli_pearson","path":"objects/obj_eli_pearson/obj_eli_pearson.yy",},},
     {"id":{"name":"obj_ethan_schaefer","path":"objects/obj_ethan_schaefer/obj_ethan_schaefer.yy",},},
     {"id":{"name":"obj_game","path":"objects/obj_game/obj_game.yy",},},
     {"id":{"name":"obj_item_pickup","path":"objects/obj_item_pickup/obj_item_pickup.yy",},},

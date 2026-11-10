@@ -116,7 +116,6 @@ function DialogueDatabase_Create() {
 		new DialogueAction("Back to questions")),
 		
 		#endregion jacob dialogue
-
 		
 		#region lily dialogue
 		// lily conversation 1
@@ -209,11 +208,61 @@ function DialogueDatabase_Create() {
 		
 		#endregion ethan dialogue
 		
+		#region eli dialogue
+		
+		eli_root: new DialogueText("NIA! VIVI! CAN YOU HEAR ME? PLEASE, ARE YOU OKAY?",
+		new DialogueOption("Are you alright?", 3),                          // he's fine - wasted time
+		new DialogueOption("Who are you calling for?", 2),                  // names don't matter much
+		new DialogueOption("Where are they?", -2),							// gets you to the girls
+		new DialogueAction("Get back to work", true)),
+		
+		eli_root_1: new DialogueText("I'm fine, I'm fine, I'm okay, it's my daughters, NIA!! VIVI!!",
+		new DialogueAction("Back to questions")),
+		
+		eli_root_2: new DialogueText("My daughters! It’s my daughters, I left them in there to get some supplies and and and the building just, just collapsed",
+		new DialogueAction("Back to questions")),
+		
+		eli_root_3: new DialogueText("I think they’re in the apartment, still, apartment 301, they have to be okay, I can see our kitchen window right up there and it’s not even broken or anything, please get them out for me",
+		new DialogueAction("Back to questions")),
+		
+		eli_root_passive: new DialogueText("NIA! VIVI! ANSWER ME!"),
+		
+		//eli second conversation
+		eli_nia_lived: new DialogueText("You’re back! Did you find them? Are they okay?",
+		"They’re both going to be okay. Some minor injuries, but they’re mostly just scared."),
+		
+		eli_nia_lived_1: new DialogueText("Oh, thank you, thank you, NIA!! VIVI!! I’M OVER HERE, SWEEHEARTS, IT’S OKAY",
+		new DialogueAction("Get back to work", true)),
+		
+		eli_nia_lived_passive: new DialogueText("Oh, god, I’m never letting either of you out of my sight ever, ever again..."),
+		
+		eli_nia_died: new DialogueText("You’re back! Did you find them? Are they okay?",
+		"I’m so sorry. There was a mistake, and Nia’s vitals dropped. We weren’t able to save her.", 5),
+		
+		eli_nia_died_1: new DialogueText("You… she… no… no, no, what mistake, what do you mean there was a mistake",
+		"I’m so sorry.", 5),
+		
+		eli_nia_died_2: new DialogueText("No, no, Nia, Nia, baby, no, you— what have you done?",
+		new DialogueAction("Get back to work", true)),
+		
+		eli_nia_died_passive: new DialogueText("You killed my daughter. You're a murderer.",
+		new DialogueAction("Get back to work", true)),
+		
+		#endregion eli dialogue
+		
+		#region bella dialogue
+		
+		
+		#endregion bella dialogue
+		
+		
+		
+		
 		#region patient dialogue
 		
-		maya_root: new DialogueText("nnngghh....."),
+		maya_root: new DialogueText("Maya's pulse is weak and she's bleeding out."),
 		
-		caleb_root: new DialogueText("oughh....."),
+		caleb_root: new DialogueText("Caleb's pulse is weak and he's bleeding heavily."),
 		
 		
 		#endregion patient dialogue
@@ -231,6 +280,8 @@ function DialogueDatabase_Create() {
 		ethan_cpr_reject: DialogueStress(new DialogueText("Back off! I'm awake and breathing, man. You could've hurt me. Use your head before you start pushing on people."), STRESS_CPR_REJECTED),
 		
 		jacob_cpr_reject: DialogueStress(new DialogueText("Whoa, whoa, get off me! I'm conscious! I'm literally talking to you. Are you even paying attention?"), STRESS_CPR_REJECTED),
+		
+		eli_cpr_reject:  DialogueStress(new DialogueText("Woah, hey, get off me! It's my kids that need you, not me!"), STRESS_CPR_REJECTED),
 		
 		#endregion cpr rejections
 		
