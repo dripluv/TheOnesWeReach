@@ -3,26 +3,26 @@
 #region SETTINGS
 
 // BMG
-#macro AUDIO_BASS_CALM        0.5   // bass at 0 stress
-#macro AUDIO_BASS_STRESSED    1.40   // bass at max stress
-#macro AUDIO_PULSE_NORMAL     0.4   // ticking while exploring
-#macro AUDIO_PULSE_TENSE      1.70   // ticking in the minigame
-#macro AUDIO_SFX_LAYER        0.7   
-#macro AUDIO_MUSIC_FADE       1.5    
+#macro AUDIO_BASS_CALM        1.5   // bass at 0 stress
+#macro AUDIO_BASS_STRESSED    2.40   // bass at max stress
+#macro AUDIO_PULSE_NORMAL     1.4   // ticking while exploring
+#macro AUDIO_PULSE_TENSE      2.70   // ticking in the minigame
+#macro AUDIO_SFX_LAYER        1.7   
+#macro AUDIO_MUSIC_FADE       2.5    
 
 // infrasound
-#macro AUDIO_INFRA_START      0.70   // 40% stress
-#macro AUDIO_INFRA_MAX        1.00   // 100% stress
-#macro AUDIO_INFRA_FADE       3.0    
+#macro AUDIO_INFRA_START      1.70   // 40% stress
+#macro AUDIO_INFRA_MAX        2.00   // 100% stress
+#macro AUDIO_INFRA_FADE       4.0    
 
 // cutscene
-#macro AUDIO_BREAKDOWN_MUSIC  0.25   
-#macro AUDIO_BREAKDOWN_INFRA  1.00  
+#macro AUDIO_BREAKDOWN_MUSIC  1.25   
+#macro AUDIO_BREAKDOWN_INFRA  2.00  
 
 // footsteps
-#macro AUDIO_FOOTSTEP_VOLUME  0.8
-#macro AUDIO_FOOTSTEP_PITCH   1.15   
-#macro AUDIO_FOOTSTEP_GRACE   0.15  
+#macro AUDIO_FOOTSTEP_VOLUME  1.8
+#macro AUDIO_FOOTSTEP_PITCH   2.15   
+#macro AUDIO_FOOTSTEP_GRACE   1.15  
 
 // ---- Random ambience ----
 #macro AUDIO_AMBIENCE_MIN_GAP 10   
@@ -33,11 +33,11 @@
 
 function audio_ambience_pool() {
     return [
-        { sound: snd_amb_treefall,   volume: 0.60, weight: 2 },
-        { sound: snd_amb_rocksfall,  volume: 0.65, weight: 2 },
-        { sound: snd_amb_ambulance,  volume: 0.40, weight: 1 },
-        { sound: snd_amb_water_drip, volume: 0.50, weight: 2 },
-        { sound: snd_amb_electric,   volume: 0.55, weight: 3 }
+        { sound: snd_amb_treefall,   volume: 1.60, weight: 2 },
+        { sound: snd_amb_rocksfall,  volume: 0.85, weight: 2 },
+        { sound: snd_amb_ambulance,  volume: 0.60, weight: 1 },
+        { sound: snd_amb_water_drip, volume: 1.50, weight: 2 },
+        { sound: snd_amb_electric,   volume: 0.85, weight: 3 }
     ];
 }
 #endregion
