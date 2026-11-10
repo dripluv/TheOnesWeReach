@@ -173,6 +173,8 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     var _is_auto_outcome_line = array_length(_options) == 0
         && variable_struct_exists(_entry, "stress")
         && _entry.stress != 0;
+    var _patient = patient_id_from_npc(_owner);
+    var _patient_unresolved = _patient == "" || dialogue_get_patient_outcome(_patient) == "unknown";
     if (!_is_auto_outcome_line
     && variable_instance_exists(_owner, "can_use_tourniquet")
     && _owner.can_use_tourniquet) {
@@ -187,6 +189,7 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     // CPR option for NPCs, unless their cpr_reaction is CprReaction.NONE.
     // Whether it works or gets refused is decided in dialogue_close_and_callback.
     if (!_is_auto_outcome_line
+    && _patient_unresolved
     && variable_instance_exists(_owner, "cpr_reaction")
     && _owner.cpr_reaction != CprReaction.NONE) {
         var _cpr = new DialogueAction("Perform CPR", true);

@@ -14,5 +14,5 @@ if (_outcome == "lived") {
     _state.ethan_met = true;
     //  this is how you add a to do to the clipboard (variable, text)
     todo_add("save_caleb", "Help Caleb, Ethan's brother");
-    if (!inventory_has(TOURNIQUET_ITEM_ID)) todo_add("find_tourniquet", "Find a tourniquet", false);
+    patient_treatment_start("caleb");
 }

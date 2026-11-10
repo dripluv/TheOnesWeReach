@@ -1,4 +1,4 @@
-/// Timed CPR rhythm treatment. The patient outcome remains a separate concern.
+/// Timed CPR rhythm treatment with final patient outcomes.
 #macro CPR_DURATION 15.0
 #macro CPR_SUCCESS_PROGRESS 0.70
 #macro CPR_IDEAL_INTERVAL_MIN 0.50
@@ -12,7 +12,7 @@
 function cpr_minigame_init() {
     if (!variable_global_exists("cpr_minigame")) {
         global.cpr_minigame = {
-            active: false, phase: "CLOSED", owner: noone,
+            active: false, phase: "CLOSED", owner: noone, patient_id: "",
             elapsed: 0, progress: 0, last_press: -1, first_press: -1,
             wave_sample_time: 0, wave_samples: [{ time: 0, value: 0 }], success: false
         };
@@ -27,8 +27,13 @@ function cpr_minigame_is_active() {
 function cpr_minigame_start(_owner) {
     cpr_minigame_init();
     if (global.cpr_minigame.active || tourniquet_minigame_is_active()) return false;
+    var _patient = patient_id_from_npc(_owner);
+    if (_patient != "" && dialogue_get_patient_outcome(_patient) != "unknown") {
+        ui_show_toast("This patient's outcome is already decided");
+        return false;
+    }
     global.cpr_minigame = {
-        active: true, phase: "PLAY", owner: _owner,
+        active: true, phase: "PLAY", owner: _owner, patient_id: _patient,
         elapsed: 0, progress: 0, last_press: -1, first_press: -1,
         wave_sample_time: 0, wave_samples: [{ time: 0, value: 0 }], success: false
     };
@@ -71,8 +76,19 @@ function cpr_minigame_close() {
     _s.active = false;
     _s.phase = "CLOSED";
     _s.owner = noone;
+    _s.patient_id = "";
     global.inventory_input_consumed = true;
     stress_timer_reset();
+}
+
+function cpr_minigame_finish() {
+    var _s = global.cpr_minigame;
+    if (!_s.active || _s.phase != "PLAY") return;
+    _s.success = _s.progress >= CPR_SUCCESS_PROGRESS;
+    _s.phase = "RESULT";
+    if (_s.patient_id != "") {
+        dialogue_set_patient_outcome(_s.patient_id, _s.success ? "lived" : "died");
+    }
 }
 
 function cpr_minigame_step(_seconds) {
@@ -108,8 +124,7 @@ function cpr_minigame_step(_seconds) {
         array_delete(_s.wave_samples, 0, 1);
     }
     if (_s.elapsed >= CPR_DURATION) {
-        _s.success = _s.progress >= CPR_SUCCESS_PROGRESS;
-        _s.phase = "RESULT";
+        cpr_minigame_finish();
     }
 }
 

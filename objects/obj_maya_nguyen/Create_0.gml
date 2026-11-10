@@ -5,6 +5,7 @@ sprite_index = MayaWorld;
 // Gage, future dialogue sprites go here just name appropriately and uncomment line below
 // portrait_sprite = spr_portrait_lily;
 
-// Doesn't need CPR - refuses and berates the player (line: lily_cpr_reject in dialogue_database)
+// This patient's required treatment is CPR.
+patient_id = "maya";
+can_use_tourniquet = false;
 cpr_reaction = CprReaction.NEEDS;
-// cpr_reject_dialogue = "lily_cpr_reject";

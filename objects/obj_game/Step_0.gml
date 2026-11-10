@@ -22,6 +22,9 @@ stress_timer_update(delta_time / 1000000,
     || cpr_minigame_is_active()
     || breakdown_is_active());
 
+// Each rescue clock survives room changes; CPR pauses only its own patient.
+patient_treatment_update(delta_time / 1000000);
+
 // Stress maxed out -> breakdown cutscene (cuts off dialogue, freezes the player).
 breakdown_update(delta_time / 1000000);
 if (breakdown_is_active()) {
