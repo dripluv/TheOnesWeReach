@@ -229,7 +229,7 @@ function DialogueDatabase_Create() {
 		
 		//eli second conversation
 		eli_nia_lived: new DialogueText("You’re back! Did you find them? Are they okay?",
-		"They’re both going to be okay. Some minor injuries, but they’re mostly just scared."),
+		new DialogueOption("They’re both going to be okay. Some minor injuries, but they’re mostly just scared.")),
 		
 		eli_nia_lived_1: new DialogueText("Oh, thank you, thank you, NIA!! VIVI!! I’M OVER HERE, SWEEHEARTS, IT’S OKAY",
 		new DialogueAction("Get back to work", true)),
@@ -237,10 +237,10 @@ function DialogueDatabase_Create() {
 		eli_nia_lived_passive: new DialogueText("Oh, god, I’m never letting either of you out of my sight ever, ever again..."),
 		
 		eli_nia_died: new DialogueText("You’re back! Did you find them? Are they okay?",
-		"I’m so sorry. There was a mistake, and Nia’s vitals dropped. We weren’t able to save her.", 5),
+		new DialogueOption("I’m so sorry. There was a mistake, and Nia’s vitals dropped. We weren’t able to save her.", 5)),
 		
 		eli_nia_died_1: new DialogueText("You… she… no… no, no, what mistake, what do you mean there was a mistake",
-		"I’m so sorry.", 5),
+		new DialogueOption("I’m so sorry.", 5)),
 		
 		eli_nia_died_2: new DialogueText("No, no, Nia, Nia, baby, no, you— what have you done?",
 		new DialogueAction("Get back to work", true)),
@@ -252,11 +252,53 @@ function DialogueDatabase_Create() {
 		
 		#region bella dialogue
 		
+		bella_root: new DialogueText("Bella May is crying too hard to speak.",
+		new DialogueOption("Are you alright?", 5),                          // still crying
+		new DialogueOption("Who are you looking for?", 5),                  // still crying
+		new DialogueOption("Shh, it's okay. You're safe.", -2),				// gets you to her mom
+		new DialogueAction("Get back to work", true)),
 		
-		#endregion bella dialogue
+		bella_root_1: new DialogueText("Bella May is still crying.",
+		new DialogueAction("Back to questions")),
 		
+		bella_root_2: new DialogueText("Bella May stops crying.",
+		new DialogueOption("Who are you looking for?", -2)),
 		
+		bella_root_2_1: new DialogueText("... my mommy",
+		new DialogueOption("Where is she?", -2)),
 		
+		bella_root_2_2: new DialogueText("She, she's still at home",
+		new DialogueOption("Which apartment?", -2)),
+		
+		bella_root_2_3: new DialogueText("Um, it, it's three-oh-two.",
+		new DialogueAction("Back to questions")),
+		
+		bella_root_passive: new DialogueText("Bella May is still crying."),
+		
+		// bella second conversation
+		bella_charlotte_lived: new DialogueText("Is my mommy okay?",
+		new DialogueOption("She's going to be okay.", -3)),
+		
+		bella_charlotte_lived_1: new DialogueText("Oh.",
+		new DialogueOption("She’s on a bed near the ambulance. We’ll take her to the hospital when the roads are clear.", -3)),
+		
+		bella_charlotte_lived_2: new DialogueText("Okay...",
+		new DialogueAction("Get back to work", true)),
+		
+		bella_charlotte_lived_passive: new DialogueText("Mommy..."),
+		
+		bella_charlotte_died: new DialogueText("Is my mommy okay?",
+		new DialogueOption("I’m so sorry. I wasn’t able to save her.", 5)),
+		
+		bella_charlotte_died_1: new DialogueText("Oh.",
+		new DialogueOption("She was really, really hurt. By the time I got to her, she had bled out. I’m so sorry.", 5)),
+		
+		bella_charlotte_died_2: new DialogueText("Bella May begins to cry.",
+		new DialogueAction("Get back to work", true)),
+		
+		bella_charlotte_died_passive: new DialogueText("Bella May is crying too hard to speak."),
+		
+		#endregion bella dialogue	
 		
 		#region patient dialogue
 		
@@ -264,7 +306,17 @@ function DialogueDatabase_Create() {
 		
 		caleb_root: new DialogueText("Caleb's pulse is weak and he's bleeding heavily."),
 		
+		nia_root: new DialogueText("I'm bleeding...", 
+		new DialogueOption("Where are you hurt?")),
 		
+		nia_root_1: new DialogueText("It, it's all over, look.",
+		new DialogueAction("Leave her be", true)),
+		
+		vivian_root: new DialogueText("Everything hurts...",
+		new DialogueAction("Leave her be", true)),
+		
+		charlotte_root: new DialogueText("Charlotte is bleeding out."),
+
 		#endregion patient dialogue
 		
 		
@@ -277,11 +329,13 @@ function DialogueDatabase_Create() {
 		
 		lily_cpr_reject: DialogueStress(new DialogueText("Stop! What are you doing?! I'm fine, I'm talking to you! Please... just go help someone who actually needs it."), STRESS_CPR_REJECTED),
 		
-		ethan_cpr_reject: DialogueStress(new DialogueText("Back off! I'm awake and breathing, man. You could've hurt me. Use your head before you start pushing on people."), STRESS_CPR_REJECTED),
+		ethan_cpr_reject: DialogueStress(new DialogueText("Back OFF! I'm awake and breathing, man. You could've hurt me. Use your freaking head before you start pushing on people."), STRESS_CPR_REJECTED),
 		
 		jacob_cpr_reject: DialogueStress(new DialogueText("Whoa, whoa, get off me! I'm conscious! I'm literally talking to you. Are you even paying attention?"), STRESS_CPR_REJECTED),
 		
 		eli_cpr_reject:  DialogueStress(new DialogueText("Woah, hey, get off me! It's my kids that need you, not me!"), STRESS_CPR_REJECTED),
+		
+		bella_cpr_reject:  DialogueStress(new DialogueText("Ow, stop it! That hurts!"), STRESS_CPR_REJECTED),
 		
 		#endregion cpr rejections
 		
