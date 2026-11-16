@@ -45,7 +45,7 @@ switch (dialogue_result_key) {
         if (dialogue_choice_index == DialogueResult.AUTO_CLOSE) {
             var _state = dialogue_story_state();
             _state.ethan_outcome_delivered = true;
-            todo_complete("tell_ethan");
+            patient_complete_report_task("caleb");
         }
         break;
 }

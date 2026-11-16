@@ -1,0 +1,15 @@
+// Planned condition: unconscious and critical. State animations are pending.
+function patient_config_maya() {
+    return {
+        id: "maya",
+        display_name: "Maya Nguyen",
+        world_sprite: MayaWorld,
+        portrait_sprite: MayaWorld,
+        examination_key: "maya_root",
+        sequence: [PatientTreatment.TOURNIQUET, PatientTreatment.CPR],
+        rescue_task: { id: "save_maya", text: "Find and help Maya, Lily's daughter" },
+        report_task: { id: "tell_lily", text: "Tell Lily what happened to Maya" },
+        // Failure adds stress points and removes extra seconds.
+        failure: { tourniquet: { stress: 20, seconds: 10 } }
+    };
+}

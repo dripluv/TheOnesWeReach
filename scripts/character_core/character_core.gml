@@ -145,9 +145,30 @@ function asset_layers_refresh() {
 }
 #endregion
 
+function character_init_dialogue_events() {
+    image_speed = 0;
+    npc_visual_scale = 1.5;
+
+    dialogue_method = function(_speaker) {
+        with (_speaker) {
+            event_user(1);
+        }
+    };
+    can_interact = true;
+    config.dialogue_method = dialogue_method;
+    config.can_interact = can_interact;
+    dialogue_result_key = "";
+    dialogue_choice_index = -1;
+    dialogue_result = function(_key, _choice_index) {
+        dialogue_result_key = _key;
+        dialogue_choice_index = _choice_index;
+        event_user(0);
+    };
+}
+
 function character_find_interactable(_x, _y, _radius, _ignore) {
     var _list = ds_list_create();
-    var _count = collision_circle_list(_x, _y, _radius, obj_npc, false, true, _list, false);
+    var _count = collision_circle_list(_x, _y, _radius, obj_character, false, true, _list, false);
     var _best = noone;
     var _best_distance = _radius + 1;
 
@@ -185,15 +206,12 @@ function dialogue_input_consumed() {
 
 function dialogue_story_reset() {
     global.dialogue_story_state = {
-		maya_outcome: "unknown",
-        caleb_outcome: "unknown",
         lily_met: false,
         ethan_met: false,
         lily_return_to_root_after_treatment: false,
         ethan_return_to_root_after_treatment: false,
         lily_outcome_delivered: false,
-        ethan_outcome_delivered: false,
-        patient_treatment_remaining: { maya: -1, caleb: -1 }
+        ethan_outcome_delivered: false
     };
     return global.dialogue_story_state;
 }
@@ -204,151 +222,22 @@ function dialogue_story_state() {
     }
     var _state = global.dialogue_story_state;
     if (!is_struct(_state)) return dialogue_story_reset();
-    if (!variable_struct_exists(_state, "maya_outcome")) _state.maya_outcome = "unknown";
-    if (!variable_struct_exists(_state, "caleb_outcome")) _state.caleb_outcome = "unknown";
     if (!variable_struct_exists(_state, "lily_met")) _state.lily_met = false;
     if (!variable_struct_exists(_state, "ethan_met")) _state.ethan_met = false;
     if (!variable_struct_exists(_state, "lily_return_to_root_after_treatment")) _state.lily_return_to_root_after_treatment = false;
     if (!variable_struct_exists(_state, "ethan_return_to_root_after_treatment")) _state.ethan_return_to_root_after_treatment = false;
     if (!variable_struct_exists(_state, "lily_outcome_delivered")) _state.lily_outcome_delivered = false;
     if (!variable_struct_exists(_state, "ethan_outcome_delivered")) _state.ethan_outcome_delivered = false;
-    if (!variable_struct_exists(_state, "patient_treatment_remaining")) {
-        _state.patient_treatment_remaining = { maya: -1, caleb: -1 };
-    }
     return _state;
 }
 
 function dialogue_get_patient_outcome(_patient) {
-    var _state = dialogue_story_state();
-    switch (_patient) {
-        case "maya": return _state.maya_outcome;
-        case "caleb": return _state.caleb_outcome;
-    }
-    show_debug_message("DIALOGUE ERROR: unknown patient '" + string(_patient) + "'.");
-    return "unknown";
+    return patient_get_outcome(_patient);
 }
 
 function dialogue_set_patient_outcome(_patient, _outcome) {
-    if (_patient != "maya" && _patient != "caleb") {
-        show_debug_message("DIALOGUE ERROR: unknown patient '" + string(_patient) + "'.");
-        return false;
-    }
-    if (_outcome != "unknown" && _outcome != "lived" && _outcome != "died") {
-        show_debug_message("DIALOGUE ERROR: invalid patient outcome '" + string(_outcome) + "'.");
-        return false;
-    }
-
-    var _state = dialogue_story_state();
-    var _previous = dialogue_get_patient_outcome(_patient);
-    // A completed treatment or missed deadline is final for this run.
-    if (_previous == _outcome) return true;
-    if (_previous != "unknown") return false;
-    if (_previous != _outcome) {
-        stress_timer_reset();
-        if (_outcome == "lived") stress_add(STRESS_PATIENT_LIVED, _patient + " lived");
-        if (_outcome == "died")  stress_add(STRESS_PATIENT_DIED, _patient + " died");
-    }
-	
-    if (_outcome != "unknown") {
-        switch (_patient) {
-            case "maya":
-                todo_complete("save_maya");
-                todo_add("tell_lily", "Tell Lily what happened to Maya");
-                break;
-            case "caleb":
-                todo_complete("save_caleb");
-                todo_add("tell_ethan", "Tell Ethan what happened to Caleb");
-                break;
-        }
-    }
-    switch (_patient) {
-        case "maya":
-            if (_state.maya_outcome != _outcome) _state.lily_outcome_delivered = false;
-            _state.maya_outcome = _outcome;
-            return true;
-        case "caleb":
-            if (_state.caleb_outcome != _outcome) _state.ethan_outcome_delivered = false;
-            _state.caleb_outcome = _outcome;
-            return true;
-    }
-    show_debug_message("DIALOGUE ERROR: unknown patient '" + string(_patient) + "'.");
-    return false;
+    return patient_set_outcome(_patient, _outcome);
 }
-
-#region Patient treatment deadlines
-#macro PATIENT_TREATMENT_TIME 90.0
-
-function patient_id_from_npc(_owner) {
-    if (!instance_exists(_owner) || !variable_instance_exists(_owner, "patient_id")) return "";
-    return _owner.patient_id;
-}
-
-function patient_treatment_start(_patient) {
-    var _timers = dialogue_story_state().patient_treatment_remaining;
-    if (!variable_struct_exists(_timers, _patient)) return false;
-    if (dialogue_get_patient_outcome(_patient) != "unknown") return false;
-    // Repeated conversations must not replenish the patient's time.
-    if (variable_struct_get(_timers, _patient) < 0) {
-        variable_struct_set(_timers, _patient, PATIENT_TREATMENT_TIME);
-    }
-    return true;
-}
-
-function patient_treatment_is_paused(_patient) {
-    if (!variable_global_exists("cpr_minigame")) return false;
-    var _cpr = global.cpr_minigame;
-    return _cpr.active && _cpr.phase == "PLAY"
-        && variable_struct_exists(_cpr, "patient_id") && _cpr.patient_id == _patient;
-}
-
-function patient_treatment_update(_seconds) {
-    if (variable_global_exists("stress_timer_paused") && global.stress_timer_paused) return;
-    var _timers = dialogue_story_state().patient_treatment_remaining;
-    var _patients = ["maya", "caleb"];
-    var _names = ["Maya", "Caleb"];
-    for (var _i = 0; _i < array_length(_patients); ++_i) {
-        var _patient = _patients[_i];
-        var _remaining = variable_struct_get(_timers, _patient);
-        if (_remaining < 0 || dialogue_get_patient_outcome(_patient) != "unknown") continue;
-        if (patient_treatment_is_paused(_patient)) continue;
-        _remaining = max(0, _remaining - max(0, _seconds));
-        variable_struct_set(_timers, _patient, _remaining);
-        if (_remaining <= 0) {
-            dialogue_set_patient_outcome(_patient, "died");
-            ui_show_toast(_names[_i] + " died before treatment", 3.0);
-        }
-    }
-}
-
-function patient_treatment_draw_gui() {
-    var _timers = dialogue_story_state().patient_treatment_remaining;
-    var _patients = ["maya", "caleb"];
-    var _names = ["Maya", "Caleb"];
-    var _y = 16 + 14 + string_height("M") + 24;
-    draw_set_halign(fa_left);
-    draw_set_valign(fa_top);
-    draw_set_alpha(1);
-    for (var _i = 0; _i < array_length(_patients); ++_i) {
-        var _patient = _patients[_i];
-        var _remaining = variable_struct_get(_timers, _patient);
-        if (_remaining < 0 || dialogue_get_patient_outcome(_patient) != "unknown") continue;
-        var _seconds = ceil(_remaining);
-        var _part = _seconds mod 60;
-        var _text = _names[_i] + ": " + string(_seconds div 60)
-            + ":" + (_part < 10 ? "0" : "") + string(_part);
-        if (patient_treatment_is_paused(_patient)) _text += " (treating)";
-        draw_set_color(c_black);
-        draw_set_alpha(0.75);
-        draw_rectangle(12, _y - 2, 24 + string_width(_text), _y + string_height(_text) + 2, false);
-        draw_set_alpha(1);
-        draw_set_color(_remaining <= 15 ? c_red : c_white);
-        draw_text(16, _y, _text);
-        _y += string_height(_text) + 8;
-    }
-    draw_set_color(c_white);
-}
-#endregion
-
 
 #region Stress system
 // Stress lives on the playe:  obj_player.stress 
