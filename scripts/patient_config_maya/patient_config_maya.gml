@@ -10,6 +10,7 @@ function patient_config_maya() {
         rescue_task: { id: "save_maya", text: "Find and help Maya, Lily's daughter" },
         report_task: { id: "tell_lily", text: "Tell Lily what happened to Maya" },
         // Failure adds stress points and removes extra seconds.
-        failure: { tourniquet: { stress: 20, seconds: 10 } }
+        failure: { tourniquet: { stress: 20, seconds: 10 } },
+        misuse: { gauze: { stress: 8, seconds: 10 } }
     };
 }

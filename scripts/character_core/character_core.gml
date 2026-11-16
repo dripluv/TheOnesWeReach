@@ -373,12 +373,12 @@ function stress_timer_get_idle_percent() {
 //   - interaction_range   how close the player must be for a click to work
 // To make a new object clickable, add it to INTERACTABLE_TYPES below.
 
-#macro INTERACTABLE_TYPES    [obj_character, obj_item_pickup, obj_door_push]
+#macro INTERACTABLE_TYPES    [obj_character, obj_item_pickup]
 #macro HIGHLIGHT_OUTLINE_PX  2   
 
 function interact_hover_update() {
     global.hover_target = noone;
-    if (dialogue_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || breakdown_is_active()) return noone;
+    if (dialogue_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active() || breakdown_is_active()) return noone;
     if (todo_mouse_over_ui()) return noone;
 
     var _mx = mouse_x;
@@ -391,6 +391,7 @@ function interact_hover_update() {
         with (_types[_t]) {
             if (variable_instance_exists(id, "can_interact") && !can_interact) continue;
             if (!variable_instance_exists(id, "get_hover_bounds")) continue;
+            if (fog_point_hidden(x, y)) continue;
             var _b = get_hover_bounds();
             if (_mx >= _b[0] && _mx <= _b[2] && _my >= _b[1] && _my <= _b[3]) {
 
@@ -451,7 +452,7 @@ function draw_world_label(_x, _bottom, _text, _col = c_yellow) {
 
 
 function world_mouse_hovering(_left, _top, _right, _bottom) {
-    if (dialogue_is_active() || breakdown_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active()) return false;
+    if (dialogue_is_active() || breakdown_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active()) return false;
     if (todo_mouse_over_ui()) return false;
     if (variable_global_exists("hover_target") && global.hover_target != noone) return false;
     return point_in_rectangle(mouse_x, mouse_y, _left, _top, _right, _bottom);
@@ -589,6 +590,7 @@ function breakdown_start() {
     }
     global.breakdown_active = true;
     global.breakdown_time = 0;
+    global.breakdown_ring_inst = audio_play_sfx(snd_earringing);
     show_debug_message("BREAKDOWN started (stress maxed)");
 }
 
@@ -597,6 +599,7 @@ function breakdown_finish() {
     if (!global.breakdown_active) return;
     global.breakdown_active = false;
     global.breakdown_time = 0;
+    if (variable_global_exists("breakdown_ring_inst") && audio_exists(global.breakdown_ring_inst)) audio_sound_gain(global.breakdown_ring_inst, 0, 400);
     stress_set(STRESS_BREAKDOWN_RESET, "breakdown recovery");
     stress_timer_reset();
     show_debug_message("BREAKDOWN finished");
@@ -606,7 +609,7 @@ function breakdown_finish() {
 function breakdown_update(_seconds) {
     breakdown_init();
     if (!global.breakdown_active) {
-        if (stress_get() >= STRESS_MAX && !tourniquet_minigame_is_active() && !cpr_minigame_is_active()) {
+        if (stress_get() >= STRESS_MAX && !tourniquet_minigame_is_active() && !cpr_minigame_is_active() && !gauze_minigame_is_active()) {
             breakdown_start();
         }
         return;
@@ -646,8 +649,6 @@ function breakdown_draw_gui() {
     var _shake = 3 * _pulse;
     draw_text(_w * 0.5 + irandom_range(-_shake, _shake), _h * 0.5 + irandom_range(-_shake, _shake),
         "I can't... I can't do this.");
-    draw_set_color(c_ltgray);
-    draw_text(_w * 0.5, _h * 0.5 + 32, "[ breakdown cutscene placeholder ]");
 
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
@@ -656,4 +657,61 @@ function breakdown_draw_gui() {
 }
 
 // --------------------------------------
+#endregion
+
+#region Fog of war
+#macro FOG_LAYER_OUTSIDE "OutsideScreen"
+#macro FOG_LAYER_INSIDE  "InsideScreen"
+#macro FOG_DEPTH         -15000
+
+function fog_init() {
+    global.fog_inside = false;
+    global.fog_needs_start = true;
+    var _names = [FOG_LAYER_OUTSIDE, FOG_LAYER_INSIDE];
+    for (var _i = 0; _i < 2; _i++) {
+        var _layer = layer_get_id(_names[_i]);
+        if (_layer != -1) layer_depth(_layer, FOG_DEPTH - _i);
+    }
+}
+
+function fog_update() {
+    if (!variable_global_exists("fog_needs_start") || !global.fog_needs_start) return;
+    var _p = instance_find(obj_player, 0);
+    if (_p == noone) return;
+    global.fog_needs_start = false;
+    fog_set_inside(fog_outside_tile_at(_p.x, _p.y), true);
+}
+
+function fog_set_inside(_inside, _force = false) {
+    if (!_force && variable_global_exists("fog_inside") && global.fog_inside == _inside) return;
+    global.fog_inside = _inside;
+    var _out = layer_get_id(FOG_LAYER_OUTSIDE);
+    var _in  = layer_get_id(FOG_LAYER_INSIDE);
+    if (_out != -1) layer_set_visible(_out, !_inside);
+    if (_in  != -1) layer_set_visible(_in, _inside);
+}
+
+function fog_is_inside() {
+    return variable_global_exists("fog_inside") && global.fog_inside;
+}
+
+function fog_tile_at(_layer_name, _x, _y) {
+    var _layer = layer_get_id(_layer_name);
+    if (_layer == -1) return false;
+    var _map = layer_tilemap_get_id(_layer);
+    if (_map == -1) return false;
+    var _data = tilemap_get_at_pixel(_map, _x, _y);
+    return _data != -1 && tile_get_index(_data) != 0;
+}
+
+function fog_outside_tile_at(_x, _y) {
+    return fog_tile_at(FOG_LAYER_OUTSIDE, _x, _y);
+}
+
+function fog_point_hidden(_x, _y) {
+    var _name = fog_is_inside() ? FOG_LAYER_INSIDE : FOG_LAYER_OUTSIDE;
+    var _layer = layer_get_id(_name);
+    if (_layer == -1 || !layer_get_visible(_layer)) return false;
+    return fog_tile_at(_name, _x, _y);
+}
 #endregion

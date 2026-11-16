@@ -112,7 +112,7 @@ function todo_toggle() { todo_set_open(!global.todo_open); }
 
 // hidden during the minigame and the breakdown
 function todo_ui_visible() {
-    return !tourniquet_minigame_is_active() && !cpr_minigame_is_active() && !breakdown_is_active();
+    return !tourniquet_minigame_is_active() && !cpr_minigame_is_active() && !gauze_minigame_is_active() && !breakdown_is_active();
 }
 
 // layout 
@@ -176,7 +176,10 @@ function todo_update(_seconds) {
     if (mouse_check_button_pressed(mb_left)) {
         var _mx = device_mouse_x_to_gui(0);
         var _my = device_mouse_y_to_gui(0);
-        if (todo_point_in(todo_tab_rect(), _mx, _my)) todo_toggle();
+        if (todo_point_in(todo_tab_rect(), _mx, _my)) {
+            audio_play_sfx(snd_ui_click);
+            todo_toggle();
+        }
     }
 }
 

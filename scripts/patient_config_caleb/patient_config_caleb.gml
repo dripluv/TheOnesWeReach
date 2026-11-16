@@ -10,6 +10,7 @@ function patient_config_caleb() {
         rescue_task: { id: "save_caleb", text: "Help Caleb, Ethan's brother" },
         report_task: { id: "tell_ethan", text: "Tell Ethan what happened to Caleb" },
         // Misuse applies regardless of the minigame score.
-        misuse: { tourniquet: { stress: 20, seconds: 20 } }
+        misuse: { tourniquet: { stress: 20, seconds: 20 } },
+        failure: { gauze: { stress: 20, seconds: 10 } }
     };
 }

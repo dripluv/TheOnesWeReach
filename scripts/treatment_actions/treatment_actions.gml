@@ -24,8 +24,9 @@ function treatment_definitions() {
             key: "gauze",
             label: "Use Gauze",
             available_without_requirement: true,
-            item: "",
-            start: treatment_gauze_placeholder
+            item: GAUZE_ITEM_ID,
+            missing_item: "You need gauze first",
+            start: gauze_minigame_start
         },
         {
             id: PatientTreatment.CPR,
@@ -45,11 +46,6 @@ function treatment_definition(_id) {
         if (_definitions[_i].id == _id) return _definitions[_i];
     }
     return undefined;
-}
-
-function treatment_gauze_placeholder(_owner) {
-    ui_show_toast("Gauze treatment minigame is not implemented yet.", 3.0);
-    return true;
 }
 
 function treatment_npc_cpr_reaction(_owner) {

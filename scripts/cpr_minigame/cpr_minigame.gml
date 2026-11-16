@@ -26,7 +26,7 @@ function cpr_minigame_is_active() {
 
 function cpr_minigame_start(_owner) {
     cpr_minigame_init();
-    if (global.cpr_minigame.active || tourniquet_minigame_is_active()) return false;
+    if (global.cpr_minigame.active || tourniquet_minigame_is_active() || gauze_minigame_is_active()) return false;
     var _patient = patient_id_from_npc(_owner);
     var _attempt = _patient == "" ? 0 : patient_begin_treatment(_patient, PatientTreatment.CPR);
     if (_patient != "" && _attempt == 0) return false;
@@ -97,6 +97,7 @@ function cpr_minigame_step(_seconds) {
     global.inventory_input_consumed = true;
 
     if (keyboard_check_pressed(vk_escape)) {
+        audio_play_sfx(snd_ui_click);
         cpr_minigame_close();
         return;
     }
@@ -109,6 +110,7 @@ function cpr_minigame_step(_seconds) {
         cpr_minigame_press(_s);
         stress_timer_reset();
     }
+    cpr_minigame_heartbeat_sound(_s);
     // Keep a short sampled history so earlier parts of the trace do not change
     // retroactively when the player's progress increases.
     while (_s.wave_sample_time + CPR_WAVE_SAMPLE_STEP <= _s.elapsed) {
@@ -224,4 +226,17 @@ function cpr_minigame_draw() {
     draw_set_color(c_white);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
+}
+
+function cpr_minigame_heartbeat_sound(_state) {
+    if (_state.first_press < 0 || _state.elapsed >= CPR_DURATION) return;
+    if (!variable_struct_exists(_state, "heartbeat_last")) _state.heartbeat_last = -1;
+    var _quality = clamp(_state.progress / CPR_SUCCESS_PROGRESS, 0, 1);
+    var _since_start = _state.elapsed - _state.first_press;
+    var _phase_time = _since_start + sin(_since_start * 3.7) * 0.07 * (1 - _quality);
+    var _beat = floor(_phase_time / 0.55);
+    if (_beat > _state.heartbeat_last) {
+        _state.heartbeat_last = _beat;
+        audio_play_sfx(snd_heartbeat, lerp(0.35, 1, _quality));
+    }
 }

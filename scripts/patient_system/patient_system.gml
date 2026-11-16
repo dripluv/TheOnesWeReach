@@ -268,6 +268,7 @@ function patient_expire(_state) {
     var _patient = _state.definition.id;
     if (tourniquet_minigame_is_active() && global.tourniquet_minigame.patient_id == _patient) tourniquet_minigame_cancel();
     if (cpr_minigame_is_active() && global.cpr_minigame.patient_id == _patient) cpr_minigame_close();
+    if (gauze_minigame_is_active() && global.gauze_minigame.patient_id == _patient) gauze_minigame_close();
     patient_set_outcome(_patient, "died");
     ui_show_toast(_state.definition.display_name + " died before treatment was completed", 3.0);
 }
@@ -301,7 +302,7 @@ function patient_apply_treatment_result(_patient, _treatment, _result, _attempt)
             _state.remaining = max(0, _state.remaining - _penalty.seconds);
         }
         if (_state.remaining == 0) patient_expire(_state);
-        else if (_misuse) ui_show_toast("The tourniquet worsened the injury");
+        else if (_misuse) ui_show_toast(_treatment == PatientTreatment.TOURNIQUET ? "The tourniquet worsened the injury" : "That wasn't what they needed. You wasted precious time");
         return _status;
     }
 

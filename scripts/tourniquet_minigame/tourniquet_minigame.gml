@@ -117,7 +117,7 @@ function tourniquet_minigame_start(_owner) {
         ui_show_toast("You need a tourniquet first");
         return false;
     }
-    if (global.tourniquet_minigame.active || cpr_minigame_is_active()) return false;
+    if (global.tourniquet_minigame.active || cpr_minigame_is_active() || gauze_minigame_is_active()) return false;
     var _patient = patient_id_from_npc(_owner);
     var _attempt = _patient == "" ? 0 : patient_begin_treatment(_patient, PatientTreatment.TOURNIQUET);
     if (_patient != "" && _attempt == 0) return false;
@@ -186,6 +186,7 @@ function tourniquet_minigame_finish() {
     tourniquet_minigame_init();
     var _state = global.tourniquet_minigame;
     if (!_state.active || _state.phase == "RESULT") return;
+    tourniquet_minigame_tighten_stop();
 
     var _position_error = abs(_state.position - _state.position_target);
     var _position_tolerance = tourniquet_minigame_position_tolerance();
@@ -241,6 +242,7 @@ function tourniquet_minigame_cancel() {
     tourniquet_minigame_init();
     var _state = global.tourniquet_minigame;
     if (!_state.active) return;
+    tourniquet_minigame_tighten_stop();
 
     // Before submission Escape does not consume the item; after a result it
     // only closes the already-completed attempt.
@@ -268,6 +270,7 @@ function tourniquet_minigame_step(_seconds) {
     global.inventory_input_consumed = true;
 
     if (keyboard_check_pressed(vk_escape)) {
+        audio_play_sfx(snd_ui_click);
         tourniquet_minigame_cancel();
         return;
     }
@@ -333,6 +336,7 @@ function tourniquet_minigame_step(_seconds) {
         var _my = device_mouse_y_to_gui(0);
         var _radius = point_distance(_layout.dial_x, _layout.dial_y, _mx, _my);
         var _in_ring = _radius >= 24 * _layout.scale && _radius <= 112 * _layout.scale;
+        var _spinning = false;
         if (mouse_check_button(mb_left) && _in_ring) {
             var _angle = point_direction(_layout.dial_x, _layout.dial_y, _mx, _my);
             if (_state.mouse_tracking) {
@@ -342,7 +346,10 @@ function tourniquet_minigame_step(_seconds) {
                     _state.force = clamp(_state.force
                         + _turn / 360 * tourniquet_minigame_force_per_turn(), 0, 1);
                     _state.rotation += _turn;
-                    if (abs(_turn) > 0.25) stress_timer_reset();
+                    if (abs(_turn) > 0.25) {
+                        stress_timer_reset();
+                        _spinning = true;
+                    }
                 }
             }
             _state.mouse_angle = _angle;
@@ -350,6 +357,7 @@ function tourniquet_minigame_step(_seconds) {
         } else {
             _state.mouse_tracking = false;
         }
+        tourniquet_minigame_tighten_sound(_spinning, _seconds);
 
         if (keyboard_check_pressed(ord("E"))) {
             tourniquet_minigame_finish();
@@ -517,4 +525,30 @@ function tourniquet_minigame_draw() {
     draw_set_alpha(1);
     draw_set_color(c_white);
     gpu_set_texfilter(_old_filter);
+}
+
+function tourniquet_minigame_tighten_sound(_spinning, _seconds) {
+    if (!variable_global_exists("tourniquet_tighten_inst")) {
+        global.tourniquet_tighten_inst = -1;
+        global.tourniquet_tighten_idle = 0;
+    }
+    var _inst = global.tourniquet_tighten_inst;
+    if (_spinning) {
+        global.tourniquet_tighten_idle = 0;
+        var _gain = global.audio_volume_master * global.audio_volume_sfx;
+        if (_inst == -1 || !audio_exists(_inst)) {
+            global.tourniquet_tighten_inst = audio_play_sound(snd_tighten, 4, true, _gain);
+        } else if (audio_is_paused(_inst)) {
+            audio_resume_sound(_inst);
+        }
+    } else if (_inst != -1 && audio_exists(_inst) && !audio_is_paused(_inst)) {
+        global.tourniquet_tighten_idle += _seconds;
+        if (global.tourniquet_tighten_idle >= 0.12) audio_pause_sound(_inst);
+    }
+}
+
+function tourniquet_minigame_tighten_stop() {
+    if (!variable_global_exists("tourniquet_tighten_inst")) return;
+    if (global.tourniquet_tighten_inst != -1 && audio_exists(global.tourniquet_tighten_inst)) audio_stop_sound(global.tourniquet_tighten_inst);
+    global.tourniquet_tighten_inst = -1;
 }

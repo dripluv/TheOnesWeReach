@@ -9,6 +9,7 @@ todo_update(delta_time / 1000000);
 
 // All game audio (music mix follows stress / tension, footsteps, ambience).
 audio_update(delta_time / 1000000);
+fog_update();
 
 if (global.stress_flash_time > 0) {
     global.stress_flash_time = max(0, global.stress_flash_time - delta_time / 1000000);
@@ -20,6 +21,7 @@ stress_timer_update(delta_time / 1000000,
     (dialogue_active && (dialogue_stage == "TYPING" || dialogue_stage == "HOLD"))
     || tourniquet_minigame_is_active()
     || cpr_minigame_is_active()
+    || gauze_minigame_is_active()
     || breakdown_is_active());
 
 // Each rescue clock survives room changes; CPR pauses only its own patient.
@@ -44,12 +46,19 @@ if (cpr_minigame_is_active()) {
     exit;
 }
 
+if (gauze_minigame_is_active()) {
+    dialogue_input_consumed = true;
+    gauze_minigame_step(delta_time / 1000000);
+    exit;
+}
+
 dialogue_input_consumed = false;
 if (!dialogue_active) exit;
 
 // Escape is an out-of-band action at every stage, including long responses.
 if (keyboard_check_pressed(vk_escape)) {
     dialogue_input_consumed = true;
+    audio_play_sfx(snd_ui_click);
     dialogue_close_and_callback(DialogueResult.CANCEL);
     exit;
 }
@@ -147,6 +156,7 @@ switch (dialogue_stage) {
                 ? DialogueResult.ACTION_CLOSE
                 : dialogue_selected_option;
             dialogue_input_consumed = true;
+            audio_play_sfx(snd_ui_click);
             stress_timer_reset(); // making a choice counts as an action
             dialogue_apply_choice_stress(dialogue_key, dialogue_selected_option, _choice);
             dialogue_close_and_callback(_result, _choice.treatment);

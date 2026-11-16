@@ -92,6 +92,7 @@ todo_draw_gui();
 inventory_draw_gui();
 tourniquet_minigame_draw();
 cpr_minigame_draw();
+gauze_minigame_draw();
 // Keep rescue deadlines readable while another patient is being treated.
 patient_treatment_draw_gui();
 
