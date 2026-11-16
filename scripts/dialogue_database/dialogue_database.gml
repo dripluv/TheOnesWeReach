@@ -4,8 +4,7 @@ enum DialogueResult {
     AUTO_CLOSE = -1,
     CANCEL = -2,
     ACTION_CLOSE = -3,
-    TOURNIQUET = -4,
-    CPR = -5
+    TOURNIQUET = -4
 }
 
 // The default GameMaker font omits some typographic punctuation. Preserve the
@@ -36,8 +35,8 @@ function DialogueOption(_label, _stress = 0) constructor {
     closes_conversation = false;
     stress = _stress;
     disabled = false;
-    treatment_action = false;
-    cpr_action = false;
+    treatment = PatientTreatment.NONE;
+    disabled_message = "";
 }
 
 function DialogueAction(_label, _closes_conversation = false, _stress = 0) constructor {
@@ -46,8 +45,8 @@ function DialogueAction(_label, _closes_conversation = false, _stress = 0) const
     closes_conversation = _closes_conversation;
     stress = _stress;
     disabled = false;
-    treatment_action = false;
-    cpr_action = false;
+    treatment = PatientTreatment.NONE;
+    disabled_message = "";
 }
 
 function DialogueStress(_entry, _amount) {

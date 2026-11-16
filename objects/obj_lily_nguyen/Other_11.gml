@@ -12,7 +12,6 @@ if (_outcome == "lived") {
     call_dialogue("lily_root_passive", 0.03, 1.0);
 } else if (call_dialogue("lily_root", 0.03, 1.5)) {
     _state.lily_met = true;
-    // this is how you add a to do to the clipboard (variable, text)
-    todo_add("save_maya", "Find and help Maya, Lily's daughter");
-    patient_treatment_start("maya");
+    patient_assign_rescue_task("maya");
+    patient_start("maya");
 }

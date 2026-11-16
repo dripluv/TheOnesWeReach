@@ -13,6 +13,6 @@ if (_outcome == "lived") {
 } else if (call_dialogue("ethan_root", 0.05, 1.0)) {
     _state.ethan_met = true;
     //  this is how you add a to do to the clipboard (variable, text)
-    todo_add("save_caleb", "Help Caleb, Ethan's brother");
-    patient_treatment_start("caleb");
+    patient_assign_rescue_task("caleb");
+    patient_start("caleb");
 }

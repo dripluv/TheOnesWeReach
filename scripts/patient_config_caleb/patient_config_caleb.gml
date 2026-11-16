@@ -1,0 +1,15 @@
+// Planned condition: unconscious and critical. State animations are pending.
+function patient_config_caleb() {
+    return {
+        id: "caleb",
+        display_name: "Caleb Schaefer",
+        world_sprite: CalebWorld,
+        portrait_sprite: CalebWorld,
+        examination_key: "caleb_root",
+        sequence: [PatientTreatment.GAUZE, PatientTreatment.CPR],
+        rescue_task: { id: "save_caleb", text: "Help Caleb, Ethan's brother" },
+        report_task: { id: "tell_ethan", text: "Tell Ethan what happened to Caleb" },
+        // Misuse applies regardless of the minigame score.
+        misuse: { tourniquet: { stress: 20, seconds: 20 } }
+    };
+}

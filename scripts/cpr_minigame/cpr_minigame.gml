@@ -1,4 +1,4 @@
-/// Timed CPR rhythm treatment with final patient outcomes.
+/// Timed CPR rhythm treatment with patient result reporting.
 #macro CPR_DURATION 15.0
 #macro CPR_SUCCESS_PROGRESS 0.70
 #macro CPR_IDEAL_INTERVAL_MIN 0.50
@@ -12,7 +12,7 @@
 function cpr_minigame_init() {
     if (!variable_global_exists("cpr_minigame")) {
         global.cpr_minigame = {
-            active: false, phase: "CLOSED", owner: noone, patient_id: "",
+            active: false, phase: "CLOSED", owner: noone, patient_id: "", attempt_id: 0,
             elapsed: 0, progress: 0, last_press: -1, first_press: -1,
             wave_sample_time: 0, wave_samples: [{ time: 0, value: 0 }], success: false
         };
@@ -28,12 +28,10 @@ function cpr_minigame_start(_owner) {
     cpr_minigame_init();
     if (global.cpr_minigame.active || tourniquet_minigame_is_active()) return false;
     var _patient = patient_id_from_npc(_owner);
-    if (_patient != "" && dialogue_get_patient_outcome(_patient) != "unknown") {
-        ui_show_toast("This patient's outcome is already decided");
-        return false;
-    }
+    var _attempt = _patient == "" ? 0 : patient_begin_treatment(_patient, PatientTreatment.CPR);
+    if (_patient != "" && _attempt == 0) return false;
     global.cpr_minigame = {
-        active: true, phase: "PLAY", owner: _owner, patient_id: _patient,
+        active: true, phase: "PLAY", owner: _owner, patient_id: _patient, attempt_id: _attempt,
         elapsed: 0, progress: 0, last_press: -1, first_press: -1,
         wave_sample_time: 0, wave_samples: [{ time: 0, value: 0 }], success: false
     };
@@ -73,6 +71,7 @@ function cpr_minigame_press(_state) {
 
 function cpr_minigame_close() {
     var _s = global.cpr_minigame;
+    if (_s.patient_id != "") patient_cancel_treatment(_s.patient_id, _s.attempt_id);
     _s.active = false;
     _s.phase = "CLOSED";
     _s.owner = noone;
@@ -87,7 +86,7 @@ function cpr_minigame_finish() {
     _s.success = _s.progress >= CPR_SUCCESS_PROGRESS;
     _s.phase = "RESULT";
     if (_s.patient_id != "") {
-        dialogue_set_patient_outcome(_s.patient_id, _s.success ? "lived" : "died");
+        patient_apply_treatment_result(_s.patient_id, PatientTreatment.CPR, { success: _s.success }, _s.attempt_id);
     }
 }
 

@@ -58,6 +58,9 @@ tutorial_pages = [
 menu_activate = function(_action) {
     switch (_action) {
         case "play":
+            global.patient_runtime_state = undefined;
+            dialogue_story_reset();
+            todo_clear();
             menu_leaving = true;
             break;
         case "tutorial":

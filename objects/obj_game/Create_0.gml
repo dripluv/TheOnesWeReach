@@ -67,17 +67,9 @@ dialogue_apply_choice_stress = function(_key, _index, _option) {
     }
 };
 
-dialogue_close_and_callback = function(_choice_index) {
+dialogue_close_and_callback = function(_choice_index, _treatment = PatientTreatment.NONE) {
     var _owner = dialogue_owner;
     var _key = dialogue_key;
-    var _start_tourniquet = (_choice_index == DialogueResult.TOURNIQUET);
-    var _chose_cpr = (_choice_index == DialogueResult.CPR);
-    // Only start the minigame if this NPC actually needs CPR; otherwise they refuse.
-    var _cpr_reaction = (instance_exists(_owner) && variable_instance_exists(_owner, "cpr_reaction"))
-        ? _owner.cpr_reaction : CprReaction.NEEDS;
-    var _start_cpr = _chose_cpr && _cpr_reaction == CprReaction.NEEDS;
-    var _reject_cpr = _chose_cpr && _cpr_reaction == CprReaction.REJECT;
-
     dialogue_active = false;
     dialogue_stage = "CLOSED";
     dialogue_owner = noone;
@@ -94,19 +86,12 @@ dialogue_close_and_callback = function(_choice_index) {
 
     if (instance_exists(_owner) && is_callable(_owner.dialogue_result)) {
         dialogue_chain_owner = _owner;
-        _owner.dialogue_result(_key, _chose_cpr ? DialogueResult.ACTION_CLOSE : _choice_index);
+        var _result = _treatment == PatientTreatment.NONE ? _choice_index : treatment_dialogue_result(_owner, _treatment);
+        _owner.dialogue_result(_key, _result);
         dialogue_chain_owner = noone;
     }
 
-    if (_start_tourniquet) {
-        tourniquet_minigame_start(_owner);
-    }
-    if (_start_cpr) {
-        cpr_minigame_start(_owner);
-    }
-    if (_reject_cpr && instance_exists(_owner)) {
-        cpr_reject(_owner);
-    }
+    if (_treatment != PatientTreatment.NONE) treatment_start(_owner, _treatment, cpr_reject);
 };
 
 // The NPC refuses CPR: show their berating line (which carries the stress).
@@ -160,8 +145,8 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
                     closes_conversation: false,
                     stress: 0,
                     disabled: false,
-                    treatment_action: false,
-                    cpr_action: false
+                    treatment: PatientTreatment.NONE,
+                    disabled_message: ""
                 });
             }
         }
@@ -173,28 +158,9 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     var _is_auto_outcome_line = array_length(_options) == 0
         && variable_struct_exists(_entry, "stress")
         && _entry.stress != 0;
-    var _patient = patient_id_from_npc(_owner);
-    var _patient_unresolved = _patient == "" || dialogue_get_patient_outcome(_patient) == "unknown";
-    if (!_is_auto_outcome_line
-    && variable_instance_exists(_owner, "can_use_tourniquet")
-    && _owner.can_use_tourniquet) {
-        var _treatment = new DialogueAction(
-            inventory_has(TOURNIQUET_ITEM_ID) ? "Use Tourniquet" : "Use Tourniquet (need one)",
-            true
-        );
-        _treatment.disabled = !inventory_has(TOURNIQUET_ITEM_ID);
-        _treatment.treatment_action = true;
-        array_push(_options, _treatment);
-    }
-    // CPR option for NPCs, unless their cpr_reaction is CprReaction.NONE.
-    // Whether it works or gets refused is decided in dialogue_close_and_callback.
-    if (!_is_auto_outcome_line
-    && _patient_unresolved
-    && variable_instance_exists(_owner, "cpr_reaction")
-    && _owner.cpr_reaction != CprReaction.NONE) {
-        var _cpr = new DialogueAction("Perform CPR", true);
-        _cpr.cpr_action = true;
-        array_push(_options, _cpr);
+    if (!_is_auto_outcome_line) {
+        var _treatments = treatment_options(_owner);
+        for (var _i = 0; _i < array_length(_treatments); ++_i) array_push(_options, _treatments[_i]);
     }
 
     dialogue_owner = _owner;

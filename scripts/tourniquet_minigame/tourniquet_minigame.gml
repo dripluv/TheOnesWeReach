@@ -1,4 +1,3 @@
-#macro TOURNIQUET_ITEM_ID       "tourniquet"
 #macro TOURNIQUET_TIGHTEN_TIME  5
 
 function tourniquet_minigame_init() {
@@ -7,6 +6,8 @@ function tourniquet_minigame_init() {
             active: false,
             phase: "CLOSED",
             owner: noone,
+            patient_id: "",
+            attempt_id: 0,
             position: 0.50,
             position_target: 0.47,
             position_score: 0,
@@ -23,7 +24,6 @@ function tourniquet_minigame_init() {
             total_score: 0,
             grade: "",
             failed: false,
-            item_consumed: false,
             shake_seed: random(1000)
         };
     }
@@ -117,12 +117,17 @@ function tourniquet_minigame_start(_owner) {
         ui_show_toast("You need a tourniquet first");
         return false;
     }
-    if (global.tourniquet_minigame.active) return false;
+    if (global.tourniquet_minigame.active || cpr_minigame_is_active()) return false;
+    var _patient = patient_id_from_npc(_owner);
+    var _attempt = _patient == "" ? 0 : patient_begin_treatment(_patient, PatientTreatment.TOURNIQUET);
+    if (_patient != "" && _attempt == 0) return false;
 
     var _state = global.tourniquet_minigame;
     _state.active = true;
     _state.phase = "POSITION";
     _state.owner = _owner;
+    _state.patient_id = _patient;
+    _state.attempt_id = _attempt;
     _state.position = 0.50;
     _state.position_target = 0.47;
     _state.position_score = 0;
@@ -139,7 +144,6 @@ function tourniquet_minigame_start(_owner) {
     _state.total_score = 0;
     _state.grade = "";
     _state.failed = false;
-    _state.item_consumed = false;
     _state.shake_seed = random(1000);
     global.tourniquet_minigame = _state;
 
@@ -172,6 +176,12 @@ function tourniquet_minigame_restart() {
     stress_timer_reset();
 }
 
+function tourniquet_score_reward(_score) {
+    if (_score >= 90) return 50;
+    if (_score >= 75) return 30;
+    return 15;
+}
+
 function tourniquet_minigame_finish() {
     tourniquet_minigame_init();
     var _state = global.tourniquet_minigame;
@@ -198,25 +208,25 @@ function tourniquet_minigame_finish() {
     _state.total_score = (_state.position_score + _state.force_score) * 50;
     _state.failed = _position_hard_fail || _force_hard_fail || _state.total_score < 60;
 
-    if (_state.failed) {
-        _state.grade = "Failed";
-        // Failed treatment adds a small amount of stress in the existing
-        // project convention; the consumed item is not restored.
-        stress_increase(20, "tourniquet treatment failed");
-    } else if (_state.total_score >= 90) {
-        _state.grade = "Excellent";
-        stress_reduce(50, "excellent tourniquet treatment");
-    } else if (_state.total_score >= 75) {
-        _state.grade = "Good";
-        stress_reduce(30, "good tourniquet treatment");
+    _state.grade = _state.failed ? "Failed" : (_state.total_score >= 90 ? "Excellent"
+        : (_state.total_score >= 75 ? "Good" : "Acceptable"));
+    var _patient = _state.patient_id;
+    if (_patient != "") {
+        var _status = patient_apply_treatment_result(_patient, PatientTreatment.TOURNIQUET,
+            { success: !_state.failed, score: _state.total_score }, _state.attempt_id);
+        if (_status == PatientTreatmentStatus.UNAVAILABLE) {
+            tourniquet_minigame_cancel();
+            return;
+        }
+        if (!_state.active) return;
+        if (_status == PatientTreatmentStatus.MISUSE) {
+            _state.grade = "Incorrect treatment";
+            _state.failed = true;
+        }
     } else {
-        _state.grade = "Acceptable";
-        stress_reduce(15, "acceptable tourniquet treatment");
-    }
-
-    if (!_state.item_consumed) {
         inventory_remove(TOURNIQUET_ITEM_ID, 1);
-        _state.item_consumed = true;
+        if (_state.failed) stress_increase(20, "tourniquet treatment failed");
+        else stress_reduce(tourniquet_score_reward(_state.total_score), "successful tourniquet treatment");
     }
 
     _state.phase = "RESULT";
@@ -234,9 +244,12 @@ function tourniquet_minigame_cancel() {
 
     // Before submission Escape does not consume the item; after a result it
     // only closes the already-completed attempt.
+    if (_state.patient_id != "") patient_cancel_treatment(_state.patient_id, _state.attempt_id);
     _state.active = false;
     _state.phase = "CLOSED";
     _state.owner = noone;
+    _state.patient_id = "";
+    _state.attempt_id = 0;
     _state.result_visible = false;
     _state.mouse_tracking = false;
     global.tourniquet_minigame = _state;

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"patient_catalog",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"patient_catalog",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
