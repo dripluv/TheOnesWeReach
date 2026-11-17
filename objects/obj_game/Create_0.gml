@@ -16,6 +16,7 @@ inventory_init();
 global.inventory_input_consumed = false;
 tourniquet_minigame_init();
 cpr_minigame_init();
+box_breath_init();
 breakdown_init();
 todo_init();
 audio_init();          // music stems, infrasound, footsteps, ambience (see scripts/audio_manager)           // story to-do clipboard (see scripts/todo_list)      // stress-maxed breakdown cutscene (see character_core)

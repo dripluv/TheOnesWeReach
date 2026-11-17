@@ -112,7 +112,7 @@ function todo_toggle() { todo_set_open(!global.todo_open); }
 
 // hidden during the minigame and the breakdown
 function todo_ui_visible() {
-    return !tourniquet_minigame_is_active() && !cpr_minigame_is_active() && !breakdown_is_active();
+    return !tourniquet_minigame_is_active() && !cpr_minigame_is_active() && !box_breath_is_active() && !breakdown_is_active();
 }
 
 // layout 

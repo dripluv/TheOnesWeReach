@@ -41,7 +41,7 @@ function cpr_minigame_is_active() {
 
 function cpr_minigame_start(_owner) {
     cpr_minigame_init();
-    if (global.cpr_minigame.active || tourniquet_minigame_is_active()) return false;
+    if (global.cpr_minigame.active || tourniquet_minigame_is_active() || box_breath_is_active()) return false;
     var _patient = patient_id_from_npc(_owner);
     var _attempt = _patient == "" ? 0 : patient_begin_treatment(_patient, PatientTreatment.CPR);
     if (_patient != "" && _attempt == 0) return false;

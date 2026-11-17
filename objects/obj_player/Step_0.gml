@@ -36,7 +36,7 @@ interact_hover_update();
 // underway always finishes so the player never gets stuck between tiles.
 var _can_input = !(dialogue_is_active() || dialogue_input_consumed()
     || (variable_global_exists("inventory_input_consumed") && global.inventory_input_consumed)
-    || tourniquet_minigame_is_active() || cpr_minigame_is_active());
+    || tourniquet_minigame_is_active() || cpr_minigame_is_active() || box_breath_is_active());
 
 // ---- Grid movement --------------------------------------------------------
 // Most recently pressed direction wins, so turning corners while holding
