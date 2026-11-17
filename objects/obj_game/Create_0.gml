@@ -24,6 +24,7 @@ audio_init();          // music stems, infrasound, footsteps, ambience (see scri
 
 dialogue_active = false;
 dialogue_stage = "CLOSED";
+dialogue_typing_sound = -1;
 dialogue_owner = noone;
 dialogue_key = "";
 dialogue_entry = undefined;
@@ -72,6 +73,7 @@ dialogue_apply_choice_stress = function(_key, _index, _option) {
 dialogue_close_and_callback = function(_choice_index, _treatment = PatientTreatment.NONE) {
     var _owner = dialogue_owner;
     var _key = dialogue_key;
+    if (dialogue_typing_sound != -1) audio_stop_sound(dialogue_typing_sound);
     dialogue_active = false;
     dialogue_stage = "CLOSED";
     dialogue_owner = noone;
@@ -160,7 +162,7 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     var _is_auto_outcome_line = array_length(_options) == 0
         && variable_struct_exists(_entry, "stress")
         && _entry.stress != 0;
-    if (!_is_auto_outcome_line) {
+    if (!_is_auto_outcome_line && !variable_struct_exists(_entry, "hide_treatments")) {
         var _treatments = treatment_options(_owner);
         for (var _i = 0; _i < array_length(_treatments); ++_i) array_push(_options, _treatments[_i]);
     }

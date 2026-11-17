@@ -49,6 +49,11 @@ function DialogueAction(_label, _closes_conversation = false, _stress = 0) const
     disabled_message = "";
 }
 
+function DialogueNoTreatments(_entry) {
+    _entry.hide_treatments = true;
+    return _entry;
+}
+
 function DialogueStress(_entry, _amount) {
     _entry.stress = _amount;
     return _entry;
@@ -67,6 +72,9 @@ function DialogueDatabase_Create() {
     return {
 		
 		#region tina dialogue
+		tina_intro: DialogueNoTreatments(new DialogueText("Alright kid, I know you don't have any field experience, but the people need us. This hurricane really did a number on the apartment. If you have questions talk to me outside.",
+		new DialogueAction("Got it", true))),
+		
 		tina_root: new DialogueText("Welcome to what's left of Riverside Apartments, kid. Do you want some instructions, or are you good on your own?",
 		new DialogueOption("Where do I start?"), 
 		new DialogueAction("Get to work", true)),

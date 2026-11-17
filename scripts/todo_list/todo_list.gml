@@ -54,6 +54,8 @@ function todo_add(_id, _text, _notify = true) {
     if (_notify) {
         global.todo_unseen = true;
         ui_show_toast("New task: " + string(_text), 2.5);
+        var _typing = audio_play_sfx(snd_typing, 0.8);
+        audio_sound_gain(_typing, 0, 1200);
     }
     show_debug_message("TODO + " + _id);
     return true;
@@ -197,13 +199,14 @@ function todo_draw_gui() {
     var _tab = todo_tab_rect();
     var _hover = todo_point_in(_tab, _mx, _my);
     var _glow = global.todo_unseen ? (0.5 + 0.5 * sin(current_time / 160)) : 0;
-    var _poke = (_hover ? 6 : 0) + _glow * 4; // tab slides out a little on hover / when new
+    var _poke = (_hover ? 6 : 0) + _glow * 18; // tab slides out a little on hover / when new
     var _tx1 = _tab[0] - _poke;
 
     if (_glow > 0) {
-        draw_set_alpha(0.35 * _glow);
+        var _pad = 4 + _glow * 10;
+        draw_set_alpha(0.6 * _glow);
         draw_set_color(TODO_COL_GLOW);
-        draw_roundrect_ext(_tx1 - 4, _tab[1] - 4, _tab[2] + 8, _tab[3] + 4, 10, 10, false);
+        draw_roundrect_ext(_tx1 - _pad, _tab[1] - _pad, _tab[2] + 8, _tab[3] + _pad, 10 + _pad, 10 + _pad, false);
         draw_set_alpha(1);
     }
     draw_set_color(TODO_COL_BOARD);

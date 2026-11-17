@@ -93,6 +93,7 @@
     {"id":{"name":"snd_bgm_sfx","path":"sounds/snd_bgm_sfx/snd_bgm_sfx.yy",},},
     {"id":{"name":"snd_earringing","path":"sounds/snd_earringing/snd_earringing.yy",},},
     {"id":{"name":"snd_tighten","path":"sounds/snd_tighten/snd_tighten.yy",},},
+    {"id":{"name":"snd_typing","path":"sounds/snd_typing/snd_typing.yy",},},
     {"id":{"name":"snd_heartbeat","path":"sounds/snd_heartbeat/snd_heartbeat.yy",},},
     {"id":{"name":"snd_sliding_door","path":"sounds/snd_sliding_door/snd_sliding_door.yy",},},
     {"id":{"name":"snd_ui_click","path":"sounds/snd_ui_click/snd_ui_click.yy",},},

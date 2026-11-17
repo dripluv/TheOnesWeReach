@@ -62,6 +62,7 @@ menu_activate = function(_action) {
             global.patient_runtime_state = undefined;
             dialogue_story_reset();
             todo_clear();
+            global.intro_done = false;
             menu_leaving = true;
             break;
         case "tutorial":

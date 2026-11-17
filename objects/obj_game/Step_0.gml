@@ -11,6 +11,21 @@ todo_update(delta_time / 1000000);
 audio_update(delta_time / 1000000);
 fog_update();
 
+if (!variable_global_exists("intro_done") || !global.intro_done) {
+    var _intro_tina = instance_find(obj_tina_blackwell, 0);
+    if (_intro_tina != noone && !dialogue_active) {
+        global.intro_done = true;
+        global.intro_playing = true;
+        global.intro_ambulance = audio_play_ambience_now(snd_amb_ambulance, 0.5);
+        _intro_tina.call_dialogue("tina_intro", 0.035, 1.0);
+    }
+}
+if (variable_global_exists("intro_playing") && global.intro_playing && !dialogue_active) {
+    global.intro_playing = false;
+    if (global.intro_ambulance != -1) audio_sound_gain(global.intro_ambulance, 0, 2000);
+    todo_add("talk_to_tina", "Talk to Tina to see how to help");
+}
+
 if (global.stress_flash_time > 0) {
     global.stress_flash_time = max(0, global.stress_flash_time - delta_time / 1000000);
 }
@@ -71,6 +86,10 @@ if (dialogue_portrait_anim < 1) {
 
 switch (dialogue_stage) {
     case "TYPING":
+        if (dialogue_typing_sound == -1 || !audio_is_playing(dialogue_typing_sound)) {
+            dialogue_typing_sound = audio_play_sound(snd_typing, 3, true, 0.5 * global.audio_volume_master * global.audio_volume_sfx);
+            audio_sound_set_track_position(dialogue_typing_sound, random(6));
+        }
         var _length = string_length(dialogue_entry.body);
         if (dialogue_character_seconds <= 0) {
             dialogue_reveal_count = _length;
@@ -86,6 +105,7 @@ switch (dialogue_stage) {
             dialogue_reveal_count = _length;
             dialogue_hold_elapsed = 0;
             dialogue_stage = "HOLD";
+            if (dialogue_typing_sound != -1) audio_stop_sound(dialogue_typing_sound);
         }
         break;
 
