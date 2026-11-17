@@ -9,6 +9,22 @@ todo_update(delta_time / 1000000);
 
 // All game audio (music mix follows stress / tension, footsteps, ambience).
 audio_update(delta_time / 1000000);
+fog_update();
+
+if (!variable_global_exists("intro_done") || !global.intro_done) {
+    var _intro_tina = instance_find(obj_tina_blackwell, 0);
+    if (_intro_tina != noone && !dialogue_active) {
+        global.intro_done = true;
+        global.intro_playing = true;
+        global.intro_ambulance = audio_play_ambience_now(snd_amb_ambulance, 0.5);
+        _intro_tina.call_dialogue("tina_intro", 0.035, 1.0);
+    }
+}
+if (variable_global_exists("intro_playing") && global.intro_playing && !dialogue_active) {
+    global.intro_playing = false;
+    if (global.intro_ambulance != -1) audio_sound_gain(global.intro_ambulance, 0, 2000);
+    todo_add("talk_to_tina", "Talk to Tina to see how to help");
+}
 
 if (global.stress_flash_time > 0) {
     global.stress_flash_time = max(0, global.stress_flash_time - delta_time / 1000000);
@@ -20,7 +36,11 @@ stress_timer_update(delta_time / 1000000,
     (dialogue_active && (dialogue_stage == "TYPING" || dialogue_stage == "HOLD"))
     || tourniquet_minigame_is_active()
     || cpr_minigame_is_active()
+    || gauze_minigame_is_active()
     || breakdown_is_active());
+
+// Each rescue clock survives room changes; CPR pauses only its own patient.
+patient_treatment_update(delta_time / 1000000);
 
 // Stress maxed out -> breakdown cutscene (cuts off dialogue, freezes the player).
 breakdown_update(delta_time / 1000000);
@@ -41,12 +61,19 @@ if (cpr_minigame_is_active()) {
     exit;
 }
 
+if (gauze_minigame_is_active()) {
+    dialogue_input_consumed = true;
+    gauze_minigame_step(delta_time / 1000000);
+    exit;
+}
+
 dialogue_input_consumed = false;
 if (!dialogue_active) exit;
 
 // Escape is an out-of-band action at every stage, including long responses.
 if (keyboard_check_pressed(vk_escape)) {
     dialogue_input_consumed = true;
+    audio_play_sfx(snd_ui_click);
     dialogue_close_and_callback(DialogueResult.CANCEL);
     exit;
 }
@@ -59,6 +86,10 @@ if (dialogue_portrait_anim < 1) {
 
 switch (dialogue_stage) {
     case "TYPING":
+        if (dialogue_typing_sound == -1 || !audio_is_playing(dialogue_typing_sound)) {
+            dialogue_typing_sound = audio_play_sound(snd_typing, 3, true, 0.5 * global.audio_volume_master * global.audio_volume_sfx);
+            audio_sound_set_track_position(dialogue_typing_sound, random(6));
+        }
         var _length = string_length(dialogue_entry.body);
         if (dialogue_character_seconds <= 0) {
             dialogue_reveal_count = _length;
@@ -74,6 +105,7 @@ switch (dialogue_stage) {
             dialogue_reveal_count = _length;
             dialogue_hold_elapsed = 0;
             dialogue_stage = "HOLD";
+            if (dialogue_typing_sound != -1) audio_stop_sound(dialogue_typing_sound);
         }
         break;
 
@@ -137,18 +169,17 @@ switch (dialogue_stage) {
             var _choice = dialogue_options[dialogue_selected_option];
             if (_choice.disabled) {
                 dialogue_input_consumed = true;
-                ui_show_toast("You need a tourniquet first");
+                ui_show_toast(_choice.disabled_message);
                 exit;
             }
             var _result = _choice.closes_conversation
                 ? DialogueResult.ACTION_CLOSE
                 : dialogue_selected_option;
-            if (_choice.treatment_action) _result = DialogueResult.TOURNIQUET;
-            if (_choice.cpr_action) _result = DialogueResult.CPR;
             dialogue_input_consumed = true;
+            audio_play_sfx(snd_ui_click);
             stress_timer_reset(); // making a choice counts as an action
             dialogue_apply_choice_stress(dialogue_key, dialogue_selected_option, _choice);
-            dialogue_close_and_callback(_result);
+            dialogue_close_and_callback(_result, _choice.treatment);
             exit;
         }
         break;

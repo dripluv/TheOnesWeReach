@@ -7,6 +7,7 @@ highlight_near = config.highlight_near;
 highlight_far = config.highlight_far;
 highlight_scale = config.highlight_scale;
 can_interact = config.can_interact;
+interaction_verb = "talk";
 portrait_sprite = config.portrait_sprite;
 
 

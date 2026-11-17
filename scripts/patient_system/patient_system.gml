@@ -1,0 +1,365 @@
+enum PatientTreatmentStatus {
+    UNAVAILABLE,
+    READY,
+    LOCKED,
+    COMPLETE,
+    MISUSE
+}
+
+function patient_states() {
+    // Keep storage separate from the script name: GML functions are global symbols.
+    if (!variable_global_exists("patient_runtime_state") || is_undefined(global.patient_runtime_state)) {
+        global.patient_runtime_state = {};
+        var _catalog = patient_catalog();
+        for (var _i = 0; _i < array_length(_catalog); ++_i) {
+            var _create_definition = _catalog[_i];
+            patient_register(_create_definition());
+        }
+    }
+    return global.patient_runtime_state;
+}
+
+// Durations use seconds. Penalty stress values are nonnegative points.
+function patient_defaults() {
+    return {
+        enabled: true, deadline: 90, examination_key: "",
+        examination_speed: 0.06, examination_wait: 1.0,
+        failure: {}, misuse: {}, portrait_sprite: undefined,
+        rescue_task: undefined, report_task: undefined,
+        pending_rules: "Configuration is disabled"
+    };
+}
+
+function patient_config_error(_id, _field, _reason) {
+    return "Patient '" + string(_id) + "': " + _field + " " + _reason;
+}
+
+function patient_valid_number(_value, _minimum) {
+    if (!is_numeric(_value)) return false;
+    return !is_nan(_value) && !is_infinity(_value) && _value >= _minimum;
+}
+
+function patient_definition_error(_definition) {
+    if (!is_struct(_definition)) return patient_config_error("<unknown>", "definition", "must be a struct");
+    var _id = variable_struct_exists(_definition, "id") ? _definition.id : "<missing>";
+    var _strings = ["id", "display_name"];
+    for (var _i = 0; _i < array_length(_strings); ++_i) {
+        var _field = _strings[_i];
+        if (!variable_struct_exists(_definition, _field)) return patient_config_error(_id, _field, "is required");
+        var _text = variable_struct_get(_definition, _field);
+        if (!is_string(_text) || string_length(string_trim(_text)) == 0) return patient_config_error(_id, _field, "must be a nonempty string");
+    }
+    if (!is_bool(_definition.enabled)) return patient_config_error(_id, "enabled", "must be true or false");
+    if (!is_string(_definition.examination_key) || (_definition.enabled && _definition.examination_key == "")) {
+        return patient_config_error(_id, "examination_key", "must name an examination dialogue");
+    }
+    if (_definition.enabled && (!variable_struct_exists(_definition, "world_sprite") || is_undefined(_definition.world_sprite))) {
+        return patient_config_error(_id, "world_sprite", "is required for an enabled patient");
+    }
+    var _times = ["deadline", "examination_speed", "examination_wait"];
+    for (var _i = 0; _i < array_length(_times); ++_i) {
+        var _field = _times[_i];
+        var _value = variable_struct_get(_definition, _field);
+        if (!patient_valid_number(_value, 0) || (_field == "deadline" && _value == 0)) {
+            return patient_config_error(_id, _field, "must be finite seconds (deadline must be positive)");
+        }
+    }
+    if (!variable_struct_exists(_definition, "sequence") || !is_array(_definition.sequence)) {
+        return patient_config_error(_id, "sequence", "must be an array of treatment IDs");
+    }
+    var _sequence = _definition.sequence;
+    if (_definition.enabled && array_length(_sequence) == 0) return patient_config_error(_id, "sequence", "must contain a required treatment");
+    for (var _i = 0; _i < array_length(_sequence); ++_i) {
+        if (!is_numeric(_sequence[_i]) || is_undefined(treatment_definition(_sequence[_i]))) {
+            return patient_config_error(_id, "sequence[" + string(_i) + "]", "contains an unknown treatment ID");
+        }
+        for (var _j = 0; _j < _i; ++_j) {
+            if (_sequence[_j] == _sequence[_i]) return patient_config_error(_id, "sequence", "must not repeat a treatment");
+        }
+    }
+    var _groups = ["failure", "misuse"];
+    var _treatments = treatment_definitions();
+    for (var _i = 0; _i < array_length(_groups); ++_i) {
+        var _group = _groups[_i];
+        var _rules = variable_struct_get(_definition, _group);
+        if (!is_struct(_rules)) return patient_config_error(_id, _group, "must be a struct keyed by treatment name");
+        var _keys = variable_struct_get_names(_rules);
+        for (var _j = 0; _j < array_length(_keys); ++_j) {
+            var _key = _keys[_j];
+            var _found = false;
+            for (var _k = 0; _k < array_length(_treatments); ++_k) {
+                if (_treatments[_k].key == _key) _found = true;
+            }
+            var _field = _group + "." + _key;
+            if (!_found) return patient_config_error(_id, _field, "uses an unknown treatment key");
+            var _penalty = variable_struct_get(_rules, _key);
+            if (!is_struct(_penalty)) return patient_config_error(_id, _field, "must contain stress and seconds");
+            var _amounts = ["stress", "seconds"];
+            for (var _k = 0; _k < array_length(_amounts); ++_k) {
+                var _amount = _amounts[_k];
+                if (!variable_struct_exists(_penalty, _amount) || !patient_valid_number(variable_struct_get(_penalty, _amount), 0)) {
+                    return patient_config_error(_id, _field + "." + _amount, "must be a finite nonnegative number");
+                }
+            }
+        }
+    }
+    var _tasks = ["rescue_task", "report_task"];
+    for (var _i = 0; _i < array_length(_tasks); ++_i) {
+        var _field = _tasks[_i];
+        var _task = variable_struct_get(_definition, _field);
+        if (is_undefined(_task)) continue;
+        if (!is_struct(_task) || !variable_struct_exists(_task, "id") || !variable_struct_exists(_task, "text")) {
+            return patient_config_error(_id, _field, "must contain id and text");
+        }
+        if (!is_string(_task.id) || _task.id == "" || !is_string(_task.text) || _task.text == "") {
+            return patient_config_error(_id, _field, "requires nonempty id and text strings");
+        }
+    }
+    return "";
+}
+
+function patient_register(_definition) {
+    if (!is_struct(_definition)) show_error(patient_config_error("<unknown>", "definition", "must be a struct"), true);
+    var _defaults = patient_defaults();
+    var _fields = variable_struct_get_names(_defaults);
+    for (var _i = 0; _i < array_length(_fields); ++_i) {
+        var _field = _fields[_i];
+        if (!variable_struct_exists(_definition, _field)) {
+            variable_struct_set(_definition, _field, variable_struct_get(_defaults, _field));
+        }
+    }
+    var _error = patient_definition_error(_definition);
+    if (_error != "") show_error(_error, true);
+    var _states = patient_states();
+    if (variable_struct_exists(_states, _definition.id)) show_error(patient_config_error(_definition.id, "id", "is already registered"), true);
+    variable_struct_set(_states, _definition.id, {
+        definition: _definition, remaining: -1, next_step: 0, outcome: "unknown",
+        attempt_serial: 0, pending_attempt: 0, pending_treatment: -1
+    });
+    return true;
+}
+
+function patient_get_state(_patient) {
+    var _states = patient_states();
+    if (!variable_struct_exists(_states, _patient)) return undefined;
+    return variable_struct_get(_states, _patient);
+}
+
+function patient_binding_error(_definition, _dialogues) {
+    var _id = _definition.id;
+    if (!_definition.enabled) return patient_config_error(_id, "enabled", "is false: " + _definition.pending_rules);
+    var _fields = ["world_sprite", "portrait_sprite"];
+    for (var _i = 0; _i < array_length(_fields); ++_i) {
+        var _field = _fields[_i];
+        var _sprite = variable_struct_get(_definition, _field);
+        if (_field == "portrait_sprite" && is_undefined(_sprite)) continue;
+        if (is_undefined(_sprite) || !sprite_exists(_sprite)) return patient_config_error(_id, _field, "must reference an existing Sprite");
+    }
+    if (!variable_struct_exists(_dialogues, _definition.examination_key)) {
+        return patient_config_error(_id, "examination_key", "references missing dialogue '" + _definition.examination_key + "'");
+    }
+    return "";
+}
+
+function patient_bind(_patient) {
+    var _state = patient_get_state(_patient);
+    if (is_undefined(_state)) show_error(patient_config_error(_patient, "id", "is not in patient_catalog"), true);
+    var _def = _state.definition;
+    // Room instance order may create a patient before obj_game.
+    var _dialogues = variable_global_exists("dialogue_texts") ? global.dialogue_texts : DialogueDatabase_Create();
+    var _error = patient_binding_error(_def, _dialogues);
+    if (_error != "") show_error(_error, true);
+    patient_id = _patient;
+    display_name = _def.display_name;
+    config.display_name = display_name;
+    sprite_index = _def.world_sprite;
+    if (!is_undefined(_def.portrait_sprite)) portrait_sprite = _def.portrait_sprite;
+}
+
+function patient_assign_rescue_task(_patient) {
+    var _state = patient_get_state(_patient);
+    if (is_undefined(_state) || _state.outcome != "unknown") return;
+    var _task = _state.definition.rescue_task;
+    if (!is_undefined(_task)) todo_add(_task.id, _task.text);
+}
+
+function patient_complete_report_task(_patient) {
+    var _state = patient_get_state(_patient);
+    if (is_undefined(_state)) return;
+    var _task = _state.definition.report_task;
+    if (!is_undefined(_task)) todo_complete(_task.id);
+}
+
+function patient_id_from_npc(_owner) {
+    if (!instance_exists(_owner) || !variable_instance_exists(_owner, "patient_id")) return "";
+    return _owner.patient_id;
+}
+
+function patient_get_outcome(_patient) {
+    var _state = patient_get_state(_patient);
+    return is_undefined(_state) ? "unknown" : _state.outcome;
+}
+
+function patient_set_outcome(_patient, _outcome) {
+    var _state = patient_get_state(_patient);
+    if (is_undefined(_state) || !_state.definition.enabled) return false;
+    if (_state.outcome == _outcome) return true;
+    if (_state.outcome != "unknown" || (_outcome != "lived" && _outcome != "died")) return false;
+    _state.outcome = _outcome;
+    _state.pending_attempt = 0;
+    stress_timer_reset();
+    stress_add(_outcome == "lived" ? STRESS_PATIENT_LIVED : STRESS_PATIENT_DIED, _patient + " " + _outcome);
+    var _rescue = _state.definition.rescue_task;
+    var _report = _state.definition.report_task;
+    if (!is_undefined(_rescue)) todo_complete(_rescue.id);
+    if (!is_undefined(_report)) todo_add(_report.id, _report.text);
+    return true;
+}
+
+function patient_start(_patient) {
+    var _state = patient_get_state(_patient);
+    if (is_undefined(_state) || !_state.definition.enabled || _state.outcome != "unknown") return false;
+    if (_state.remaining < 0) _state.remaining = _state.definition.deadline;
+    return true;
+}
+
+function patient_treatment_status(_patient, _treatment) {
+    var _state = patient_get_state(_patient);
+    if (is_undefined(_state) || !_state.definition.enabled || _state.outcome != "unknown") {
+        return PatientTreatmentStatus.UNAVAILABLE;
+    }
+    var _seq = _state.definition.sequence;
+    for (var _i = 0; _i < array_length(_seq); ++_i) {
+        if (_seq[_i] != _treatment) continue;
+        if (_i < _state.next_step) return PatientTreatmentStatus.COMPLETE;
+        if (_i > _state.next_step) return PatientTreatmentStatus.LOCKED;
+        return PatientTreatmentStatus.READY;
+    }
+    var _definition = treatment_definition(_treatment);
+    if (is_undefined(_definition)) return PatientTreatmentStatus.UNAVAILABLE;
+    if (variable_struct_exists(_state.definition.misuse, _definition.key)) return PatientTreatmentStatus.MISUSE;
+    if (variable_struct_exists(_definition, "available_without_requirement") && _definition.available_without_requirement) {
+        return PatientTreatmentStatus.READY;
+    }
+    return PatientTreatmentStatus.UNAVAILABLE;
+}
+
+function patient_can_treat(_patient, _treatment) {
+    var _status = patient_treatment_status(_patient, _treatment);
+    return _status == PatientTreatmentStatus.READY || _status == PatientTreatmentStatus.MISUSE;
+}
+
+function patient_begin_treatment(_patient, _treatment) {
+    if (!patient_can_treat(_patient, _treatment) || !patient_start(_patient)) return 0;
+    var _state = patient_get_state(_patient);
+    if (_state.pending_attempt != 0) return 0;
+    _state.attempt_serial += 1;
+    _state.pending_attempt = _state.attempt_serial;
+    _state.pending_treatment = _treatment;
+    return _state.pending_attempt;
+}
+
+function patient_cancel_treatment(_patient, _attempt) {
+    var _state = patient_get_state(_patient);
+    if (!is_undefined(_state) && _state.pending_attempt == _attempt) _state.pending_attempt = 0;
+}
+
+function patient_expire(_state) {
+    var _patient = _state.definition.id;
+    if (tourniquet_minigame_is_active() && global.tourniquet_minigame.patient_id == _patient) tourniquet_minigame_cancel();
+    if (cpr_minigame_is_active() && global.cpr_minigame.patient_id == _patient) cpr_minigame_close();
+    if (gauze_minigame_is_active() && global.gauze_minigame.patient_id == _patient) gauze_minigame_close();
+    patient_set_outcome(_patient, "died");
+    ui_show_toast(_state.definition.display_name + " died before treatment was completed", 3.0);
+}
+
+function patient_apply_treatment_result(_patient, _treatment, _result, _attempt) {
+    var _state = patient_get_state(_patient);
+    if (_attempt <= 0 || is_undefined(_state) || _state.outcome != "unknown"
+        || _state.pending_attempt != _attempt || _state.pending_treatment != _treatment) {
+        return PatientTreatmentStatus.UNAVAILABLE;
+    }
+    var _status = patient_treatment_status(_patient, _treatment);
+    if (_status != PatientTreatmentStatus.READY && _status != PatientTreatmentStatus.MISUSE) {
+        return PatientTreatmentStatus.UNAVAILABLE;
+    }
+    _state.pending_attempt = 0;
+    var _treatment_def = treatment_definition(_treatment);
+    if (_treatment_def.item != "" && !inventory_remove(_treatment_def.item, 1)) {
+        return PatientTreatmentStatus.UNAVAILABLE;
+    }
+
+    var _misuse = _status == PatientTreatmentStatus.MISUSE;
+    if (_misuse || !_result.success) {
+        if (!_misuse && _treatment == PatientTreatment.CPR) {
+            patient_set_outcome(_patient, "died");
+            return _status;
+        }
+        var _rules = _misuse ? _state.definition.misuse : _state.definition.failure;
+        if (variable_struct_exists(_rules, _treatment_def.key)) {
+            var _penalty = variable_struct_get(_rules, _treatment_def.key);
+            stress_increase(_penalty.stress, _misuse ? "incorrect treatment" : "treatment failed");
+            _state.remaining = max(0, _state.remaining - _penalty.seconds);
+        }
+        if (_state.remaining == 0) patient_expire(_state);
+        else if (_misuse) ui_show_toast(_treatment == PatientTreatment.TOURNIQUET ? "The tourniquet worsened the injury" : "That wasn't what they needed. You wasted precious time");
+        return _status;
+    }
+
+    if (_treatment == PatientTreatment.TOURNIQUET) {
+        stress_reduce(tourniquet_score_reward(_result.score), "successful tourniquet treatment");
+    }
+    var _seq = _state.definition.sequence;
+    if (_state.next_step < array_length(_seq) && _seq[_state.next_step] == _treatment) {
+        _state.next_step += 1;
+        if (_state.next_step == array_length(_seq)) patient_set_outcome(_patient, "lived");
+    }
+    return _status;
+}
+
+function patient_treatment_is_paused(_patient) {
+    if (!variable_global_exists("cpr_minigame")) return false;
+    var _cpr = global.cpr_minigame;
+    return _cpr.active && _cpr.phase == "PLAY" && _cpr.patient_id == _patient;
+}
+
+function patient_treatment_update(_seconds) {
+    if (variable_global_exists("stress_timer_paused") && global.stress_timer_paused) return;
+    var _states = patient_states();
+    var _patients = variable_struct_get_names(_states);
+    for (var _i = 0; _i < array_length(_patients); ++_i) {
+        var _patient = _patients[_i];
+        var _state = variable_struct_get(_states, _patient);
+        if (_state.remaining < 0 || _state.outcome != "unknown" || patient_treatment_is_paused(_patient)) continue;
+        _state.remaining = max(0, _state.remaining - max(0, _seconds));
+        if (_state.remaining == 0) patient_expire(_state);
+    }
+}
+
+function patient_treatment_draw_gui() {
+    var _states = patient_states();
+    var _patients = variable_struct_get_names(_states);
+    var _y = 16 + 14 + string_height("M") + 24;
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_alpha(1);
+    for (var _i = 0; _i < array_length(_patients); ++_i) {
+        var _patient = _patients[_i];
+        var _state = variable_struct_get(_states, _patient);
+        var _remaining = _state.remaining;
+        if (_remaining < 0 || _state.outcome != "unknown") continue;
+        var _seconds = ceil(_remaining);
+        var _part = _seconds mod 60;
+        var _text = _state.definition.display_name + ": " + string(_seconds div 60)
+            + ":" + (_part < 10 ? "0" : "") + string(_part);
+        if (patient_treatment_is_paused(_patient)) _text += " (treating)";
+        draw_set_color(c_black);
+        draw_set_alpha(0.75);
+        draw_rectangle(12, _y - 2, 24 + string_width(_text), _y + string_height(_text) + 2, false);
+        draw_set_alpha(1);
+        draw_set_color(_remaining <= 15 ? c_red : c_white);
+        draw_text(16, _y, _text);
+        _y += string_height(_text) + 8;
+    }
+    draw_set_color(c_white);
+}

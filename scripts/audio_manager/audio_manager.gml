@@ -22,7 +22,7 @@
 // footsteps
 #macro AUDIO_FOOTSTEP_VOLUME  1.8
 #macro AUDIO_FOOTSTEP_PITCH   2.15   
-#macro AUDIO_FOOTSTEP_GRACE   1.15  
+#macro AUDIO_FOOTSTEP_GRACE   0.1
 
 // ---- Random ambience ----
 #macro AUDIO_AMBIENCE_MIN_GAP 10   
@@ -86,7 +86,7 @@ function audio_update(_seconds) {
     var _stress = clamp(stress_get_percent(), 0, 1);
 
     // tense
-    var _tense = tourniquet_minigame_is_active() || cpr_minigame_is_active()
+    var _tense = tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active()
         || (dialogue_is_active() && global.dialogue_manager.dialogue_stage == "CHOICES");
 
     // stems
@@ -156,7 +156,10 @@ function audio_update_footsteps(_seconds, _breakdown) {
         audio_sound_gain(_a.step_inst, AUDIO_FOOTSTEP_VOLUME * global.audio_volume_master * global.audio_volume_sfx, 0);
     } else if (_a.step_inst != -1 && audio_exists(_a.step_inst) && !audio_is_paused(_a.step_inst)) {
         _a.step_idle += _seconds;
-        if (_a.step_idle >= AUDIO_FOOTSTEP_GRACE) audio_pause_sound(_a.step_inst);
+        if (_a.step_idle >= AUDIO_FOOTSTEP_GRACE) {
+            audio_pause_sound(_a.step_inst);
+            audio_sound_set_track_position(_a.step_inst, 0);
+        }
     }
 }
 

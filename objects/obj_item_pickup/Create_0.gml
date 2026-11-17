@@ -41,6 +41,7 @@ get_hover_bounds = function() {
 
 interact = function() {
     if (inventory_add(item_id, item_label, item_icon_sprite, 1)) {
+        audio_play_sfx(snd_pickup);
         stress_timer_reset();
         global.inventory_input_consumed = true;
         ui_show_toast("Picked up " + item_label);

@@ -145,9 +145,30 @@ function asset_layers_refresh() {
 }
 #endregion
 
+function character_init_dialogue_events() {
+    image_speed = 0;
+    npc_visual_scale = 1.5;
+
+    dialogue_method = function(_speaker) {
+        with (_speaker) {
+            event_user(1);
+        }
+    };
+    can_interact = true;
+    config.dialogue_method = dialogue_method;
+    config.can_interact = can_interact;
+    dialogue_result_key = "";
+    dialogue_choice_index = -1;
+    dialogue_result = function(_key, _choice_index) {
+        dialogue_result_key = _key;
+        dialogue_choice_index = _choice_index;
+        event_user(0);
+    };
+}
+
 function character_find_interactable(_x, _y, _radius, _ignore) {
     var _list = ds_list_create();
-    var _count = collision_circle_list(_x, _y, _radius, obj_npc, false, true, _list, false);
+    var _count = collision_circle_list(_x, _y, _radius, obj_character, false, true, _list, false);
     var _best = noone;
     var _best_distance = _radius + 1;
 
@@ -185,8 +206,6 @@ function dialogue_input_consumed() {
 
 function dialogue_story_reset() {
     global.dialogue_story_state = {
-		maya_outcome: "unknown",
-        caleb_outcome: "unknown",
         lily_met: false,
         ethan_met: false,
         lily_return_to_root_after_treatment: false,
@@ -203,8 +222,6 @@ function dialogue_story_state() {
     }
     var _state = global.dialogue_story_state;
     if (!is_struct(_state)) return dialogue_story_reset();
-    if (!variable_struct_exists(_state, "maya_outcome")) _state.maya_outcome = "unknown";
-    if (!variable_struct_exists(_state, "caleb_outcome")) _state.caleb_outcome = "unknown";
     if (!variable_struct_exists(_state, "lily_met")) _state.lily_met = false;
     if (!variable_struct_exists(_state, "ethan_met")) _state.ethan_met = false;
     if (!variable_struct_exists(_state, "lily_return_to_root_after_treatment")) _state.lily_return_to_root_after_treatment = false;
@@ -215,57 +232,12 @@ function dialogue_story_state() {
 }
 
 function dialogue_get_patient_outcome(_patient) {
-    var _state = dialogue_story_state();
-    switch (_patient) {
-        case "maya": return _state.maya_outcome;
-        case "caleb": return _state.caleb_outcome;
-    }
-    show_debug_message("DIALOGUE ERROR: unknown patient '" + string(_patient) + "'.");
-    return "unknown";
+    return patient_get_outcome(_patient);
 }
 
 function dialogue_set_patient_outcome(_patient, _outcome) {
-    if (_outcome != "unknown" && _outcome != "lived" && _outcome != "died") {
-        show_debug_message("DIALOGUE ERROR: invalid patient outcome '" + string(_outcome) + "'.");
-        return false;
-    }
-
-    var _state = dialogue_story_state();
-    var _previous = dialogue_get_patient_outcome(_patient);
-    if (_previous != _outcome) {
-        stress_timer_reset();
-        if (_outcome == "lived") stress_add(STRESS_PATIENT_LIVED, _patient + " lived");
-        if (_outcome == "died")  stress_add(STRESS_PATIENT_DIED, _patient + " died");
-    }
-	
-    if (_outcome != "unknown") {
-        switch (_patient) {
-            case "maya":
-                todo_complete("find_tourniquet", false);
-                todo_complete("save_maya");
-                todo_add("tell_lily", "Tell Lily what happened to Maya");
-                break;
-            case "caleb":
-                todo_complete("find_tourniquet", false);
-                todo_complete("save_caleb");
-                todo_add("tell_ethan", "Tell Ethan what happened to Caleb");
-                break;
-        }
-    }
-    switch (_patient) {
-        case "maya":
-            if (_state.maya_outcome != _outcome) _state.lily_outcome_delivered = false;
-            _state.maya_outcome = _outcome;
-            return true;
-        case "caleb":
-            if (_state.caleb_outcome != _outcome) _state.ethan_outcome_delivered = false;
-            _state.caleb_outcome = _outcome;
-            return true;
-    }
-    show_debug_message("DIALOGUE ERROR: unknown patient '" + string(_patient) + "'.");
-    return false;
+    return patient_set_outcome(_patient, _outcome);
 }
-
 
 #region Stress system
 // Stress lives on the playe:  obj_player.stress 
@@ -401,12 +373,12 @@ function stress_timer_get_idle_percent() {
 //   - interaction_range   how close the player must be for a click to work
 // To make a new object clickable, add it to INTERACTABLE_TYPES below.
 
-#macro INTERACTABLE_TYPES    [obj_character, obj_item_pickup, obj_door_push]
+#macro INTERACTABLE_TYPES    [obj_character, obj_item_pickup]
 #macro HIGHLIGHT_OUTLINE_PX  2   
 
 function interact_hover_update() {
     global.hover_target = noone;
-    if (dialogue_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || breakdown_is_active()) return noone;
+    if (dialogue_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active() || breakdown_is_active()) return noone;
     if (todo_mouse_over_ui()) return noone;
 
     var _mx = mouse_x;
@@ -419,6 +391,7 @@ function interact_hover_update() {
         with (_types[_t]) {
             if (variable_instance_exists(id, "can_interact") && !can_interact) continue;
             if (!variable_instance_exists(id, "get_hover_bounds")) continue;
+            if (fog_point_hidden(x, y)) continue;
             var _b = get_hover_bounds();
             if (_mx >= _b[0] && _mx <= _b[2] && _my >= _b[1] && _my <= _b[3]) {
 
@@ -479,7 +452,7 @@ function draw_world_label(_x, _bottom, _text, _col = c_yellow) {
 
 
 function world_mouse_hovering(_left, _top, _right, _bottom) {
-    if (dialogue_is_active() || breakdown_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active()) return false;
+    if (dialogue_is_active() || breakdown_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active()) return false;
     if (todo_mouse_over_ui()) return false;
     if (variable_global_exists("hover_target") && global.hover_target != noone) return false;
     return point_in_rectangle(mouse_x, mouse_y, _left, _top, _right, _bottom);
@@ -617,6 +590,7 @@ function breakdown_start() {
     }
     global.breakdown_active = true;
     global.breakdown_time = 0;
+    global.breakdown_ring_inst = audio_play_sfx(snd_earringing);
     show_debug_message("BREAKDOWN started (stress maxed)");
 }
 
@@ -625,6 +599,7 @@ function breakdown_finish() {
     if (!global.breakdown_active) return;
     global.breakdown_active = false;
     global.breakdown_time = 0;
+    if (variable_global_exists("breakdown_ring_inst") && audio_exists(global.breakdown_ring_inst)) audio_sound_gain(global.breakdown_ring_inst, 0, 400);
     stress_set(STRESS_BREAKDOWN_RESET, "breakdown recovery");
     stress_timer_reset();
     show_debug_message("BREAKDOWN finished");
@@ -634,7 +609,7 @@ function breakdown_finish() {
 function breakdown_update(_seconds) {
     breakdown_init();
     if (!global.breakdown_active) {
-        if (stress_get() >= STRESS_MAX && !tourniquet_minigame_is_active() && !cpr_minigame_is_active()) {
+        if (stress_get() >= STRESS_MAX && !tourniquet_minigame_is_active() && !cpr_minigame_is_active() && !gauze_minigame_is_active()) {
             breakdown_start();
         }
         return;
@@ -674,8 +649,6 @@ function breakdown_draw_gui() {
     var _shake = 3 * _pulse;
     draw_text(_w * 0.5 + irandom_range(-_shake, _shake), _h * 0.5 + irandom_range(-_shake, _shake),
         "I can't... I can't do this.");
-    draw_set_color(c_ltgray);
-    draw_text(_w * 0.5, _h * 0.5 + 32, "[ breakdown cutscene placeholder ]");
 
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
@@ -684,4 +657,61 @@ function breakdown_draw_gui() {
 }
 
 // --------------------------------------
+#endregion
+
+#region Fog of war
+#macro FOG_LAYER_OUTSIDE "OutsideScreen"
+#macro FOG_LAYER_INSIDE  "InsideScreen"
+#macro FOG_DEPTH         -15000
+
+function fog_init() {
+    global.fog_inside = false;
+    global.fog_needs_start = true;
+    var _names = [FOG_LAYER_OUTSIDE, FOG_LAYER_INSIDE];
+    for (var _i = 0; _i < 2; _i++) {
+        var _layer = layer_get_id(_names[_i]);
+        if (_layer != -1) layer_depth(_layer, FOG_DEPTH - _i);
+    }
+}
+
+function fog_update() {
+    if (!variable_global_exists("fog_needs_start") || !global.fog_needs_start) return;
+    var _p = instance_find(obj_player, 0);
+    if (_p == noone) return;
+    global.fog_needs_start = false;
+    fog_set_inside(fog_outside_tile_at(_p.x, _p.y), true);
+}
+
+function fog_set_inside(_inside, _force = false) {
+    if (!_force && variable_global_exists("fog_inside") && global.fog_inside == _inside) return;
+    global.fog_inside = _inside;
+    var _out = layer_get_id(FOG_LAYER_OUTSIDE);
+    var _in  = layer_get_id(FOG_LAYER_INSIDE);
+    if (_out != -1) layer_set_visible(_out, !_inside);
+    if (_in  != -1) layer_set_visible(_in, _inside);
+}
+
+function fog_is_inside() {
+    return variable_global_exists("fog_inside") && global.fog_inside;
+}
+
+function fog_tile_at(_layer_name, _x, _y) {
+    var _layer = layer_get_id(_layer_name);
+    if (_layer == -1) return false;
+    var _map = layer_tilemap_get_id(_layer);
+    if (_map == -1) return false;
+    var _data = tilemap_get_at_pixel(_map, _x, _y);
+    return _data != -1 && tile_get_index(_data) != 0;
+}
+
+function fog_outside_tile_at(_x, _y) {
+    return fog_tile_at(FOG_LAYER_OUTSIDE, _x, _y);
+}
+
+function fog_point_hidden(_x, _y) {
+    var _name = fog_is_inside() ? FOG_LAYER_INSIDE : FOG_LAYER_OUTSIDE;
+    var _layer = layer_get_id(_name);
+    if (_layer == -1 || !layer_get_visible(_layer)) return false;
+    return fog_tile_at(_name, _x, _y);
+}
 #endregion

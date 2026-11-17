@@ -56,8 +56,13 @@ tutorial_pages = [
 
 // helpers
 menu_activate = function(_action) {
+    audio_play_sfx(snd_ui_click);
     switch (_action) {
         case "play":
+            global.patient_runtime_state = undefined;
+            dialogue_story_reset();
+            todo_clear();
+            global.intro_done = false;
             menu_leaving = true;
             break;
         case "tutorial":
@@ -71,16 +76,23 @@ menu_activate = function(_action) {
 };
 
 tutorial_close = function() {
+    audio_play_sfx(snd_ui_click);
     tutorial_open = false;
 };
 
 tutorial_next = function() {
-    if (tutorial_page < array_length(tutorial_pages) - 1) tutorial_page++;
+    if (tutorial_page < array_length(tutorial_pages) - 1) {
+        audio_play_sfx(snd_ui_click);
+        tutorial_page++;
+    }
     else tutorial_close();
 };
 
 tutorial_back = function() {
-    if (tutorial_page > 0) tutorial_page--;
+    if (tutorial_page > 0) {
+        audio_play_sfx(snd_ui_click);
+        tutorial_page--;
+    }
 };
 
 

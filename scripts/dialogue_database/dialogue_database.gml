@@ -4,8 +4,7 @@ enum DialogueResult {
     AUTO_CLOSE = -1,
     CANCEL = -2,
     ACTION_CLOSE = -3,
-    TOURNIQUET = -4,
-    CPR = -5
+    TOURNIQUET = -4
 }
 
 // The default GameMaker font omits some typographic punctuation. Preserve the
@@ -36,8 +35,8 @@ function DialogueOption(_label, _stress = 0) constructor {
     closes_conversation = false;
     stress = _stress;
     disabled = false;
-    treatment_action = false;
-    cpr_action = false;
+    treatment = PatientTreatment.NONE;
+    disabled_message = "";
 }
 
 function DialogueAction(_label, _closes_conversation = false, _stress = 0) constructor {
@@ -46,8 +45,13 @@ function DialogueAction(_label, _closes_conversation = false, _stress = 0) const
     closes_conversation = _closes_conversation;
     stress = _stress;
     disabled = false;
-    treatment_action = false;
-    cpr_action = false;
+    treatment = PatientTreatment.NONE;
+    disabled_message = "";
+}
+
+function DialogueNoTreatments(_entry) {
+    _entry.hide_treatments = true;
+    return _entry;
 }
 
 function DialogueStress(_entry, _amount) {
@@ -68,6 +72,9 @@ function DialogueDatabase_Create() {
     return {
 		
 		#region tina dialogue
+		tina_intro: DialogueNoTreatments(new DialogueText("Alright kid, I know you don't have any field experience, but the people need us. This hurricane really did a number on the apartment. If you have questions talk to me outside.",
+		new DialogueAction("Got it", true))),
+		
 		tina_root: new DialogueText("Welcome to what's left of Riverside Apartments, kid. Do you want some instructions, or are you good on your own?",
 		new DialogueOption("Where do I start?"), 
 		new DialogueAction("Get to work", true)),
