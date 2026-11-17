@@ -20,13 +20,12 @@
         {"$GMRInstance":"v4","%Name":"inst_E88B7591_1_1_1_1_1","colour":4294967295,"frozen":false,"hasCreationCode":true,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_E88B7591_1_1_1_1_1","objectId":{"name":"obj_door_pull","path":"objects/obj_door_pull/obj_door_pull.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":672.0,"y":512.0,},
       ],"layers":[],"name":"Instances","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
     {"$GMRTileLayer":"","%Name":"Walls","depth":100,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Walls","properties":[],"resourceType":"GMRTileLayer","resourceVersion":"2.0","tiles":{"SerialiseHeight":24,"SerialiseWidth":43,"TileCompressedData":[
-          -139,0,3,12,14,17,-17,18,3,19,14,4,-20,0,3,7,14,5,-17,15,3,7,14,5,-20,0,7,7,14,5,15,15,0,0,-8,15,-2,
-          0,-3,15,3,7,14,5,-20,0,3,7,14,5,-17,2,3,7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,
-          5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,
+          -139,0,1,12,-21,10,1,4,-20,0,1,7,-21,14,1,5,-20,0,3,7,14,17,-17,18,3,19,14,5,-20,0,3,7,14,5,-17,2,3,
           7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,
           5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,
-          7,14,5,-20,0,3,7,14,9,-17,10,3,11,14,5,-20,0,1,7,-21,14,1,5,-20,0,1,16,-21,18,1,8,-74,0,2,3,5,-40,0,
-          3,10,11,5,-40,0,-2,18,1,8,-63,0,
+          7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,
+          5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,5,-17,-2147483648,3,7,14,5,-20,0,3,7,14,9,-17,10,3,11,14,5,-20,
+          0,1,7,-21,14,1,5,-20,0,1,16,-21,18,1,8,-225,0,
         ],"TileDataFormat":1,},"tilesetId":{"name":"ts_concretewallsUpdated","path":"tilesets/ts_concretewallsUpdated/ts_concretewallsUpdated.yy",},"userdefinedDepth":false,"visible":true,"x":0,"y":0,},
     {"$GMRTileLayer":"","%Name":"Floor","depth":200,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Floor","properties":[],"resourceType":"GMRTileLayer","resourceVersion":"2.0","tiles":{"SerialiseHeight":24,"SerialiseWidth":43,"TileCompressedData":[
           -270,-2147483648,-7,2,-12,1,-24,-2147483648,-7,2,-12,1,-24,-2147483648,-7,2,-12,1,-24,-2147483648,-7,
