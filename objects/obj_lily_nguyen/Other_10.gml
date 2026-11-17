@@ -37,7 +37,7 @@ switch (dialogue_result_key) {
         if (dialogue_choice_index == DialogueResult.AUTO_CLOSE) {
             var _state = dialogue_story_state();
             _state.lily_outcome_delivered = true;
-            todo_complete("tell_lily");
+            patient_complete_report_task("maya");
         }
         break;
 }

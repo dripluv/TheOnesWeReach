@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"treatment_actions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"treatment_actions",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

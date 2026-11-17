@@ -145,9 +145,30 @@ function asset_layers_refresh() {
 }
 #endregion
 
+function character_init_dialogue_events() {
+    image_speed = 0;
+    npc_visual_scale = 1.5;
+
+    dialogue_method = function(_speaker) {
+        with (_speaker) {
+            event_user(1);
+        }
+    };
+    can_interact = true;
+    config.dialogue_method = dialogue_method;
+    config.can_interact = can_interact;
+    dialogue_result_key = "";
+    dialogue_choice_index = -1;
+    dialogue_result = function(_key, _choice_index) {
+        dialogue_result_key = _key;
+        dialogue_choice_index = _choice_index;
+        event_user(0);
+    };
+}
+
 function character_find_interactable(_x, _y, _radius, _ignore) {
     var _list = ds_list_create();
-    var _count = collision_circle_list(_x, _y, _radius, obj_npc, false, true, _list, false);
+    var _count = collision_circle_list(_x, _y, _radius, obj_character, false, true, _list, false);
     var _best = noone;
     var _best_distance = _radius + 1;
 
@@ -185,8 +206,6 @@ function dialogue_input_consumed() {
 
 function dialogue_story_reset() {
     global.dialogue_story_state = {
-		maya_outcome: "unknown",
-        caleb_outcome: "unknown",
         lily_met: false,
         ethan_met: false,
         lily_return_to_root_after_treatment: false,
@@ -203,8 +222,6 @@ function dialogue_story_state() {
     }
     var _state = global.dialogue_story_state;
     if (!is_struct(_state)) return dialogue_story_reset();
-    if (!variable_struct_exists(_state, "maya_outcome")) _state.maya_outcome = "unknown";
-    if (!variable_struct_exists(_state, "caleb_outcome")) _state.caleb_outcome = "unknown";
     if (!variable_struct_exists(_state, "lily_met")) _state.lily_met = false;
     if (!variable_struct_exists(_state, "ethan_met")) _state.ethan_met = false;
     if (!variable_struct_exists(_state, "lily_return_to_root_after_treatment")) _state.lily_return_to_root_after_treatment = false;
@@ -215,57 +232,12 @@ function dialogue_story_state() {
 }
 
 function dialogue_get_patient_outcome(_patient) {
-    var _state = dialogue_story_state();
-    switch (_patient) {
-        case "maya": return _state.maya_outcome;
-        case "caleb": return _state.caleb_outcome;
-    }
-    show_debug_message("DIALOGUE ERROR: unknown patient '" + string(_patient) + "'.");
-    return "unknown";
+    return patient_get_outcome(_patient);
 }
 
 function dialogue_set_patient_outcome(_patient, _outcome) {
-    if (_outcome != "unknown" && _outcome != "lived" && _outcome != "died") {
-        show_debug_message("DIALOGUE ERROR: invalid patient outcome '" + string(_outcome) + "'.");
-        return false;
-    }
-
-    var _state = dialogue_story_state();
-    var _previous = dialogue_get_patient_outcome(_patient);
-    if (_previous != _outcome) {
-        stress_timer_reset();
-        if (_outcome == "lived") stress_add(STRESS_PATIENT_LIVED, _patient + " lived");
-        if (_outcome == "died")  stress_add(STRESS_PATIENT_DIED, _patient + " died");
-    }
-	
-    if (_outcome != "unknown") {
-        switch (_patient) {
-            case "maya":
-                todo_complete("find_tourniquet", false);
-                todo_complete("save_maya");
-                todo_add("tell_lily", "Tell Lily what happened to Maya");
-                break;
-            case "caleb":
-                todo_complete("find_tourniquet", false);
-                todo_complete("save_caleb");
-                todo_add("tell_ethan", "Tell Ethan what happened to Caleb");
-                break;
-        }
-    }
-    switch (_patient) {
-        case "maya":
-            if (_state.maya_outcome != _outcome) _state.lily_outcome_delivered = false;
-            _state.maya_outcome = _outcome;
-            return true;
-        case "caleb":
-            if (_state.caleb_outcome != _outcome) _state.ethan_outcome_delivered = false;
-            _state.caleb_outcome = _outcome;
-            return true;
-    }
-    show_debug_message("DIALOGUE ERROR: unknown patient '" + string(_patient) + "'.");
-    return false;
+    return patient_set_outcome(_patient, _outcome);
 }
-
 
 #region Stress system
 // Stress lives on the playe:  obj_player.stress 

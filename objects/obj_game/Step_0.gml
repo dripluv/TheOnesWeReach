@@ -22,6 +22,9 @@ stress_timer_update(delta_time / 1000000,
     || cpr_minigame_is_active()
     || breakdown_is_active());
 
+// Each rescue clock survives room changes; CPR pauses only its own patient.
+patient_treatment_update(delta_time / 1000000);
+
 // Stress maxed out -> breakdown cutscene (cuts off dialogue, freezes the player).
 breakdown_update(delta_time / 1000000);
 if (breakdown_is_active()) {
@@ -137,18 +140,16 @@ switch (dialogue_stage) {
             var _choice = dialogue_options[dialogue_selected_option];
             if (_choice.disabled) {
                 dialogue_input_consumed = true;
-                ui_show_toast("You need a tourniquet first");
+                ui_show_toast(_choice.disabled_message);
                 exit;
             }
             var _result = _choice.closes_conversation
                 ? DialogueResult.ACTION_CLOSE
                 : dialogue_selected_option;
-            if (_choice.treatment_action) _result = DialogueResult.TOURNIQUET;
-            if (_choice.cpr_action) _result = DialogueResult.CPR;
             dialogue_input_consumed = true;
             stress_timer_reset(); // making a choice counts as an action
             dialogue_apply_choice_stress(dialogue_key, dialogue_selected_option, _choice);
-            dialogue_close_and_callback(_result);
+            dialogue_close_and_callback(_result, _choice.treatment);
             exit;
         }
         break;

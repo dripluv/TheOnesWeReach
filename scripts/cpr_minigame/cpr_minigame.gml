@@ -1,4 +1,4 @@
-/// Timed CPR rhythm treatment. The patient outcome remains a separate concern.
+/// Timed CPR rhythm treatment with patient result reporting.
 #macro CPR_DURATION_MIN 22.0
 #macro CPR_DURATION_MAX 30.0
 #macro CPR_SUCCESS_PROGRESS 0.70
@@ -20,6 +20,7 @@ function cpr_minigame_state(_owner, _duration) {
         ? floor((_duration - CPR_HIT_WINDOW - CPR_FIRST_BEAT) / CPR_BEAT_INTERVAL) + 1 : 0;
     return {
         active: _duration > 0, phase: _duration > 0 ? "PLAY" : "CLOSED", owner: _owner,
+        patient_id: "", attempt_id: 0,
         elapsed: 0, duration: _duration, progress: 0, success: false,
         beat_count: _beats, beat_hits: array_create(_beats, false), hit_count: 0, hit_flash: 0,
         wave_strength: CPR_WAVE_START_STRENGTH,
@@ -41,8 +42,13 @@ function cpr_minigame_is_active() {
 function cpr_minigame_start(_owner) {
     cpr_minigame_init();
     if (global.cpr_minigame.active || tourniquet_minigame_is_active()) return false;
+    var _patient = patient_id_from_npc(_owner);
+    var _attempt = _patient == "" ? 0 : patient_begin_treatment(_patient, PatientTreatment.CPR);
+    if (_patient != "" && _attempt == 0) return false;
     var _duration = cpr_minigame_duration(stress_get_percent(), random(1));
     global.cpr_minigame = cpr_minigame_state(_owner, _duration);
+    global.cpr_minigame.patient_id = _patient;
+    global.cpr_minigame.attempt_id = _attempt;
     global.inventory_input_consumed = true;
     stress_timer_reset();
     return true;
@@ -71,11 +77,23 @@ function cpr_minigame_press(_state) {
 
 function cpr_minigame_close() {
     var _s = global.cpr_minigame;
+    if (_s.patient_id != "") patient_cancel_treatment(_s.patient_id, _s.attempt_id);
     _s.active = false;
     _s.phase = "CLOSED";
     _s.owner = noone;
+    _s.patient_id = "";
     global.inventory_input_consumed = true;
     stress_timer_reset();
+}
+
+function cpr_minigame_finish() {
+    var _s = global.cpr_minigame;
+    if (!_s.active || _s.phase != "PLAY") return;
+    _s.success = _s.progress >= CPR_SUCCESS_PROGRESS;
+    _s.phase = "RESULT";
+    if (_s.patient_id != "") {
+        patient_apply_treatment_result(_s.patient_id, PatientTreatment.CPR, { success: _s.success }, _s.attempt_id);
+    }
 }
 
 function cpr_minigame_step(_seconds) {
@@ -116,8 +134,7 @@ function cpr_minigame_step(_seconds) {
         array_delete(_s.wave_samples, 0, 1);
     }
     if (_s.elapsed >= _s.duration) {
-        _s.success = _s.progress >= CPR_SUCCESS_PROGRESS;
-        _s.phase = "RESULT";
+        cpr_minigame_finish();
     }
 }
 
