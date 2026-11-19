@@ -2,9 +2,9 @@
 function patient_config_charlotte() {
     return {
         id: "charlotte",
-        display_name: "Charlotte",
+        display_name: "Charlotte Gilmore",
         world_sprite: CharlotteWorldSprite,
-        examination_key: "",
+        examination_key: "charlotte_root",
         sequence: [PatientTreatment.TOURNIQUET],
         enabled: false,
         pending_rules: "CPR required after failed tourniquet; gauze wastes time"
