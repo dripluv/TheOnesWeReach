@@ -328,11 +328,11 @@ function DialogueDatabase_Create() {
 		// No options = the line closes by itself. The stress is added every time it's shown.
 		cpr_reject_generic: DialogueStress(new DialogueText("Whoa, what are you doing?! I'm breathing, I'm talking to you! Get off me and go help someone who actually needs it."), STRESS_CPR_REJECTED),
 		
-		tina_cpr_reject: DialogueStress(new DialogueText("Hey! Hands off, kid. Do I look like I'm in cardiac arrest? Pushing on a chest that doesn't need it can crack ribs. Think before you act."), STRESS_CPR_REJECTED),
+		tina_cpr_reject: DialogueStress(new DialogueText("HEY! Hands off, kid. Do I LOOK like I'm in cardiac arrest? CPR can crack ribs! Think before you act."), STRESS_CPR_REJECTED),
 		
-		lily_cpr_reject: DialogueStress(new DialogueText("Stop! What are you doing?! I'm fine, I'm talking to you! Please... just go help someone who actually needs it."), STRESS_CPR_REJECTED),
+		lily_cpr_reject: DialogueStress(new DialogueText("Stop! Stop it! I'm fine, I'm talking to you! Please... just go help someone who actually needs it."), STRESS_CPR_REJECTED),
 		
-		ethan_cpr_reject: DialogueStress(new DialogueText("Back off! I'm awake and breathing, man. You could've hurt me. Use your head before you start pushing on people."), STRESS_CPR_REJECTED),
+		ethan_cpr_reject: DialogueStress(new DialogueText("Back off! Are you freaking stupid? I'm awake and breathing, man. You could've hurt me!"), STRESS_CPR_REJECTED),
 		
 		jacob_cpr_reject: DialogueStress(new DialogueText("Whoa, whoa, get off me! I'm conscious! I'm literally talking to you. Are you even paying attention?"), STRESS_CPR_REJECTED),
 		

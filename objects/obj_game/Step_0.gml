@@ -17,7 +17,7 @@ if (!variable_global_exists("intro_done") || !global.intro_done) {
         global.intro_done = true;
         global.intro_playing = true;
         global.intro_ambulance = audio_play_ambience_now(snd_amb_ambulance, 0.5);
-        _intro_tina.call_dialogue("tina_intro", 0.035, 1.0);
+        _intro_tina.call_dialogue("tina_intro", 0.04, 1.5);
     }
 }
 if (variable_global_exists("intro_playing") && global.intro_playing && !dialogue_active) {
