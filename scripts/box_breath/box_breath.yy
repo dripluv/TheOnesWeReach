@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"box_breath",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"box_breath",
+  "parent":{"name":"Scripts","path":"folders/Scripts.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

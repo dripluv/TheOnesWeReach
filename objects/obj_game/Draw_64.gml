@@ -93,8 +93,8 @@ inventory_draw_gui();
 tourniquet_minigame_draw();
 cpr_minigame_draw();
 gauze_minigame_draw();
-// Keep rescue deadlines readable while another patient is being treated.
-patient_treatment_draw_gui();
+box_breath_draw();
+// Rescue deadlines continue in Step, without displaying the countdown.
 
 if (dialogue_active) {
     var _gui_width = display_get_gui_width();

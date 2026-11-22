@@ -36,6 +36,10 @@
   },
   "name":"The Ones We Reach",
   "resources":[
+    {"id":{"name":"box_breath","path":"scripts/box_breath/box_breath.yy",},},
+    {"id":{"name":"snd_box_breath","path":"sounds/snd_box_breath/snd_box_breath.yy",},},
+    {"id":{"name":"BreathIn","path":"sprites/BreathIn/BreathIn.yy",},},
+    {"id":{"name":"BreathOut","path":"sprites/BreathOut/BreathOut.yy",},},
     {"id":{"name":"obj_ambulance","path":"objects/obj_ambulance/obj_ambulance.yy",},},
     {"id":{"name":"obj_bellamay_gilmore","path":"objects/obj_bellamay_gilmore/obj_bellamay_gilmore.yy",},},
     {"id":{"name":"obj_caleb_schaefer","path":"objects/obj_caleb_schaefer/obj_caleb_schaefer.yy",},},

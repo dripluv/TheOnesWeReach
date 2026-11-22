@@ -17,6 +17,7 @@ global.inventory_input_consumed = false;
 tourniquet_minigame_init();
 cpr_minigame_init();
 gauze_minigame_init();
+box_breath_init();
 breakdown_init();
 todo_init();
 fog_init();

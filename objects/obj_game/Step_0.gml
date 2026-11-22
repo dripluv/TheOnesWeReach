@@ -37,6 +37,7 @@ stress_timer_update(delta_time / 1000000,
     || tourniquet_minigame_is_active()
     || cpr_minigame_is_active()
     || gauze_minigame_is_active()
+    || box_breath_is_active()
     || breakdown_is_active());
 
 // Each rescue clock survives room changes; CPR pauses only its own patient.
@@ -45,6 +46,7 @@ patient_treatment_update(delta_time / 1000000);
 // Stress maxed out -> breakdown cutscene (cuts off dialogue, freezes the player).
 breakdown_update(delta_time / 1000000);
 if (breakdown_is_active()) {
+    if (box_breath_is_active()) box_breath_close();
     dialogue_input_consumed = true;
     exit;
 }
@@ -64,6 +66,15 @@ if (cpr_minigame_is_active()) {
 if (gauze_minigame_is_active()) {
     dialogue_input_consumed = true;
     gauze_minigame_step(delta_time / 1000000);
+    exit;
+}
+
+if (!dialogue_active && keyboard_check_pressed(ord("B")) && !box_breath_is_active()) {
+    box_breath_start();
+}
+if (box_breath_is_active()) {
+    dialogue_input_consumed = true;
+    box_breath_step(delta_time / 1000000);
     exit;
 }
 

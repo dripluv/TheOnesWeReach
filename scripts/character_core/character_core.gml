@@ -378,7 +378,7 @@ function stress_timer_get_idle_percent() {
 
 function interact_hover_update() {
     global.hover_target = noone;
-    if (dialogue_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active() || breakdown_is_active()) return noone;
+    if (dialogue_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active() || box_breath_is_active() || breakdown_is_active()) return noone;
     if (todo_mouse_over_ui()) return noone;
 
     var _mx = mouse_x;
@@ -452,7 +452,7 @@ function draw_world_label(_x, _bottom, _text, _col = c_yellow) {
 
 
 function world_mouse_hovering(_left, _top, _right, _bottom) {
-    if (dialogue_is_active() || breakdown_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active()) return false;
+    if (dialogue_is_active() || breakdown_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active() || box_breath_is_active()) return false;
     if (todo_mouse_over_ui()) return false;
     if (variable_global_exists("hover_target") && global.hover_target != noone) return false;
     return point_in_rectangle(mouse_x, mouse_y, _left, _top, _right, _bottom);
