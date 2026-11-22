@@ -1,9 +1,10 @@
+if (dialogue_result_key == "bella_charlotte_lived_2" || dialogue_result_key == "bella_charlotte_died_2") patient_family_finish_report(id, "bella");
 // user Event 0: return to questions, then deliver the outcome once
 if (dialogue_choice_index == DialogueResult.CANCEL || dialogue_choice_index == DialogueResult.ACTION_CLOSE) exit;
 
 if (dialogue_choice_index == DialogueResult.TOURNIQUET) {
-    var _state = dialogue_story_state();
-    _state.lily_return_to_root_after_treatment = true;
+    var _state = patient_family_flags("bella");
+    _state.return_to_root = true;
     exit;
 }
 
@@ -40,12 +41,5 @@ switch (dialogue_result_key) {
     case "bella_charlotte_died_1":
         if (dialogue_choice_index == 0) call_dialogue("bella_charlotte_died_2", 0.07, 1);
         break;
-    case "bella_charlotte_lived_2":
-    case "bella_charlotte_died_2":
-        if (dialogue_choice_index == DialogueResult.AUTO_CLOSE) {
-            //var _state = dialogue_story_state();
-            //_state.lily_outcome_delivered = true;
-            //todo_complete("tell_lily");
-        }
-        break;
+
 }

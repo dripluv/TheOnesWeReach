@@ -315,10 +315,13 @@ function DialogueDatabase_Create() {
 		caleb_root: new DialogueText("Caleb's pulse is weak and he's bleeding heavily."),
 		
 		nia_root: new DialogueText("It, it's all over, look."),
+		nia_fainted: new DialogueText("Nia has fainted, but she still has a pulse. Wait for her to wake up."),
+		nia_harmed: new DialogueText("The unnecessary treatment worsened Nia's injuries. Her cuts need gauze."),
 		
 		vivian_root: new DialogueText("Everything hurts..."),
 		
 		charlotte_root: new DialogueText("Charlotte is bleeding out."),
+		charlotte_needs_cpr: new DialogueText("Charlotte has no pulse after the failed tourniquet. She needs CPR now."),
 		
 		#endregion patient dialogue
 		

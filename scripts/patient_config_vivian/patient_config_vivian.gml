@@ -1,4 +1,4 @@
-// Planned condition: conscious and noncritical. Examination and state changes are pending.
+// Conscious and noncritical; refuses unnecessary procedures and cannot die.
 function patient_config_vivian() {
     return {
         id: "vivian",
@@ -6,7 +6,15 @@ function patient_config_vivian() {
         world_sprite: VivianWorldSprite,
         examination_key: "vivian_root",
         sequence: [PatientTreatment.GAUZE],
-        enabled: false,
-        pending_rules: "Rejects CPR and tourniquet; cannot die"
+        has_deadline: false, can_die: false,
+        treatment_status: vivian_treatment_status,
+        rejection_message: "Vivian refuses. Her cuts need gauze, not CPR or a tourniquet",
+        outcome_changed: patient_family_update,
+        failure: { gauze: { stress: 20, seconds: 0 } }
     };
+}
+
+function vivian_treatment_status(_state, _treatment) {
+    if (_treatment == PatientTreatment.CPR || _treatment == PatientTreatment.TOURNIQUET) return PatientTreatmentStatus.REJECT;
+    return undefined;
 }

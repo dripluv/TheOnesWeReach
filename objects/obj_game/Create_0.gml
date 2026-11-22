@@ -92,7 +92,7 @@ dialogue_close_and_callback = function(_choice_index, _treatment = PatientTreatm
     if (instance_exists(_owner) && is_callable(_owner.dialogue_result)) {
         dialogue_chain_owner = _owner;
         var _result = _treatment == PatientTreatment.NONE ? _choice_index : treatment_dialogue_result(_owner, _treatment);
-        _owner.dialogue_result(_key, _result);
+        _owner.dialogue_result(_key, _result, _treatment);
         dialogue_chain_owner = noone;
     }
 

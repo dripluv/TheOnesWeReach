@@ -83,7 +83,10 @@ function treatment_options(_owner) {
         } else if (_status == PatientTreatmentStatus.LOCKED) {
             _option.disabled_message = variable_struct_exists(_definition, "locked_message")
                 ? _definition.locked_message : "Complete the previous treatment first";
-        } else if (_definition.item != "" && !inventory_has(_definition.item)) {
+            if (_patient != "" && patient_get_state(_patient).definition.locked_message != "") {
+                _option.disabled_message = patient_get_state(_patient).definition.locked_message;
+            }
+        } else if (_status != PatientTreatmentStatus.REJECT && _definition.item != "" && !inventory_has(_definition.item)) {
             _option.disabled_message = _definition.missing_item;
         }
         _option.disabled = _option.disabled_message != "";
@@ -107,6 +110,10 @@ function treatment_dialogue_result(_owner, _treatment) {
 function treatment_start(_owner, _treatment, _reject_cpr) {
     if (!instance_exists(_owner) || is_undefined(treatment_definition(_treatment))) return false;
     var _patient = patient_id_from_npc(_owner);
+    if (_patient != "" && patient_treatment_status(_patient, _treatment) == PatientTreatmentStatus.REJECT) {
+        ui_show_toast(patient_get_state(_patient).definition.rejection_message, 3);
+        return true;
+    }
     if (_patient != "" && !patient_can_treat(_patient, _treatment)) return false;
     if (_patient == "" && _treatment == PatientTreatment.CPR) {
         var _reaction = treatment_npc_cpr_reaction(_owner);

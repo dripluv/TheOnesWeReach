@@ -3,7 +3,8 @@ enum PatientTreatmentStatus {
     READY,
     LOCKED,
     COMPLETE,
-    MISUSE
+    MISUSE,
+    REJECT
 }
 
 function patient_states() {
@@ -22,11 +23,14 @@ function patient_states() {
 // Durations use seconds. Penalty stress values are nonnegative points.
 function patient_defaults() {
     return {
-        enabled: true, deadline: 90, examination_key: "",
+        enabled: true, deadline: 90, has_deadline: true, can_die: true, examination_key: "",
         examination_speed: 0.06, examination_wait: 1.0,
         failure: {}, misuse: {}, portrait_sprite: undefined,
         rescue_task: undefined, report_task: undefined,
-        pending_rules: "Configuration is disabled"
+        pending_rules: "Configuration is disabled",
+        initialize: undefined, update: undefined, treatment_status: undefined,
+        treatment_result: undefined, examination: undefined, outcome_changed: undefined,
+        rejection_message: "Treatment refused", locked_message: ""
     };
 }
 
@@ -50,6 +54,12 @@ function patient_definition_error(_definition) {
         if (!is_string(_text) || string_length(string_trim(_text)) == 0) return patient_config_error(_id, _field, "must be a nonempty string");
     }
     if (!is_bool(_definition.enabled)) return patient_config_error(_id, "enabled", "must be true or false");
+    if (!is_bool(_definition.has_deadline) || !is_bool(_definition.can_die)) return patient_config_error(_id, "timing and mortality", "must be true or false");
+    var _hooks = ["initialize", "update", "treatment_status", "treatment_result", "examination", "outcome_changed"];
+    for (var _h = 0; _h < array_length(_hooks); ++_h) {
+        var _hook = variable_struct_get(_definition, _hooks[_h]);
+        if (!is_undefined(_hook) && !is_callable(_hook)) return patient_config_error(_id, _hooks[_h], "must be callable");
+    }
     if (!is_string(_definition.examination_key) || (_definition.enabled && _definition.examination_key == "")) {
         return patient_config_error(_id, "examination_key", "must name an examination dialogue");
     }
@@ -132,10 +142,13 @@ function patient_register(_definition) {
     if (_error != "") show_error(_error, true);
     var _states = patient_states();
     if (variable_struct_exists(_states, _definition.id)) show_error(patient_config_error(_definition.id, "id", "is already registered"), true);
-    variable_struct_set(_states, _definition.id, {
+    var _state = {
         definition: _definition, remaining: -1, next_step: 0, outcome: "unknown",
         attempt_serial: 0, pending_attempt: 0, pending_treatment: -1
-    });
+    };
+    variable_struct_set(_states, _definition.id, _state);
+    var _initialize = _definition.initialize;
+    if (!is_undefined(_initialize)) _initialize(_state);
     return true;
 }
 
@@ -205,7 +218,10 @@ function patient_set_outcome(_patient, _outcome) {
     if (is_undefined(_state) || !_state.definition.enabled) return false;
     if (_state.outcome == _outcome) return true;
     if (_state.outcome != "unknown" || (_outcome != "lived" && _outcome != "died")) return false;
+    if (_outcome == "died" && !_state.definition.can_die) return false;
     _state.outcome = _outcome;
+    if (variable_struct_exists(_state, "has_pulse")) _state.has_pulse = _outcome == "lived";
+    if (_outcome == "died" && variable_struct_exists(_state, "conscious")) _state.conscious = false;
     _state.pending_attempt = 0;
     stress_timer_reset();
     stress_add(_outcome == "lived" ? STRESS_PATIENT_LIVED : STRESS_PATIENT_DIED, _patient + " " + _outcome);
@@ -213,6 +229,8 @@ function patient_set_outcome(_patient, _outcome) {
     var _report = _state.definition.report_task;
     if (!is_undefined(_rescue)) todo_complete(_rescue.id);
     if (!is_undefined(_report)) todo_add(_report.id, _report.text);
+    var _changed = _state.definition.outcome_changed;
+    if (!is_undefined(_changed)) _changed(_state);
     return true;
 }
 
@@ -227,6 +245,11 @@ function patient_treatment_status(_patient, _treatment) {
     var _state = patient_get_state(_patient);
     if (is_undefined(_state) || !_state.definition.enabled || _state.outcome != "unknown") {
         return PatientTreatmentStatus.UNAVAILABLE;
+    }
+    var _status_hook = _state.definition.treatment_status;
+    if (!is_undefined(_status_hook)) {
+        var _custom_status = _status_hook(_state, _treatment);
+        if (!is_undefined(_custom_status)) return _custom_status;
     }
     var _seq = _state.definition.sequence;
     for (var _i = 0; _i < array_length(_seq); ++_i) {
@@ -265,6 +288,7 @@ function patient_cancel_treatment(_patient, _attempt) {
 }
 
 function patient_expire(_state) {
+    if (!_state.definition.has_deadline || !_state.definition.can_die || _state.outcome != "unknown") return;
     var _patient = _state.definition.id;
     if (tourniquet_minigame_is_active() && global.tourniquet_minigame.patient_id == _patient) tourniquet_minigame_cancel();
     if (cpr_minigame_is_active() && global.cpr_minigame.patient_id == _patient) cpr_minigame_close();
@@ -290,6 +314,8 @@ function patient_apply_treatment_result(_patient, _treatment, _result, _attempt)
     }
 
     var _misuse = _status == PatientTreatmentStatus.MISUSE;
+    var _result_hook = _state.definition.treatment_result;
+    if (!is_undefined(_result_hook) && _result_hook(_state, _treatment, _result, _status)) return _status;
     if (_misuse || !_result.success) {
         if (!_misuse && _treatment == PatientTreatment.CPR) {
             patient_set_outcome(_patient, "died");
@@ -299,7 +325,7 @@ function patient_apply_treatment_result(_patient, _treatment, _result, _attempt)
         if (variable_struct_exists(_rules, _treatment_def.key)) {
             var _penalty = variable_struct_get(_rules, _treatment_def.key);
             stress_increase(_penalty.stress, _misuse ? "incorrect treatment" : "treatment failed");
-            _state.remaining = max(0, _state.remaining - _penalty.seconds);
+            if (_state.definition.has_deadline) _state.remaining = max(0, _state.remaining - _penalty.seconds);
         }
         if (_state.remaining == 0) patient_expire(_state);
         else if (_misuse) ui_show_toast(_treatment == PatientTreatment.TOURNIQUET ? "The tourniquet worsened the injury" : "That wasn't what they needed. You wasted precious time");
@@ -330,10 +356,28 @@ function patient_treatment_update(_seconds) {
     for (var _i = 0; _i < array_length(_patients); ++_i) {
         var _patient = _patients[_i];
         var _state = variable_struct_get(_states, _patient);
-        if (_state.remaining < 0 || _state.outcome != "unknown" || patient_treatment_is_paused(_patient)) continue;
+        if (_state.remaining < 0 || _state.outcome != "unknown") continue;
+        var _update = _state.definition.update;
+        if (!is_undefined(_update)) _update(_state, max(0, _seconds));
+        if (!_state.definition.has_deadline || _state.outcome != "unknown" || patient_treatment_is_paused(_patient)) continue;
         _state.remaining = max(0, _state.remaining - max(0, _seconds));
         if (_state.remaining == 0) patient_expire(_state);
     }
+}
+
+function patient_examination_key(_state) {
+    var _examination = _state.definition.examination;
+    return is_undefined(_examination) ? _state.definition.examination_key : _examination(_state);
+}
+
+// Refresh only this patient's open examination when a timed condition changes.
+function patient_refresh_examination(_state) {
+    if (!dialogue_is_active()) return;
+    var _manager = global.dialogue_manager;
+    var _owner = _manager.dialogue_owner;
+    if (patient_id_from_npc(_owner) != _state.definition.id) return;
+    _manager.dialogue_close_and_callback(DialogueResult.CANCEL);
+    with (_owner) event_user(1);
 }
 
 function patient_treatment_draw_gui() {
@@ -347,7 +391,7 @@ function patient_treatment_draw_gui() {
         var _patient = _patients[_i];
         var _state = variable_struct_get(_states, _patient);
         var _remaining = _state.remaining;
-        if (_remaining < 0 || _state.outcome != "unknown") continue;
+        if (!_state.definition.has_deadline || _remaining < 0 || _state.outcome != "unknown") continue;
         var _seconds = ceil(_remaining);
         var _part = _seconds mod 60;
         var _text = _state.definition.display_name + ": " + string(_seconds div 60)

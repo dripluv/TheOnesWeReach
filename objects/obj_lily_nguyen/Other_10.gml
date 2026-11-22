@@ -1,3 +1,8 @@
+if ((dialogue_result_key == "lily_maya_lived_2" || dialogue_result_key == "lily_maya_died_2") && dialogue_result_is_final_exit(id)) {
+    var _story = dialogue_story_state();
+    _story.lily_outcome_delivered = true;
+    patient_complete_report_task("maya");
+}
 // user Event 0: return to questions, then deliver the outcome once
 if (dialogue_choice_index == DialogueResult.CANCEL || dialogue_choice_index == DialogueResult.ACTION_CLOSE) exit;
 
@@ -32,12 +37,5 @@ switch (dialogue_result_key) {
     case "lily_maya_died_1":
         if (dialogue_choice_index == 0) call_dialogue("lily_maya_died_2", 0.03, 1.5);
         break;
-    case "lily_maya_lived_2":
-    case "lily_maya_died_2":
-        if (dialogue_choice_index == DialogueResult.AUTO_CLOSE) {
-            var _state = dialogue_story_state();
-            _state.lily_outcome_delivered = true;
-            patient_complete_report_task("maya");
-        }
-        break;
+
 }

@@ -21,7 +21,7 @@ function cpr_minigame_state(_owner, _duration) {
     return {
         active: _duration > 0, phase: _duration > 0 ? "PLAY" : "CLOSED", owner: _owner,
         patient_id: "", attempt_id: 0,
-        elapsed: 0, duration: _duration, progress: 0, success: false,
+        elapsed: 0, duration: _duration, progress: 0, success: false, misuse: false,
         beat_count: _beats, beat_hits: array_create(_beats, false), hit_count: 0, hit_flash: 0,
         wave_strength: CPR_WAVE_START_STRENGTH,
         wave_sample_time: 0, wave_samples: [{ time: 0, value: 0 }]
@@ -92,7 +92,10 @@ function cpr_minigame_finish() {
     _s.success = _s.progress >= CPR_SUCCESS_PROGRESS;
     _s.phase = "RESULT";
     if (_s.patient_id != "") {
-        patient_apply_treatment_result(_s.patient_id, PatientTreatment.CPR, { success: _s.success }, _s.attempt_id);
+        var _status = patient_apply_treatment_result(_s.patient_id, PatientTreatment.CPR, { success: _s.success }, _s.attempt_id);
+        if (_status == PatientTreatmentStatus.UNAVAILABLE) { cpr_minigame_close(); return; }
+        _s.misuse = _status == PatientTreatmentStatus.MISUSE;
+        if (_s.misuse) _s.success = false;
     }
 }
 
@@ -266,7 +269,7 @@ function cpr_minigame_draw() {
         draw_text(_left, _y + _h - 55 * _scale, "ESC: cancel");
     } else {
         draw_set_color(_s.success ? make_color_rgb(130, 230, 145) : make_color_rgb(240, 100, 90));
-        draw_text(_left, _y + _h - 110 * _scale, _s.success ? "CPR complete" : "CPR failed");
+        draw_text(_left, _y + _h - 110 * _scale, _s.misuse ? "Incorrect treatment" : (_s.success ? "CPR complete" : "CPR failed"));
         draw_set_color(c_white);
         draw_text(_left, _y + _h - 70 * _scale, "Press ESC to return");
     }

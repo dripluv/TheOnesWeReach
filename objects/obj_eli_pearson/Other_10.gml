@@ -1,9 +1,10 @@
+if (dialogue_result_key == "eli_nia_lived_1" || dialogue_result_key == "eli_nia_died_2") patient_family_finish_report(id, "eli");
 // user Event 0: return to questions, then deliver the outcome once
 if (dialogue_choice_index == DialogueResult.CANCEL || dialogue_choice_index == DialogueResult.ACTION_CLOSE) exit;
 
 if (dialogue_choice_index == DialogueResult.TOURNIQUET) {
-    var _state = dialogue_story_state();
-    _state.lily_return_to_root_after_treatment = true;
+    var _state = patient_family_flags("eli");
+    _state.return_to_root = true;
     exit;
 }
 
@@ -29,13 +30,6 @@ switch (dialogue_result_key) {
     case "eli_nia_died_1":
         if (dialogue_choice_index == 0) call_dialogue("eli_nia_died_2", 0.05, 1.5);
         break;
-    case "eli_nia_lived_1":
-    case "eli_nia_died_2":
-        if (dialogue_choice_index == DialogueResult.AUTO_CLOSE) {
-            //var _state = dialogue_story_state();
-            //_state.lily_outcome_delivered = true;
-            //todo_complete("tell_lily");
-        }
-        break;
+
 }
 

@@ -1,3 +1,8 @@
+if ((dialogue_result_key == "ethan_caleb_lived_3" || dialogue_result_key == "ethan_caleb_died_2") && dialogue_result_is_final_exit(id)) {
+    var _story = dialogue_story_state();
+    _story.ethan_outcome_delivered = true;
+    patient_complete_report_task("caleb");
+}
 // User Event 0: return to questions, then deliver the outcome once.
 if (dialogue_choice_index == DialogueResult.CANCEL || dialogue_choice_index == DialogueResult.ACTION_CLOSE) exit;
 
@@ -40,12 +45,5 @@ switch (dialogue_result_key) {
     case "ethan_caleb_died_1":
         if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_died_2", 0.04, 3.0);
         break;
-    case "ethan_caleb_lived_3":
-    case "ethan_caleb_died_2":
-        if (dialogue_choice_index == DialogueResult.AUTO_CLOSE) {
-            var _state = dialogue_story_state();
-            _state.ethan_outcome_delivered = true;
-            patient_complete_report_task("caleb");
-        }
-        break;
+
 }

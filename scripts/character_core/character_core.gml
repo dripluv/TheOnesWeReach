@@ -159,9 +159,11 @@ function character_init_dialogue_events() {
     config.can_interact = can_interact;
     dialogue_result_key = "";
     dialogue_choice_index = -1;
-    dialogue_result = function(_key, _choice_index) {
+    dialogue_result_treatment = PatientTreatment.NONE;
+    dialogue_result = function(_key, _choice_index, _treatment = PatientTreatment.NONE) {
         dialogue_result_key = _key;
         dialogue_choice_index = _choice_index;
+        dialogue_result_treatment = _treatment;
         event_user(0);
     };
 }
@@ -237,6 +239,93 @@ function dialogue_get_patient_outcome(_patient) {
 
 function dialogue_set_patient_outcome(_patient, _outcome) {
     return patient_set_outcome(_patient, _outcome);
+}
+
+// Family groups own their shared tasks; individual patients retain independent state.
+function patient_families() {
+    static _families = [
+        { id: "eli", patients: ["nia", "vivian"], root: "eli_root", outcome_root: "eli_nia_",
+          rescue: { id: "save_nia", text: "Find and help Nia and Vivian, Eli's daughters" },
+          report: { id: "tell_eli", text: "Tell Eli what happened to Nia and Vivian" } },
+        { id: "bella", patients: ["charlotte"], root: "bella_root", outcome_root: "bella_charlotte_",
+          rescue: { id: "save_charlotte", text: "Find and help Charlotte, Bella May's mother" },
+          report: { id: "tell_bella", text: "Tell Bella May what happened to Charlotte" } }
+    ];
+    return _families;
+}
+
+function patient_family(_id) {
+    var _families = patient_families();
+    for (var _i = 0; _i < array_length(_families); ++_i) {
+        if (_families[_i].id == _id) return _families[_i];
+    }
+    return undefined;
+}
+
+function patient_family_outcome(_family) {
+    var _outcome = "lived";
+    for (var _i = 0; _i < array_length(_family.patients); ++_i) {
+        var _patient_outcome = patient_get_outcome(_family.patients[_i]);
+        if (_patient_outcome == "unknown") return "unknown";
+        if (_patient_outcome == "died") _outcome = "died";
+    }
+    return _outcome;
+}
+
+function patient_family_flags(_id) {
+    var _story = dialogue_story_state();
+    var _key = _id + "_family";
+    if (!variable_struct_exists(_story, _key)) {
+        variable_struct_set(_story, _key, { met: false, delivered: false, return_to_root: false });
+    }
+    return variable_struct_get(_story, _key);
+}
+
+function patient_family_update(_changed_patient) {
+    var _families = patient_families();
+    for (var _i = 0; _i < array_length(_families); ++_i) {
+        var _family = _families[_i];
+        if (patient_family_outcome(_family) == "unknown") continue;
+        todo_complete(_family.rescue.id);
+        if (!patient_family_flags(_family.id).delivered) todo_add(_family.report.id, _family.report.text);
+    }
+}
+
+function patient_family_talk(_owner, _id) {
+    var _family = patient_family(_id);
+    var _flags = patient_family_flags(_id);
+    var _outcome = patient_family_outcome(_family);
+    var _key = _family.root;
+    if (_outcome != "unknown") {
+        _key = _family.outcome_root + _outcome + (_flags.delivered ? "_passive" : "");
+    } else if (_flags.return_to_root) {
+        _flags.return_to_root = false;
+    } else if (_flags.met) {
+        _key += "_passive";
+    }
+    if (!_owner.call_dialogue(_key, 0.04, 1.5)) return false;
+    _flags.met = true;
+    if (_outcome == "unknown") {
+        todo_add(_family.rescue.id, _family.rescue.text);
+        for (var _i = 0; _i < array_length(_family.patients); ++_i) patient_start(_family.patients[_i]);
+    } else {
+        patient_family_update(undefined);
+    }
+    return true;
+}
+
+function dialogue_result_is_final_exit(_owner) {
+    return _owner.dialogue_result_treatment == PatientTreatment.NONE
+        && (_owner.dialogue_choice_index == DialogueResult.ACTION_CLOSE || _owner.dialogue_choice_index == DialogueResult.AUTO_CLOSE);
+}
+
+function patient_family_finish_report(_owner, _id) {
+    if (!dialogue_result_is_final_exit(_owner)) return false;
+    var _family = patient_family(_id);
+    if (patient_family_outcome(_family) == "unknown") return false;
+    patient_family_flags(_id).delivered = true;
+    todo_complete(_family.report.id);
+    return true;
 }
 
 #region Stress system

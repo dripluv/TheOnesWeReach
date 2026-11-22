@@ -6,4 +6,4 @@ if (_state.outcome != "unknown") {
 }
 patient_start(patient_id);
 var _definition = _state.definition;
-call_dialogue(_definition.examination_key, _definition.examination_speed, _definition.examination_wait);
+call_dialogue(patient_examination_key(_state), _definition.examination_speed, _definition.examination_wait);
