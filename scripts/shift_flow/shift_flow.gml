@@ -1,4 +1,4 @@
-#macro SHIFT_DURATION_SECONDS 10
+#macro SHIFT_DURATION_SECONDS 360
 
 enum ShiftPhase {
     PLAYING,
