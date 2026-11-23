@@ -338,6 +338,7 @@
     {"id":{"name":"ts_concretewalls","path":"tilesets/ts_concretewalls/ts_concretewalls.yy",},},
     {"id":{"name":"ts_concretewallsUpdated","path":"tilesets/ts_concretewallsUpdated/ts_concretewallsUpdated.yy",},},
     {"id":{"name":"ts_concretewallsUpdated02","path":"tilesets/ts_concretewallsUpdated02/ts_concretewallsUpdated02.yy",},},
+    {"id":{"name":"ts_outside","path":"tilesets/ts_outside/ts_outside.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",

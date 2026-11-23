@@ -40,16 +40,11 @@ gpu_set_blendmode(bm_normal);
 // ===== Title =================================================================
 draw_set_halign(fa_center);
 draw_set_valign(fa_top);
-var _title_scale = 5;
-var _title_y = round(_h * 0.07);
-draw_set_color(c_black);
-draw_set_alpha(0.6);
-draw_text_transformed(_cx + 4, _title_y + 5, menu_title, _title_scale, _title_scale, 0);
-draw_set_alpha(1);
-draw_set_color(make_color_rgb(245, 238, 225));
-draw_text_transformed(_cx, _title_y, menu_title, _title_scale, _title_scale, 0);
-
-var _team_y = _title_y + string_height(menu_title) * _title_scale + 6;
+var _logo_y = round(_h * 0.05);
+var _logo_h = min(_h * 0.26, max(60, _amb_y - _logo_y - 48));
+var _logo_w = _logo_h * sprite_get_width(logo) / sprite_get_height(logo);
+draw_sprite_ext(logo, 0, _cx - _logo_w * 0.5, _logo_y, _logo_w / sprite_get_width(logo), _logo_h / sprite_get_height(logo), 0, c_white, 1);
+var _team_y = _logo_y + _logo_h + 6;
 draw_set_color(make_color_rgb(225, 180, 90));
 draw_text_transformed(_cx, _team_y, "- " + menu_team + " -", 2, 2, 0);
 
