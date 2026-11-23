@@ -34,11 +34,7 @@ interact = function() {
 };
 
 dialogue = function(_key, _popup_speed = 0.04, _waiting_time = 2.0, _show_body = true) {
-    if (!variable_global_exists("dialogue_manager") || !instance_exists(global.dialogue_manager)) {
-        ui_show_toast("Dialogue manager is not available");
-        return false;
-    }
-    return global.dialogue_manager.start_dialogue(id, _key, _popup_speed, _waiting_time, _show_body);
+    return dialogue_call(id, _key, _popup_speed, _waiting_time, _show_body);
 };
 
 call_dialogue = function(_key, _popup_speed = 0.04, _waiting_time = 2.0, _show_body = true) {

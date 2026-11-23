@@ -275,7 +275,7 @@ function tourniquet_minigame_step(_seconds) {
         return;
     }
 
-    if (keyboard_check_pressed(ord("R")) && _state.phase != "RESULT") {
+    if (!shift_gameplay_locked() && keyboard_check_pressed(ord("R")) && _state.phase != "RESULT") {
         tourniquet_minigame_restart();
         return;
     }
@@ -520,7 +520,7 @@ function tourniquet_minigame_draw() {
 
     if (_state.phase != "RESULT") {
         draw_set_color(make_color_rgb(190, 190, 200));
-        draw_text(_panel_x + 24, _panel_y + _panel_h - 42, "R: restart     ESC: cancel");
+        draw_text(_panel_x + 24, _panel_y + _panel_h - 42, shift_gameplay_locked() ? "ESC: cancel" : "R: restart     ESC: cancel");
     }
     draw_set_alpha(1);
     draw_set_color(c_white);

@@ -83,6 +83,7 @@ function DialogueDatabase_Create() {
 		new DialogueAction("Get to work", true))),
 		
 		tina_intro_remember: DialogueNoTreatments(new DialogueText("Remember- if you get too stressed, just take a moment and box breathe to regulate.")),
+
 		
 		tina_root: new DialogueText("Do you want some instructions, or are you good on your own?",
 		new DialogueOption("Where do I start?"), 
@@ -400,5 +401,51 @@ function DialogueDatabase_Create() {
 		
 		#endregion cpr rejections
 		
+		#region shift debrief
+		tina_ending_intro: new DialogueText("That's the end of our shift, kid."),
+		tina_ending_lived: new DialogueText("{name}, {state}. (Enter more description if state is lived.)"),
+		tina_ending_died: new DialogueText("{name}, {state}. (Enter more description if state is died.)"),
+		tina_ending_unknown: new DialogueText("{name}, {state}. (Enter more description if state is unknown.)"),
+		tina_ending_goodbye: new DialogueText("That's all for today.", new DialogueAction("Back to Title", true)),
+
+		// Family reactions use ending_<patient>_<state>_<letter> and play in letter order.
+
+		ending_maya_lived_a: new DialogueText("(Lily's reaction if Maya's state is lived.)"),
+		ending_maya_lived_b: new DialogueText("(Lily's follow-up if Maya's state is lived.)"),
+		ending_maya_died_a: new DialogueText("(Lily's reaction if Maya's state is died.)"),
+		ending_maya_died_b: new DialogueText("(Lily's follow-up if Maya's state is died.)"),
+		ending_maya_unknown_a: new DialogueText("(Lily's reaction if Maya's state is unknown.)"),
+		ending_maya_unknown_b: new DialogueText("(Lily's follow-up if Maya's state is unknown.)"),
+
+		ending_caleb_lived_a: new DialogueText("(Ethan's reaction if Caleb's state is lived.)"),
+		ending_caleb_lived_b: new DialogueText("(Ethan's follow-up if Caleb's state is lived.)"),
+		ending_caleb_died_a: new DialogueText("(Ethan's reaction if Caleb's state is died.)"),
+		ending_caleb_died_b: new DialogueText("(Ethan's follow-up if Caleb's state is died.)"),
+		ending_caleb_unknown_a: new DialogueText("(Ethan's reaction if Caleb's state is unknown.)"),
+		ending_caleb_unknown_b: new DialogueText("(Ethan's follow-up if Caleb's state is unknown.)"),
+
+		ending_nia_lived_a: new DialogueText("(Eli's reaction if Nia's state is lived.)"),
+		ending_nia_lived_b: new DialogueText("(Eli's follow-up if Nia's state is lived.)"),
+		ending_nia_died_a: new DialogueText("(Eli's reaction if Nia's state is died.)"),
+		ending_nia_died_b: new DialogueText("(Eli's follow-up if Nia's state is died.)"),
+		ending_nia_unknown_a: new DialogueText("(Eli's reaction if Nia's state is unknown.)"),
+		ending_nia_unknown_b: new DialogueText("(Eli's follow-up if Nia's state is unknown.)"),
+
+		ending_vivian_lived_a: new DialogueText("(Eli's reaction if Vivian's state is lived.)"),
+		ending_vivian_lived_b: new DialogueText("(Eli's follow-up if Vivian's state is lived.)"),
+		ending_vivian_died_a: new DialogueText("(Eli's reaction if Vivian's state is died.)"),
+		ending_vivian_died_b: new DialogueText("(Eli's follow-up if Vivian's state is died.)"),
+		ending_vivian_unknown_a: new DialogueText("(Eli's reaction if Vivian's state is unknown.)"),
+		ending_vivian_unknown_b: new DialogueText("(Eli's follow-up if Vivian's state is unknown.)"),
+
+		ending_charlotte_lived_a: new DialogueText("(Bella May's reaction if Charlotte's state is lived.)"),
+		ending_charlotte_lived_b: new DialogueText("(Bella May's follow-up if Charlotte's state is lived.)"),
+		ending_charlotte_died_a: new DialogueText("(Bella May's reaction if Charlotte's state is died.)"),
+		ending_charlotte_died_b: new DialogueText("(Bella May's follow-up if Charlotte's state is died.)"),
+		ending_charlotte_unknown_a: new DialogueText("(Bella May's reaction if Charlotte's state is unknown.)"),
+		ending_charlotte_unknown_b: new DialogueText("(Bella May's follow-up if Charlotte's state is unknown.)"),
+
+		#endregion shift debrief
+
     };
 }

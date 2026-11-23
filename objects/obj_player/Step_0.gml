@@ -1,4 +1,12 @@
 depth = -y;
+if (shift_gameplay_locked()) {
+    global.hover_target = noone;
+    is_moving = false;
+    sprite_index = idle_sprites[facing];
+    image_index = 0;
+    exit;
+}
+
 // mirror stress to global so it survives room changes
 stress = clamp(stress, 0, STRESS_MAX);
 global.player_stress = stress;

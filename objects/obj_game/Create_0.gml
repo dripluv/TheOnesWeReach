@@ -12,20 +12,29 @@ global.stress_flash_time = 0;
 stress_hud_visible = true;
 stress_timer_init();   // idle timer (top-right); keeps running across rooms
 timer_hud_visible = true;
-inventory_init();
-global.inventory_input_consumed = false;
-tourniquet_minigame_init();
-cpr_minigame_init();
-gauze_minigame_init();
-box_breath_init();
-breakdown_init();
-todo_init();
-if (room == rm_apartment_second) {
-    dialogue_story_state().second_floor_visited = true;
-    todo_complete("explore_second_floor");
+if (room == rm_shift_ending) {
+    global.shift_phase = ShiftPhase.ENDING;
+    ending_lines = shift_ending_lines();
+    ending_next_line = 0;
+    if (!variable_global_exists("audio_volume_master")) global.audio_volume_master = 1;
+    if (!variable_global_exists("audio_volume_sfx")) global.audio_volume_sfx = 1;
+} else {
+    if (!variable_global_exists("shift_phase")) shift_reset();
+    inventory_init();
+    global.inventory_input_consumed = false;
+    tourniquet_minigame_init();
+    cpr_minigame_init();
+    gauze_minigame_init();
+    box_breath_init();
+    breakdown_init();
+    todo_init();
+    if (room == rm_apartment_second) {
+        dialogue_story_state().second_floor_visited = true;
+        todo_complete("explore_second_floor");
+    }
+    fog_init();
+    audio_init();
 }
-fog_init();
-audio_init();          // music stems, infrasound, footsteps, ambience (see scripts/audio_manager)           // story to-do clipboard (see scripts/todo_list)      // stress-maxed breakdown cutscene (see character_core)
 
 dialogue_active = false;
 dialogue_stage = "CLOSED";
@@ -117,12 +126,12 @@ cpr_reject = function(_owner) {
     }
 };
 
-start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body = true) {
+start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body = true, _speaker = undefined) {
     if (dialogue_active) {
         show_debug_message("DIALOGUE ERROR: another dialogue is already active.");
         return false;
     }
-    if (!instance_exists(_owner)) {
+    if (is_undefined(_speaker) && !instance_exists(_owner)) {
         show_debug_message("DIALOGUE ERROR: dialogue owner does not exist.");
         return false;
     }
@@ -167,7 +176,7 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     var _is_auto_outcome_line = array_length(_options) == 0
         && variable_struct_exists(_entry, "stress")
         && _entry.stress != 0;
-    if (!_is_auto_outcome_line && !variable_struct_exists(_entry, "hide_treatments")) {
+    if (!shift_gameplay_locked() && !_is_auto_outcome_line && !variable_struct_exists(_entry, "hide_treatments")) {
         var _treatments = treatment_options(_owner);
         for (var _i = 0; _i < array_length(_treatments); ++_i) array_push(_options, _treatments[_i]);
     }
@@ -185,16 +194,21 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     dialogue_character_seconds = max(0, real(_popup_speed));
     dialogue_hold_elapsed = 0;
     dialogue_hold_seconds = max(0, real(_waiting_time));
-    // Speaker portrait: use the NPC's portrait_sprite, fall back to its world sprite.
-    dialogue_speaker_name = variable_instance_exists(_owner, "display_name") ? _owner.display_name : "";
-    dialogue_portrait = -1;
-    if (variable_instance_exists(_owner, "portrait_sprite") && sprite_exists(_owner.portrait_sprite)) {
-        dialogue_portrait = _owner.portrait_sprite;
-    } else if (sprite_exists(_owner.sprite_index)) {
-        dialogue_portrait = _owner.sprite_index;
+    if (is_undefined(_speaker)) {
+        // Use the NPC's portrait, with the world sprite as a fallback.
+        dialogue_speaker_name = variable_instance_exists(_owner, "display_name") ? _owner.display_name : "";
+        dialogue_portrait = -1;
+        if (variable_instance_exists(_owner, "portrait_sprite") && sprite_exists(_owner.portrait_sprite)) {
+            dialogue_portrait = _owner.portrait_sprite;
+        } else if (sprite_exists(_owner.sprite_index)) {
+            dialogue_portrait = _owner.sprite_index;
+        }
+    } else {
+        dialogue_speaker_name = _speaker.name;
+        dialogue_portrait = _speaker.portrait;
     }
     // Only pop in when a conversation starts, not on each follow-up line.
-    dialogue_portrait_anim = (_owner == dialogue_chain_owner) ? 1 : 0;
+    dialogue_portrait_anim = (_owner != noone && _owner == dialogue_chain_owner) ? 1 : 0;
 
     dialogue_active = true;
     dialogue_stage = _show_body ? "TYPING" : "CHOICES";

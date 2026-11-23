@@ -326,6 +326,14 @@ function ui_show_toast(_text, _seconds = 2.0) {
     global.toast_time = _seconds;
 }
 
+function dialogue_call(_owner, _key, _popup_speed, _waiting_time, _show_body = true, _speaker = undefined) {
+    if (!variable_global_exists("dialogue_manager") || !instance_exists(global.dialogue_manager)) {
+        ui_show_toast("Dialogue manager is not available");
+        return false;
+    }
+    return global.dialogue_manager.start_dialogue(_owner, _key, _popup_speed, _waiting_time, _show_body, _speaker);
+}
+
 function dialogue_is_active() {
     return variable_global_exists("dialogue_manager")
         && instance_exists(global.dialogue_manager)
@@ -752,8 +760,8 @@ function stress_fuzz_text(_text) {
 }
 
 // text haze
-function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w) {
-    var _amount = stress_fuzz_amount();
+function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w, _fuzz = true) {
+    var _amount = _fuzz ? stress_fuzz_amount() : 0;
     if (_amount <= 0) {
         draw_text_ext(_x, _y, _text, _sep, _w);
         return;

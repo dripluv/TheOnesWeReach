@@ -7,6 +7,10 @@ enum PatientTreatment {
     CPR
 }
 
+function treatment_minigame_is_active() {
+    return tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active();
+}
+
 // Array order controls menu order; id identifies the treatment.
 function treatment_definitions() {
     static _definitions = [

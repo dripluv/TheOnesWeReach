@@ -26,7 +26,7 @@ if (!_inside) {
 }
 
 
-if (!armed) exit;
+if (!armed || shift_gameplay_locked()) exit;
 if (dialogue_is_active() || breakdown_is_active()) exit;
 
 if (target_room == noone || !room_exists(target_room)) {
