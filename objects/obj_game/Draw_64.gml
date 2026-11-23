@@ -96,6 +96,8 @@ gauze_minigame_draw();
 box_breath_draw();
 // Rescue deadlines continue in Step, without displaying the countdown.
 
+intro_cover_draw();
+
 if (dialogue_active) {
     var _gui_width = display_get_gui_width();
     var _gui_height = display_get_gui_height();
@@ -184,6 +186,34 @@ if (dialogue_active) {
         draw_sprite_ext(dialogue_portrait, 0, _draw_x + 6, _draw_y + 6, _scale, _scale, 0, c_black, 0.35 * _ease_out);
         draw_sprite_ext(dialogue_portrait, 0, _draw_x, _draw_y, _scale, _scale, 0, c_white, _ease_out);
         gpu_set_texfilter(_old_filter);
+    }
+
+    var _entry_image = variable_struct_exists(dialogue_entry, "image") ? dialogue_entry.image : -1;
+    if (is_array(_entry_image)) _entry_image = _entry_image[floor(current_time / 1500) mod array_length(_entry_image)];
+    if (_entry_image != -1 && sprite_exists(_entry_image)) {
+        var _img = _entry_image;
+        var _img_w = sprite_get_width(_img);
+        var _img_h = sprite_get_height(_img);
+        var _img_scale = (_gui_height * 0.2) / max(1, _img_h);
+        if (_img_scale >= 1) _img_scale = floor(_img_scale);
+        var _frame_pad = 14;
+        var _frame_w = _img_w * _img_scale + _frame_pad * 2;
+        var _frame_h = _img_h * _img_scale + _frame_pad * 2;
+        var _frame_x2 = _box_x2;
+        var _frame_x1 = _frame_x2 - _frame_w;
+        var _frame_y2 = _box_y1 - 10;
+        var _frame_y1 = _frame_y2 - _frame_h;
+        draw_set_alpha(dialogue_box_alpha * _ease_out);
+        draw_set_color(dialogue_box_color);
+        draw_rectangle(_frame_x1, _frame_y1, _frame_x2, _frame_y2, false);
+        draw_set_alpha(_ease_out);
+        draw_set_color(dialogue_box_border_color);
+        draw_rectangle(_frame_x1, _frame_y1, _frame_x2, _frame_y2, true);
+        var _img_filter = gpu_get_texfilter();
+        gpu_set_texfilter(false);
+        draw_sprite_ext(_img, 0, _frame_x1 + _frame_pad + sprite_get_xoffset(_img) * _img_scale, _frame_y1 + _frame_pad + sprite_get_yoffset(_img) * _img_scale, _img_scale, _img_scale, 0, c_white, _ease_out);
+        gpu_set_texfilter(_img_filter);
+        draw_set_alpha(1);
     }
 
     // ---- Text / choices ----

@@ -5,6 +5,7 @@ function patient_config_caleb() {
         display_name: "Caleb Schaefer",
         world_sprite: CalebWorld,
         portrait_sprite: CalebWorld,
+        looks: { hurt: CalebHurt, lived: CalebWorld, died: CalebDead },
         examination_key: "caleb_root",
         sequence: [PatientTreatment.GAUZE, PatientTreatment.CPR],
         rescue_task: { id: "save_caleb", text: "Help Caleb, Ethan's brother" },

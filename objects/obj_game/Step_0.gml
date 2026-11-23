@@ -16,14 +16,33 @@ if (!variable_global_exists("intro_done") || !global.intro_done) {
     if (_intro_tina != noone && !dialogue_active) {
         global.intro_done = true;
         global.intro_playing = true;
-        global.intro_ambulance = audio_play_ambience_now(snd_amb_ambulance, 0.5);
+        global.intro_stage = 0;
+        global.intro_wait = 2;
+        audio_shutdown();
+        global.intro_ambulance = audio_play_sound(snd_amb_ambulance, 3, true, 0.5 * global.audio_volume_master * global.audio_volume_ambience);
         _intro_tina.call_dialogue("tina_intro", 0.04, 1.5);
     }
 }
 if (variable_global_exists("intro_playing") && global.intro_playing && !dialogue_active) {
-    global.intro_playing = false;
-    if (global.intro_ambulance != -1) audio_sound_gain(global.intro_ambulance, 0, 2000);
-    todo_add("talk_to_tina", "Talk to Tina to see how to help");
+    var _intro_speaker = instance_find(obj_tina_blackwell, 0);
+    if (global.intro_stage == 0 && _intro_speaker != noone) {
+        global.intro_stage = 1;
+        _intro_speaker.call_dialogue("tina_intro_remember", 0.04, 2.5);
+    } else if (global.intro_stage <= 1) {
+        global.intro_stage = 2;
+        global.intro_wait = 2;
+    } else {
+        global.intro_wait -= delta_time / 1000000;
+        if (global.intro_wait <= 0) {
+            global.intro_playing = false;
+            audio_init();
+            if (global.intro_ambulance != -1) {
+                audio_sound_gain(global.intro_ambulance, 0, 1500);
+                call_later(1.5, time_source_units_seconds, function() { audio_stop_sound(global.intro_ambulance); });
+            }
+            todo_add("talk_to_tina", "Talk to Tina to see how to help");
+        }
+    }
 }
 
 if (global.stress_flash_time > 0) {

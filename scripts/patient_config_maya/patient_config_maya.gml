@@ -5,6 +5,7 @@ function patient_config_maya() {
         display_name: "Maya Nguyen",
         world_sprite: MayaWorld,
         portrait_sprite: MayaWorld,
+        looks: { hurt: MayaHurt, lived: MayaWorld, died: MayaDead },
         examination_key: "maya_root",
         sequence: [PatientTreatment.TOURNIQUET, PatientTreatment.CPR],
         rescue_task: { id: "save_maya", text: "Find and help Maya, Lily's daughter" },

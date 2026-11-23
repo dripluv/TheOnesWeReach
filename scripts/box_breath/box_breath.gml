@@ -1,11 +1,15 @@
 /// Box breathing practice. Each side takes four seconds.
 #macro BOX_BREATH_WINDOW 0.25
 #macro BOX_BREATH_REWARD 1
+#macro BOX_BREATH_RIPPLE 0.7
+#macro BOX_BREATH_IN_GAIN 6
+#macro BOX_BREATH_OUT_GAIN 3
 
 function box_breath_init() {
     if (!variable_global_exists("box_breath")) {
         global.box_breath = {
             active: false, elapsed: 0, last_hit: -1, flash: 0,
+            ripple: 0, ripple_node: -1, phase: -1, breath: -1,
             music: -1, paused_audio: []
         };
     }
@@ -27,6 +31,10 @@ function box_breath_start() {
     _s.elapsed = 0;
     _s.last_hit = -1;
     _s.flash = 0;
+    _s.ripple = 0;
+    _s.ripple_node = -1;
+    _s.phase = -1;
+    _s.breath = -1;
     _s.paused_audio = [];
     if (variable_global_exists("audio") && is_struct(global.audio)) {
         var _audio = global.audio;
@@ -55,6 +63,16 @@ function box_breath_close() {
     var _s = global.box_breath;
     if (!_s.active) return;
     if (_s.music != -1) audio_stop_sound(_s.music);
+    if (_s.breath != -1) audio_stop_sound(_s.breath);
+    if (variable_global_exists("audio") && is_struct(global.audio)) {
+        var _audio = global.audio;
+        for (var _i = 0; _i < array_length(_audio.stems); ++_i) {
+            _audio.stems[_i].gain = 0;
+            audio_sound_gain(_audio.stems[_i].inst, 0, 0);
+        }
+        _audio.infra_gain = 0;
+        audio_sound_gain(_audio.infra_inst, 0, 0);
+    }
     for (var _i = 0; _i < array_length(_s.paused_audio); ++_i) {
         if (audio_is_paused(_s.paused_audio[_i])) audio_resume_sound(_s.paused_audio[_i]);
     }
@@ -63,6 +81,8 @@ function box_breath_close() {
     }
     _s.active = false;
     _s.music = -1;
+    _s.breath = -1;
+    _s.phase = -1;
     _s.paused_audio = [];
     global.inventory_input_consumed = true;
     stress_timer_reset();
@@ -76,9 +96,29 @@ function box_breath_press(_key) {
     if (abs(_s.elapsed - (_beat + 1)) > BOX_BREATH_WINDOW + 0.00001) return false;
     _s.last_hit = _beat;
     _s.flash = 0.35;
+    _s.ripple = BOX_BREATH_RIPPLE;
+    _s.ripple_node = _beat mod 16;
     stress_reduce(BOX_BREATH_REWARD, "box breathing");
     stress_timer_reset();
     return true;
+}
+
+function box_breath_phase(_elapsed) {
+    return floor(max(0, _elapsed - 0.5) / 4) mod 4;
+}
+
+function box_breath_update_breath() {
+    var _s = global.box_breath;
+    if (_s.elapsed < 0.5) return;
+    var _phase = box_breath_phase(_s.elapsed);
+    if (_phase == _s.phase) return;
+    _s.phase = _phase;
+    if (_s.breath != -1) audio_stop_sound(_s.breath);
+    _s.breath = -1;
+    var _master = variable_global_exists("audio_volume_master") ? global.audio_volume_master : 1;
+    var _sfx = variable_global_exists("audio_volume_sfx") ? global.audio_volume_sfx : 1;
+    if (_phase == 0) _s.breath = audio_play_sound(snd_breathe_in, 11, false, BOX_BREATH_IN_GAIN * _master * _sfx);
+    else if (_phase == 2) _s.breath = audio_play_sound(snd_breathe_out, 11, false, BOX_BREATH_OUT_GAIN * _master * _sfx);
 }
 
 function box_breath_step(_seconds) {
@@ -91,6 +131,8 @@ function box_breath_step(_seconds) {
     }
     _s.elapsed += max(0, _seconds);
     _s.flash = max(0, _s.flash - max(0, _seconds));
+    _s.ripple = max(0, _s.ripple - max(0, _seconds));
+    box_breath_update_breath();
     for (var _key = 1; _key <= 4; ++_key) {
         if (keyboard_check_pressed(ord("0") + _key)) box_breath_press(_key);
     }
@@ -99,6 +141,17 @@ function box_breath_step(_seconds) {
         var _music = variable_global_exists("audio_volume_music") ? global.audio_volume_music : 1;
         audio_sound_gain(_s.music, 0.55 * _master * _music, 0);
     }
+}
+
+function box_breath_perimeter_point(_u, _x1, _y1, _x2, _y2) {
+    var _side = floor(_u / 4) mod 4;
+    var _pos = (_u mod 4) / 4;
+    switch (_side) {
+        case 0: return { x: lerp(_x1, _x2, _pos), y: _y1 };
+        case 1: return { x: _x2, y: lerp(_y1, _y2, _pos) };
+        case 2: return { x: lerp(_x2, _x1, _pos), y: _y2 };
+    }
+    return { x: _x1, y: lerp(_y2, _y1, _pos) };
 }
 
 function box_breath_draw() {
@@ -131,7 +184,7 @@ function box_breath_draw() {
     var _radius = max(12, _size * 0.034);
     var _line = make_color_rgb(180, 151, 195);
     var _dark = make_color_rgb(58, 47, 66);
-    var _phase = floor(max(0, _s.elapsed - BOX_BREATH_WINDOW) / 4) mod 4;
+    var _phase = box_breath_phase(_s.elapsed);
     var _labels = ["BREATHE IN", "HOLD", "BREATHE OUT", "HOLD"];
     var _old_font = draw_get_font();
     draw_set_font(-1);
@@ -146,7 +199,7 @@ function box_breath_draw() {
     draw_set_halign(fa_center);
     draw_set_valign(fa_middle);
     draw_set_color(_dark);
-    draw_text(_cx, _bottom - _size * 0.055, "Press 1-4 as the ring closes   |   ESC: exit");
+    draw_text(_cx, _bottom - _size * 0.055, "Press 1-4 to match the number the dot reaches   |   ESC: exit");
 
     draw_set_color(_line);
     draw_line_width(_x1, _y1, _x2, _y1, 5);
@@ -156,31 +209,35 @@ function box_breath_draw() {
 
     var _target_beat = max(1, ceil(_s.elapsed - BOX_BREATH_WINDOW));
     var _next = (_target_beat - 1) mod 16;
+    var _green = make_color_rgb(73, 151, 111);
+    var _hit = _s.last_hit == _target_beat - 1;
     for (var _i = 0; _i < 16; ++_i) {
-        var _side = _i div 4;
-        var _pos = ((_i mod 4) + 0.5) / 4;
-        var _x = _x1;
-        var _y = _y1;
-        switch (_side) {
-            case 0: _x = lerp(_x1, _x2, _pos); break;
-            case 1: _x = _x2; _y = lerp(_y1, _y2, _pos); break;
-            case 2: _x = lerp(_x2, _x1, _pos); _y = _y2; break;
-            case 3: _y = lerp(_y2, _y1, _pos); break;
-        }
-        var _current = _i == _next;
-        if (_current) {
-            var _approach = clamp(_target_beat - _s.elapsed, 0, 1);
-            var _ring_radius = _radius * (1.15 + 1.3 * _approach);
-            draw_set_alpha(0.8);
-            draw_set_color(_s.last_hit == _target_beat - 1 ? make_color_rgb(73, 151, 111) : make_color_rgb(144, 105, 168));
-            draw_circle(_x, _y, _ring_radius, true);
-            draw_circle(_x, _y, _ring_radius + 1, true);
-            draw_set_alpha(1);
-        }
-        draw_set_color(_current ? (_s.last_hit == _target_beat - 1 ? make_color_rgb(73, 151, 111) : make_color_rgb(150, 113, 172)) : make_color_rgb(221, 200, 231));
-        draw_circle(_x, _y, _radius, false);
-        draw_set_color(_current ? c_white : _dark);
-        draw_text(_x, _y, string((_i mod 4) + 1));
+        var _p = box_breath_perimeter_point(_i + 0.5, _x1, _y1, _x2, _y2);
+        draw_set_color(_i == _next ? (_hit ? _green : make_color_rgb(150, 113, 172)) : make_color_rgb(221, 200, 231));
+        draw_circle(_p.x, _p.y, _radius, false);
+    }
+    if (_s.ripple > 0 && _s.ripple_node != -1) {
+        var _rp = box_breath_perimeter_point(_s.ripple_node + 0.5, _x1, _y1, _x2, _y2);
+        var _prog = 1 - _s.ripple / BOX_BREATH_RIPPLE;
+        var _rr = _radius * (1 + _prog * 3.5);
+        draw_set_color(_green);
+        draw_set_alpha((1 - _prog) * 0.25);
+        draw_circle(_rp.x, _rp.y, _rr, false);
+        draw_set_alpha((1 - _prog) * 0.9);
+        draw_circle(_rp.x, _rp.y, _rr, true);
+        draw_circle(_rp.x, _rp.y, _rr - 1, true);
+        draw_circle(_rp.x, _rp.y, _rr - 2, true);
+        draw_set_alpha(1);
+    }
+    var _dot = box_breath_perimeter_point(max(0, _s.elapsed - 0.5) mod 16, _x1, _y1, _x2, _y2);
+    draw_set_color(c_white);
+    draw_circle(_dot.x, _dot.y, _radius * 0.62, false);
+    draw_set_color(_s.flash > 0 ? _green : make_color_rgb(110, 70, 140));
+    draw_circle(_dot.x, _dot.y, _radius * 0.46, false);
+    for (var _i = 0; _i < 16; ++_i) {
+        var _p = box_breath_perimeter_point(_i + 0.5, _x1, _y1, _x2, _y2);
+        draw_set_color(_i == _next ? c_white : _dark);
+        draw_text(_p.x, _p.y, string((_i mod 4) + 1));
     }
     draw_set_color(_dark);
     var _sprite = _phase < 2 ? BreathIn : BreathOut;
@@ -193,7 +250,7 @@ function box_breath_draw() {
     gpu_set_texfilter(_old_filter);
     draw_set_color(_dark);
     draw_text_transformed(_cx, _cy + _size * 0.16, _labels[_phase], 1.4, 1.4, 0);
-    draw_text(_cx, _cy + _size * 0.21, "4 seconds");
+    draw_text(_cx, _cy + _size * 0.21, "4 seconds per side");
     draw_set_color(_s.flash > 0 ? make_color_rgb(73, 151, 111) : _dark);
     draw_text(_cx, _cy + _size * 0.27, "Stress: " + string(ceil(stress_get())));
     draw_set_font(_old_font);

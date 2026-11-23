@@ -54,18 +54,25 @@ function DialogueNoTreatments(_entry) {
     return _entry;
 }
 
+function DialogueImage(_entry, _sprite) {
+    _entry.image = _sprite;
+    return _entry;
+}
+
 function DialogueStress(_entry, _amount) {
     _entry.stress = _amount;
     return _entry;
 } 
 
-function DialogueText(_body, _option_1 = undefined, _option_2 = undefined, _option_3 = undefined, _option_4 = undefined) constructor {
+function DialogueText(_body, _option_1 = undefined, _option_2 = undefined, _option_3 = undefined, _option_4 = undefined, _option_5 = undefined, _option_6 = undefined) constructor {
     body = DialogueDisplayText(_body);
     stress = 0; // applied when this line is shown; set with DialogueStress()
     option_1 = _option_1;
     option_2 = _option_2;
     option_3 = _option_3;
     option_4 = _option_4;
+    option_5 = _option_5;
+    option_6 = _option_6;
 }
 
 function DialogueDatabase_Create() {
@@ -75,13 +82,54 @@ function DialogueDatabase_Create() {
 		tina_intro: DialogueNoTreatments(new DialogueText("Welcome to what's left of Riverside Apartments, kid. I know you don't have any field experience, but the people need us. If you have questions, talk to me outside.",
 		new DialogueAction("Get to work", true))),
 		
+		tina_intro_remember: DialogueNoTreatments(new DialogueText("Remember- if you get too stressed, just take a moment and box breathe to regulate.")),
+		
 		tina_root: new DialogueText("Do you want some instructions, or are you good on your own?",
 		new DialogueOption("Where do I start?"), 
 		new DialogueAction("Get to work", true)),
 		
 		tina_tutorial_1: new DialogueText("Talk to the residents to get an idea of who needs help and where they might be.",
-		new DialogueOption("Keep talking."), 
+		new DialogueAction("Explain Box Breathing"),
+		new DialogueAction("Explain Tourniquets"),
+		new DialogueAction("Explain Packing Gauze"),
+		new DialogueAction("Explain CPR"),
 		new DialogueAction("Get to work", true)),
+		
+		tina_box_breathing_1: DialogueImage(new DialogueText("Box breathing is how you calm yourself down. Press B whenever you can move to start it. Breathe in for four seconds, hold for four, breathe out for four, hold for four.",
+		new DialogueAction("Go on")), [BreathIn, BreathOut]),
+		
+		tina_box_breathing_2: DialogueImage(new DialogueText("A dot travels around the box, one side every four seconds. Each time it reaches a numbered marker, press that number on your keyboard: 1, 2, 3, 4, then around again. Hit it on time and the marker ripples green and your stress drops. Press ESC to stop.",
+		new DialogueAction("Go on")), [BreathIn, BreathOut]),
+		
+		tina_box_breathing_3: new DialogueText("Stress slows you down, makes your hands shake and blurs what people say to you. A few good breaths now can save you from a mistake later. Just don't hide in it. The clock keeps running while you breathe, and someone else is still waiting.",
+		new DialogueAction("Back to questions")),
+		
+		tina_tourniquet_1: DialogueImage(new DialogueText("A tourniquet is a strap that squeezes a limb to stop heavy bleeding. You need one in your inventory before you can use it, so keep an eye out for them.",
+		new DialogueAction("Go on")), TourniquetItem),
+		
+		tina_tourniquet_2: new DialogueText("There are two steps. First, move the strap onto the green area above the wound with W and S, then press E to lock it in. Second, hold the left mouse button and circle the rod clockwise to tighten. Keep the tightness bar inside the green window, then press E to submit before time runs out.",
+		new DialogueAction("Go on")),
+		
+		tina_tourniquet_3: new DialogueText("Use it on bleeding that won't stop, the kind that soaks through everything. Losing blood is the fastest way to lose someone here, so a good tourniquet buys time for everything else. Use it on someone who doesn't need it and you only waste time and add stress.",
+		new DialogueAction("Back to questions")),
+		
+		tina_gauze_1: DialogueImage(new DialogueText("Gauze packs a wound so the bleeding stops. Pick some up first, it goes into your inventory. It's for wounds you can pack, not for a limb that needs a tourniquet.",
+		new DialogueAction("Go on")), GauzeItem),
+		
+		tina_gauze_2: new DialogueText("You get fifteen seconds. Drag a roll of gauze from the bag onto each of the three wounds, then click each wound to pack it. The more stressed you are, the more clicks every wound needs and the shakier your hand gets.",
+		new DialogueAction("Go on")),
+		
+		tina_gauze_3: new DialogueText("Packed wounds keep the blood in and keep a patient stable long enough for the next treatment. Use it on the people who need it. Using it on the wrong patient just wastes time and stresses you out.",
+		new DialogueAction("Back to questions")),
+		
+		tina_cpr_1: new DialogueText("CPR keeps a failing heart going. It isn't the first thing you do. Control the bleeding first, and only do it on someone who really needs it.",
+		new DialogueAction("Go on")),
+		
+		tina_cpr_2: new DialogueText("Watch the heartbeat line. When a beat reaches the marker that says PRESS HERE, press E or click the left mouse button. Keep matching the rhythm until the time runs out. Land enough of them and you bring them back. ESC cancels.",
+		new DialogueAction("Go on")),
+		
+		tina_cpr_3: new DialogueText("It's often the last chance someone gets. If it fails, the patient doesn't make it, and if they didn't need it, they'll push you away and you'll pay for it in stress. Be sure before you start.",
+		new DialogueAction("Back to questions")),
 		
 		tina_tutorial_2: new DialogueText("Go find people to treat.",
 		new DialogueOption("Keep talking."), 
@@ -103,6 +151,12 @@ function DialogueDatabase_Create() {
 		tina_repeat_prompt: new DialogueText("Do you want me to repeat your instructions?", "Yes", new DialogueAction("Get back to work", true)),
 		
 		#endregion tina dialogue
+		
+		#region wanderer dialogue
+		
+		wanderer_mess: DialogueNoTreatments(new DialogueText("This is a mess.")),
+		
+		#endregion wanderer dialogue
 		
 		#region jacob dialogue
 		

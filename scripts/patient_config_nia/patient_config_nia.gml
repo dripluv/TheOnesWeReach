@@ -4,6 +4,7 @@ function patient_config_nia() {
         id: "nia",
         display_name: "Nia Pearson",
         world_sprite: NiaWorldSprite,
+        looks: { stages: [NiaHurt2, NiaHurt], died: NiaDead },
         examination_key: "nia_root",
         sequence: [PatientTreatment.GAUZE],
         has_deadline: false, faint_after: 90, wake_after: 30,

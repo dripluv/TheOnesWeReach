@@ -6,6 +6,5 @@ sprite_index = TinaWorld;
 portrait_sprite = TinaFace;
 current_dialogue = "tina_root";
 
-// Doesn't need CPR - refuses and berates the player (line: tina_cpr_reject in dialogue_database)
-cpr_reaction = CprReaction.REJECT;
-cpr_reject_dialogue = "tina_cpr_reject";
+can_use_tourniquet = false;
+cpr_reaction = CprReaction.NONE;

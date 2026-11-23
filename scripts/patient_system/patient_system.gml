@@ -25,7 +25,7 @@ function patient_defaults() {
     return {
         enabled: true, deadline: 90, has_deadline: true, can_die: true, examination_key: "",
         examination_speed: 0.06, examination_wait: 1.0,
-        failure: {}, misuse: {}, portrait_sprite: undefined,
+        failure: {}, misuse: {}, portrait_sprite: undefined, looks: {},
         rescue_task: undefined, report_task: undefined,
         pending_rules: "Configuration is disabled",
         initialize: undefined, update: undefined, treatment_status: undefined,
@@ -187,6 +187,27 @@ function patient_bind(_patient) {
     config.display_name = display_name;
     sprite_index = _def.world_sprite;
     if (!is_undefined(_def.portrait_sprite)) portrait_sprite = _def.portrait_sprite;
+    patient_apply_sprite();
+}
+
+function patient_state_sprite(_state) {
+    var _looks = _state.definition.looks;
+    if (_state.outcome == "died" && variable_struct_exists(_looks, "died")) return _looks.died;
+    if (_state.outcome == "lived" && variable_struct_exists(_looks, "lived")) return _looks.lived;
+    if (variable_struct_exists(_looks, "stages")) {
+        var _stages = _looks.stages;
+        return _stages[clamp(_state.next_step, 0, array_length(_stages) - 1)];
+    }
+    if (variable_struct_exists(_looks, "hurt")) return _looks.hurt;
+    return undefined;
+}
+
+function patient_apply_sprite() {
+    if (patient_id == "") return;
+    var _state = patient_get_state(patient_id);
+    if (is_undefined(_state)) return;
+    var _sprite = patient_state_sprite(_state);
+    if (!is_undefined(_sprite) && sprite_exists(_sprite)) sprite_index = _sprite;
 }
 
 function patient_assign_rescue_task(_patient) {

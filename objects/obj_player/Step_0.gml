@@ -35,6 +35,7 @@ interact_hover_update();
 // New moves/clicks are blocked while UI is busy, but a step that's already
 // underway always finishes so the player never gets stuck between tiles.
 var _can_input = !(dialogue_is_active() || dialogue_input_consumed()
+    || (variable_global_exists("intro_playing") && global.intro_playing)
     || (variable_global_exists("inventory_input_consumed") && global.inventory_input_consumed)
     || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active() || box_breath_is_active());
 
@@ -109,6 +110,7 @@ if (is_moving) {
 sprite_index = is_moving ? walk_sprites[facing] : idle_sprites[facing];
 image_index = is_moving ? walk_frame : 0;
 depth = -y;
+puddle_step_update();
 
 // left click on a highlighted object to interact with it
 if (_can_input && mouse_check_button_pressed(mb_left)) {

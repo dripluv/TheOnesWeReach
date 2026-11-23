@@ -20,6 +20,10 @@ gauze_minigame_init();
 box_breath_init();
 breakdown_init();
 todo_init();
+if (room == rm_apartment_second) {
+    dialogue_story_state().second_floor_visited = true;
+    todo_complete("explore_second_floor");
+}
 fog_init();
 audio_init();          // music stems, infrasound, footsteps, ambience (see scripts/audio_manager)           // story to-do clipboard (see scripts/todo_list)      // stress-maxed breakdown cutscene (see character_core)
 
@@ -128,10 +132,10 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     }
 
     var _entry = variable_struct_get(global.dialogue_texts, _key);
-    var _raw_options = [_entry.option_1, _entry.option_2, _entry.option_3, _entry.option_4];
+    var _raw_options = [_entry.option_1, _entry.option_2, _entry.option_3, _entry.option_4, _entry.option_5, _entry.option_6];
     var _options = [];
     var _found_empty = false;
-    for (var _i = 0; _i < 4; ++_i) {
+    for (var _i = 0; _i < 6; ++_i) {
         var _option = _raw_options[_i];
         if (is_undefined(_option)) {
             _found_empty = true;

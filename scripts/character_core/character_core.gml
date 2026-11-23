@@ -145,11 +145,123 @@ function asset_layers_refresh() {
 }
 #endregion
 
+#region Puddle footsteps
+#macro PUDDLE_LAYERS ["Decals"]
+#macro PUDDLE_STEP_VOLUME 1.4
+
+function puddle_layers_build() {
+    global.puddle_room = room;
+    global.puddle_rects = [];
+    var _names = PUDDLE_LAYERS;
+    for (var _n = 0; _n < array_length(_names); _n++) {
+        var _layer = layer_get_id(_names[_n]);
+        if (_layer == -1) continue;
+        var _elements = layer_get_all_elements(_layer);
+        for (var _e = 0; _e < array_length(_elements); _e++) {
+            var _el = _elements[_e];
+            if (layer_get_element_type(_el) != layerelementtype_sprite) continue;
+            var _spr = layer_sprite_get_sprite(_el);
+            if (!sprite_exists(_spr)) continue;
+            var _sx = layer_sprite_get_x(_el);
+            var _sy = layer_sprite_get_y(_el);
+            var _xs = layer_sprite_get_xscale(_el);
+            var _ys = layer_sprite_get_yscale(_el);
+            var _xo = sprite_get_xoffset(_spr);
+            var _yo = sprite_get_yoffset(_spr);
+            var _x1 = _sx + (sprite_get_bbox_left(_spr) - _xo) * _xs;
+            var _x2 = _sx + (sprite_get_bbox_right(_spr) + 1 - _xo) * _xs;
+            var _y1 = _sy + (sprite_get_bbox_top(_spr) - _yo) * _ys;
+            var _y2 = _sy + (sprite_get_bbox_bottom(_spr) + 1 - _yo) * _ys;
+            array_push(global.puddle_rects, [min(_x1, _x2), min(_y1, _y2), max(_x1, _x2), max(_y1, _y2)]);
+        }
+    }
+}
+
+function puddle_at(_x, _y) {
+    if (!variable_global_exists("puddle_room") || global.puddle_room != room) puddle_layers_build();
+    var _rects = global.puddle_rects;
+    for (var _i = 0; _i < array_length(_rects); _i++) {
+        var _r = _rects[_i];
+        if (_x >= _r[0] && _x < _r[2] && _y >= _r[1] && _y < _r[3]) return true;
+    }
+    return false;
+}
+
+function puddle_step_update() {
+    if (!variable_global_exists("puddle_inst")) global.puddle_inst = -1;
+    var _wet = is_moving && puddle_at(x, y);
+    var _playing = global.puddle_inst != -1 && audio_is_playing(global.puddle_inst);
+    if (_wet && !_playing) {
+        var _gain = PUDDLE_STEP_VOLUME * global.audio_volume_master * global.audio_volume_sfx;
+        global.puddle_inst = audio_play_sound(snd_puddle_steps, 6, false, _gain);
+    } else if (!_wet && _playing) {
+        audio_sound_gain(global.puddle_inst, 0, 150);
+        global.puddle_inst = -1;
+    }
+}
+#endregion
+
+#region Wandering NPCs
+function wander_tile_forbidden(_x, _y) {
+    var _l = _x - 16 - 32;
+    var _t = _y - 16 - 32;
+    var _r = _x + 16 + 32;
+    var _b = _y + 16 + 32;
+    if (collision_rectangle(_l, _t, _r, _b, obj_door_push, false, true) != noone) return true;
+    var _hit = false;
+    with (obj_door_pull) {
+        var _d = get_trigger_rect();
+        if (_l < _d[2] + 1 && _r > _d[0] && _t < _d[3] + 1 && _b > _d[1]) {
+            _hit = true;
+            break;
+        }
+    }
+    return _hit;
+}
+
+function wanderer_step() {
+    if (dialogue_is_active() || tourniquet_minigame_is_active() || cpr_minigame_is_active()
+        || gauze_minigame_is_active() || box_breath_is_active() || breakdown_is_active()) return;
+    if (is_moving) {
+        var _remaining = abs(target_x - x) + abs(target_y - y);
+        if (_remaining > wander_speed) {
+            x += sign(target_x - x) * wander_speed;
+            y += sign(target_y - y) * wander_speed;
+        } else {
+            x = target_x;
+            y = target_y;
+            is_moving = false;
+            wander_wait = random_range(wander_wait_min, wander_wait_max);
+        }
+        depth = -y;
+        return;
+    }
+    wander_wait -= delta_time / 1000000;
+    if (wander_wait > 0) return;
+    wander_wait = 0.5;
+    var _dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    var _start = irandom(3);
+    for (var _i = 0; _i < 4; _i++) {
+        var _dir = _dirs[(_start + _i) mod 4];
+        var _nx = x + _dir[0] * tile_size;
+        var _ny = y + _dir[1] * tile_size;
+        if (abs(_nx - wander_home_x) > wander_radius * tile_size || abs(_ny - wander_home_y) > wander_radius * tile_size) continue;
+        if (wander_tile_forbidden(_nx, _ny)) continue;
+        if (character_cell_blocked(id, _nx, _ny)) continue;
+        target_x = _nx;
+        target_y = _ny;
+        is_moving = true;
+        break;
+    }
+}
+#endregion
+
 function character_init_dialogue_events() {
     image_speed = 0;
     npc_visual_scale = 1.5;
 
     dialogue_method = function(_speaker) {
+        survivor_talk_register(_speaker);
         with (_speaker) {
             event_user(1);
         }
@@ -166,6 +278,26 @@ function character_init_dialogue_events() {
         dialogue_result_treatment = _treatment;
         event_user(0);
     };
+}
+
+#macro SURVIVOR_TALK_GOAL 3
+
+function survivor_talk_register(_speaker) {
+    if (_speaker.object_index == obj_tina_blackwell) return;
+    var _talked = dialogue_story_state().survivors_talked;
+    if (!array_contains(_talked, _speaker.object_index)) array_push(_talked, _speaker.object_index);
+    survivor_talk_update();
+}
+
+function survivor_talk_update(_notify = true) {
+    if (array_length(dialogue_story_state().survivors_talked) >= SURVIVOR_TALK_GOAL) todo_complete("talk_to_survivors", _notify);
+}
+
+function intro_followup_tasks() {
+    todo_add("talk_to_survivors", "Talk to the survivors");
+    todo_add("explore_second_floor", "Explore the second floor", false);
+    survivor_talk_update(false);
+    if (dialogue_story_state().second_floor_visited) todo_complete("explore_second_floor", false);
 }
 
 function character_find_interactable(_x, _y, _radius, _ignore) {
@@ -213,7 +345,9 @@ function dialogue_story_reset() {
         lily_return_to_root_after_treatment: false,
         ethan_return_to_root_after_treatment: false,
         lily_outcome_delivered: false,
-        ethan_outcome_delivered: false
+        ethan_outcome_delivered: false,
+        survivors_talked: [],
+        second_floor_visited: false
     };
     return global.dialogue_story_state;
 }
@@ -230,6 +364,8 @@ function dialogue_story_state() {
     if (!variable_struct_exists(_state, "ethan_return_to_root_after_treatment")) _state.ethan_return_to_root_after_treatment = false;
     if (!variable_struct_exists(_state, "lily_outcome_delivered")) _state.lily_outcome_delivered = false;
     if (!variable_struct_exists(_state, "ethan_outcome_delivered")) _state.ethan_outcome_delivered = false;
+    if (!variable_struct_exists(_state, "survivors_talked")) _state.survivors_talked = [];
+    if (!variable_struct_exists(_state, "second_floor_visited")) _state.second_floor_visited = false;
     return _state;
 }
 
@@ -746,6 +882,59 @@ function breakdown_draw_gui() {
 }
 
 // --------------------------------------
+#endregion
+
+#region Opening scene
+function intro_cover_active() {
+    return variable_global_exists("intro_playing") && global.intro_playing;
+}
+
+function intro_cover_draw() {
+    if (!intro_cover_active()) return;
+    var _w = display_get_gui_width();
+    var _h = display_get_gui_height();
+    var _t = current_time / 1000;
+    var _sprite = AmbulanceAnimation;
+    var _scale = max(1, floor(_h * 0.62 / sprite_get_height(_sprite)));
+    var _sw = sprite_get_width(_sprite) * _scale;
+    var _sh = sprite_get_height(_sprite) * _scale;
+    var _cx = _w * 0.5;
+    var _ground_y = round(_h * 0.66);
+    var _x = _cx - _sw * 0.5;
+    var _y = _ground_y - (sprite_get_bbox_bottom(_sprite) + 1) * _scale;
+    var _old_filter = gpu_get_texfilter();
+    gpu_set_texfilter(false);
+
+    draw_set_alpha(1);
+    var _sky_top = make_color_rgb(8, 10, 22);
+    var _sky_low = make_color_rgb(38, 24, 36);
+    draw_rectangle_color(0, 0, _w, _ground_y, _sky_top, _sky_top, _sky_low, _sky_low, false);
+    var _street_top = make_color_rgb(30, 28, 34);
+    var _street_low = make_color_rgb(10, 10, 14);
+    draw_rectangle_color(0, _ground_y, _w, _h, _street_top, _street_top, _street_low, _street_low, false);
+    draw_set_color(make_color_rgb(70, 62, 70));
+    draw_line_width(0, _ground_y, _w, _ground_y, 2);
+
+    draw_set_color(c_black);
+    draw_set_alpha(0.35);
+    draw_ellipse(_x + _sw * 0.08, _ground_y - _sh * 0.04, _x + _sw * 0.92, _ground_y + _sh * 0.1, false);
+    draw_set_alpha(1);
+
+    var _glow = _sh * 0.9;
+    var _red_a = 0.5 + 0.5 * sin(_t * 6);
+    var _blue_a = 0.5 + 0.5 * sin(_t * 6 + pi);
+    gpu_set_blendmode(bm_add);
+    draw_circle_color(_cx - _sw * 0.35, _y + _sh * 0.25, _glow, merge_color(c_black, make_color_rgb(200, 30, 40), _red_a * 0.55), c_black, false);
+    draw_circle_color(_cx + _sw * 0.35, _y + _sh * 0.25, _glow, merge_color(c_black, make_color_rgb(40, 70, 220), _blue_a * 0.55), c_black, false);
+    gpu_set_blendmode(bm_normal);
+
+    var _frame = floor(_t * 3) mod max(1, sprite_get_number(_sprite));
+    draw_sprite_ext(_sprite, _frame, _x, _y, _scale, _scale, 0, c_white, 1);
+
+    gpu_set_texfilter(_old_filter);
+    draw_set_color(c_white);
+    draw_set_alpha(1);
+}
 #endregion
 
 #region Fog of war

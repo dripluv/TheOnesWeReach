@@ -4,6 +4,7 @@ function patient_config_vivian() {
         id: "vivian",
         display_name: "Vivian Pearson",
         world_sprite: VivianWorldSprite,
+        looks: { hurt: VivianHurt, lived: VivianWorldSprite },
         examination_key: "vivian_root",
         sequence: [PatientTreatment.GAUZE],
         has_deadline: false, can_die: false,

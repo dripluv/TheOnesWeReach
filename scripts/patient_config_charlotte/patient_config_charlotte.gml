@@ -4,6 +4,7 @@ function patient_config_charlotte() {
         id: "charlotte",
         display_name: "Charlotte Gilmore",
         world_sprite: CharlotteWorldSprite,
+        looks: { hurt: CharlotteHurt, lived: CharlotteWorldSprite, died: CharlotteDead },
         examination_key: "charlotte_root",
         sequence: [PatientTreatment.TOURNIQUET],
         initialize: charlotte_initialize, treatment_status: charlotte_treatment_status,
