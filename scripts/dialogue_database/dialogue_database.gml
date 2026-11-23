@@ -82,7 +82,7 @@ function DialogueDatabase_Create() {
 		tina_intro: DialogueNoTreatments(new DialogueText("Welcome to what's left of Riverside Apartments, kid. I know you don't have any field experience, but the people need us. If you have questions, talk to me outside.",
 		new DialogueAction("Get to work", true))),
 		
-		tina_intro_remember: DialogueNoTreatments(new DialogueText("Remember- if you get too stressed, just take a moment and box breathe to regulate.")),
+		tina_intro_remember: DialogueNoTreatments(new DialogueText("It's a real mess out there. Take a moment to breathe if you need it. Stress will only cause mistakes.")),
 
 		
 		tina_root: new DialogueText("Do you want some instructions, or are you good on your own?",
@@ -102,7 +102,7 @@ function DialogueDatabase_Create() {
 		tina_box_breathing_2: DialogueImage(new DialogueText("A dot travels around the box, one side every four seconds. Each time it reaches a numbered marker, press that number on your keyboard: 1, 2, 3, 4, then around again. Hit it on time and the marker ripples green and your stress drops. Press ESC to stop.",
 		new DialogueAction("Go on")), [BreathIn, BreathOut]),
 		
-		tina_box_breathing_3: new DialogueText("Stress slows you down, makes your hands shake and blurs what people say to you. A few good breaths now can save you from a mistake later. Just don't hide in it. The clock keeps running while you breathe, and someone else is still waiting.",
+		tina_box_breathing_3: new DialogueText("Stress slows you down, makes your hands shake and your brain confused. A few good breaths now can save you from a mistake later. Just don't hide in it. The clock keeps running while you breathe, and someone else is always waiting.",
 		new DialogueAction("Back to questions")),
 		
 		tina_tourniquet_1: DialogueImage(new DialogueText("A tourniquet is a strap that squeezes a limb to stop heavy bleeding. You need one in your inventory before you can use it, so keep an eye out for them.",
@@ -111,7 +111,7 @@ function DialogueDatabase_Create() {
 		tina_tourniquet_2: new DialogueText("There are two steps. First, move the strap onto the green area above the wound with W and S, then press E to lock it in. Second, hold the left mouse button and circle the rod clockwise to tighten. Keep the tightness bar inside the green window, then press E to submit before time runs out.",
 		new DialogueAction("Go on")),
 		
-		tina_tourniquet_3: new DialogueText("Use it on bleeding that won't stop, the kind that soaks through everything. Losing blood is the fastest way to lose someone here, so a good tourniquet buys time for everything else. Use it on someone who doesn't need it and you only waste time and add stress.",
+		tina_tourniquet_3: new DialogueText("Use it on bleeding that won't stop, the kind that soaks through everything. Losing blood is the fastest way to lose someone here, so a good tourniquet buys time for everything else. But only use it for heavy bleeding, anything less and you will only waste time and add stress.",
 		new DialogueAction("Back to questions")),
 		
 		tina_gauze_1: DialogueImage(new DialogueText("Gauze packs a wound so the bleeding stops. Pick some up first, it goes into your inventory. It's for wounds you can pack, not for a limb that needs a tourniquet.",
@@ -403,47 +403,47 @@ function DialogueDatabase_Create() {
 		
 		#region shift debrief
 		tina_ending_intro: new DialogueText("That's the end of our shift, kid."),
-		tina_ending_lived: new DialogueText("{name}, {state}. (Enter more description if state is lived.)"),
-		tina_ending_died: new DialogueText("{name}, {state}. (Enter more description if state is died.)"),
-		tina_ending_unknown: new DialogueText("{name}, {state}. (Enter more description if state is unknown.)"),
-		tina_ending_goodbye: new DialogueText("That's all for today.", new DialogueAction("Back to Title", true)),
+		tina_ending_lived: new DialogueText("{name}, {state}. Be proud of what you did."),
+		tina_ending_died: new DialogueText("{name}, {state}. You did everything you could."),
+		tina_ending_unknown: new DialogueText("{name}, {state}. There's always more you could have done."),
+		tina_ending_goodbye: new DialogueText("That's all. Go home, get some rest. Tomorrow is another day.", new DialogueAction("Back to Title", true)),
 
 		// Family reactions use ending_<patient>_<state>_<letter> and play in letter order.
 
-		ending_maya_lived_a: new DialogueText("(Lily's reaction if Maya's state is lived.)"),
-		ending_maya_lived_b: new DialogueText("(Lily's follow-up if Maya's state is lived.)"),
-		ending_maya_died_a: new DialogueText("(Lily's reaction if Maya's state is died.)"),
-		ending_maya_died_b: new DialogueText("(Lily's follow-up if Maya's state is died.)"),
-		ending_maya_unknown_a: new DialogueText("(Lily's reaction if Maya's state is unknown.)"),
-		ending_maya_unknown_b: new DialogueText("(Lily's follow-up if Maya's state is unknown.)"),
+		ending_maya_lived_a: new DialogueText("Thank you, thank you so much!"),
+		ending_maya_lived_b: new DialogueText("I don't know how I can ever repay you."),
+		ending_maya_died_a: new DialogueText("Maya, my baby, Maya..."),
+		ending_maya_died_b: new DialogueText("Oh, Maya, no......"),
+		ending_maya_unknown_a: new DialogueText("Is she okay? Is my daughter okay?"),
+		ending_maya_unknown_b: new DialogueText("Please, why won't you answer?"),
 
-		ending_caleb_lived_a: new DialogueText("(Ethan's reaction if Caleb's state is lived.)"),
-		ending_caleb_lived_b: new DialogueText("(Ethan's follow-up if Caleb's state is lived.)"),
-		ending_caleb_died_a: new DialogueText("(Ethan's reaction if Caleb's state is died.)"),
-		ending_caleb_died_b: new DialogueText("(Ethan's follow-up if Caleb's state is died.)"),
-		ending_caleb_unknown_a: new DialogueText("(Ethan's reaction if Caleb's state is unknown.)"),
-		ending_caleb_unknown_b: new DialogueText("(Ethan's follow-up if Caleb's state is unknown.)"),
+		ending_caleb_lived_a: new DialogueText("..."),
+		ending_caleb_lived_b: new DialogueText("Thanks. For everything."),
+		ending_caleb_died_a: new DialogueText("Screw you."),
+		ending_caleb_died_b: new DialogueText("Why couldn't you save him?"),
+		ending_caleb_unknown_a: new DialogueText("Did you help him?"),
+		ending_caleb_unknown_b: new DialogueText("Why didn't you help him?"),
 
-		ending_nia_lived_a: new DialogueText("(Eli's reaction if Nia's state is lived.)"),
-		ending_nia_lived_b: new DialogueText("(Eli's follow-up if Nia's state is lived.)"),
-		ending_nia_died_a: new DialogueText("(Eli's reaction if Nia's state is died.)"),
-		ending_nia_died_b: new DialogueText("(Eli's follow-up if Nia's state is died.)"),
-		ending_nia_unknown_a: new DialogueText("(Eli's reaction if Nia's state is unknown.)"),
-		ending_nia_unknown_b: new DialogueText("(Eli's follow-up if Nia's state is unknown.)"),
+		ending_nia_lived_a: new DialogueText("Oh, thank God, thank God she's okay."),
+		ending_nia_lived_b: new DialogueText("Thank you for all your help."),
+		ending_nia_died_a: new DialogueText("How could you?"),
+		ending_nia_died_b: new DialogueText("My daughter is dead, because of you."),
+		ending_nia_unknown_a: new DialogueText("Where is she? Where are my daughters?"),
+		ending_nia_unknown_b: new DialogueText("Why don't you know?"),
 
-		ending_vivian_lived_a: new DialogueText("(Eli's reaction if Vivian's state is lived.)"),
-		ending_vivian_lived_b: new DialogueText("(Eli's follow-up if Vivian's state is lived.)"),
-		ending_vivian_died_a: new DialogueText("(Eli's reaction if Vivian's state is died.)"),
-		ending_vivian_died_b: new DialogueText("(Eli's follow-up if Vivian's state is died.)"),
-		ending_vivian_unknown_a: new DialogueText("(Eli's reaction if Vivian's state is unknown.)"),
-		ending_vivian_unknown_b: new DialogueText("(Eli's follow-up if Vivian's state is unknown.)"),
+		ending_vivian_lived_a: new DialogueText("Thank God, she's safe."),
+		ending_vivian_lived_b: new DialogueText("Thank you for finding her."),
+		ending_vivian_died_a: new DialogueText("How could you?"),
+		ending_vivian_died_b: new DialogueText("You killed her."),
+		ending_vivian_unknown_a: new DialogueText("My daughters, please."),
+		ending_vivian_unknown_b: new DialogueText("Why couldn't you help?"),
 
-		ending_charlotte_lived_a: new DialogueText("(Bella May's reaction if Charlotte's state is lived.)"),
-		ending_charlotte_lived_b: new DialogueText("(Bella May's follow-up if Charlotte's state is lived.)"),
-		ending_charlotte_died_a: new DialogueText("(Bella May's reaction if Charlotte's state is died.)"),
-		ending_charlotte_died_b: new DialogueText("(Bella May's follow-up if Charlotte's state is died.)"),
-		ending_charlotte_unknown_a: new DialogueText("(Bella May's reaction if Charlotte's state is unknown.)"),
-		ending_charlotte_unknown_b: new DialogueText("(Bella May's follow-up if Charlotte's state is unknown.)"),
+		ending_charlotte_lived_a: new DialogueText("Mommy!"),
+		ending_charlotte_lived_b: new DialogueText("She's okay!"),
+		ending_charlotte_died_a: new DialogueText(".... Mommy..."),
+		ending_charlotte_died_b: new DialogueText("Bella May begins to cry."),
+		ending_charlotte_unknown_a: new DialogueText("My mommy... "),
+		ending_charlotte_unknown_b: new DialogueText("Did you find her?"),
 
 		#endregion shift debrief
 
