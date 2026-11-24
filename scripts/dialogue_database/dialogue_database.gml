@@ -370,15 +370,15 @@ function DialogueDatabase_Create() {
 		
 		#region patient dialogue
 		
-		maya_root: new DialogueText("Maya's pulse is weak and she's bleeding out."),
+		maya_root: new DialogueText("Maya is bleeding out and her pulse is weak."),
 		
-		caleb_root: new DialogueText("Caleb's pulse is weak and he's bleeding heavily."),
+		caleb_root: new DialogueText("Caleb has mild bleeding and his pulse is weak"),
 		
-		nia_root: new DialogueText("It, it's all over, look."),
+		nia_root: new DialogueText("Nia has mild bleeding from several places."),
 		nia_fainted: new DialogueText("Nia has fainted, but she still has a pulse. Wait for her to wake up."),
 		nia_harmed: new DialogueText("The unnecessary treatment worsened Nia's injuries. Her cuts need gauze."),
 		
-		vivian_root: new DialogueText("Everything hurts..."),
+		vivian_root: new DialogueText("Vivian has mild bleeding from several places."),
 		
 		charlotte_root: new DialogueText("Charlotte is bleeding out."),
 		charlotte_needs_cpr: new DialogueText("Charlotte has no pulse after the failed tourniquet. She needs CPR now."),
