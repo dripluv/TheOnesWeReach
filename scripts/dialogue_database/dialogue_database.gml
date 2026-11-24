@@ -346,10 +346,10 @@ function DialogueDatabase_Create() {
 		bella_charlotte_lived: new DialogueText("Is my mommy okay?",
 		new DialogueOption("She's going to be okay.", -3)),
 		
-		bella_charlotte_lived_1: new DialogueText("Oh.",
+		bella_charlotte_lived_1: new DialogueText("She's okay????",
 		new DialogueOption("She’s on a bed near the ambulance. We’ll take her to the hospital when the roads are clear.", -3)),
 		
-		bella_charlotte_lived_2: new DialogueText("Okay...",
+		bella_charlotte_lived_2: new DialogueText("She's okay! She's okay!.",
 		new DialogueAction("Get back to work", true)),
 		
 		bella_charlotte_lived_passive: new DialogueText("Mommy..."),
