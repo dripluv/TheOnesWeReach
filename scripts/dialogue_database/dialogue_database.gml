@@ -80,7 +80,7 @@ function DialogueDatabase_Create() {
 		
 		#region tina dialogue
 		tina_intro: DialogueNoTreatments(new DialogueText("Welcome to what's left of Riverside Apartments, kid. I know you don't have any field experience, but the people need us. If you have questions, talk to me outside.",
-		new DialogueAction("Get to work", true))),
+		new DialogueAction("I'm nervous.", true))),
 		
 		tina_intro_remember: DialogueNoTreatments(new DialogueText("It's a real mess out there. Take a moment to breathe if you need it. Stress will only cause mistakes.")),
 
@@ -157,6 +157,10 @@ function DialogueDatabase_Create() {
 		#region wanderer dialogue
 		
 		wanderer_mess: DialogueNoTreatments(new DialogueText("This is a mess.")),
+		
+		wanderer_dying: DialogueNoTreatments(new DialogueText("No time, there's people dying.")),
+		
+		wanderer_work: DialogueNoTreatments(new DialogueText("Don't just stand there, get to work.")),
 		
 		#endregion wanderer dialogue
 		
