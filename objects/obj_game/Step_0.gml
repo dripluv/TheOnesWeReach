@@ -27,7 +27,7 @@ if (_ending) {
         var _intro_speaker = instance_find(obj_tina_blackwell, 0);
         if (global.intro_stage == 0 && _intro_speaker != noone) {
             global.intro_stage = 1;
-            _intro_speaker.call_dialogue("tina_intro_remember", 0.04, 2.5);
+            opening_tutorial_start(_intro_speaker, id);
         } else if (global.intro_stage <= 1) {
             global.intro_stage = 2;
             global.intro_wait = 2;
@@ -43,6 +43,13 @@ if (_ending) {
                 todo_add("talk_to_tina", "Talk to Tina to see how to help");
             }
         }
+    }
+
+    // Practice owns all input and freezes rescue/idle clocks until every lesson passes.
+    if (opening_tutorial_is_active()) {
+        dialogue_input_consumed = true;
+        opening_tutorial_step(_seconds, id);
+        exit;
     }
 
     if (global.stress_flash_time > 0) {

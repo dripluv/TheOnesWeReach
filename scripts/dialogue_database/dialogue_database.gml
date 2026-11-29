@@ -82,6 +82,11 @@ function DialogueDatabase_Create() {
 		tina_intro: DialogueNoTreatments(new DialogueText("Welcome to what's left of Riverside Apartments, kid. I know you don't have any field experience, but the people need us. If you have questions, talk to me outside.",
 		new DialogueAction("I'm nervous.", true))),
 		
+        tina_practice_breath: DialogueNoTreatments(new DialogueText("First, steady your breathing. Press 1-4 as the dot reaches each number. In, hold, out, hold: four seconds each. Land 16 beats to continue. During the rescue, press B to breathe.")),
+        tina_practice_gauze: DialogueNoTreatments(new DialogueText("Drag gauze from the bag onto a wound and release it. Then click that wound repeatedly to pack it. Pack all three wounds to continue. Take your time.")),
+        tina_practice_cpr: DialogueNoTreatments(new DialogueText("Press E or click as a peak reaches PRESS HERE. Fill the bar to continue.")),
+        tina_practice_tourniquet: DialogueNoTreatments(new DialogueText("Use W/S to position the strap in green, then E to lock. Hold left mouse and circle the rod clockwise. Press E when tightness is in green. Press R to retry if needed.")),
+
 		tina_intro_remember: DialogueNoTreatments(new DialogueText("It's a real mess out there. Take a moment to breathe if you need it. Stress will only cause mistakes.")),
 
 		

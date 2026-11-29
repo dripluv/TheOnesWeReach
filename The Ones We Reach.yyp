@@ -33,7 +33,7 @@
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
-    "IDEVersion":"2026.1.0.27",
+    "IDEVersion":"2026.0.0.16",
   },
   "name":"The Ones We Reach",
   "resources":[
@@ -84,6 +84,7 @@
     {"id":{"name":"dialogue_database","path":"scripts/dialogue_database/dialogue_database.yy",},},
     {"id":{"name":"gauze_minigame","path":"scripts/gauze_minigame/gauze_minigame.yy",},},
     {"id":{"name":"inventory_system","path":"scripts/inventory_system/inventory_system.yy",},},
+    {"id":{"name":"opening_tutorial","path":"scripts/opening_tutorial/opening_tutorial.yy",},},
     {"id":{"name":"patient_catalog","path":"scripts/patient_catalog/patient_catalog.yy",},},
     {"id":{"name":"patient_config_caleb","path":"scripts/patient_config_caleb/patient_config_caleb.yy",},},
     {"id":{"name":"patient_config_charlotte","path":"scripts/patient_config_charlotte/patient_config_charlotte.yy",},},

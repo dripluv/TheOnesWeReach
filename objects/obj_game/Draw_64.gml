@@ -1,5 +1,6 @@
 var _ending = room == rm_shift_ending;
 if (!_ending) {
+    if (!opening_tutorial_is_active()) {
     if (global.toast_time > 0 && global.toast_text != "") {
         var _padding = 8;
         var _right = display_get_gui_width() - 12;
@@ -99,7 +100,9 @@ if (!_ending) {
     box_breath_draw();
     // Rescue deadlines continue in Step, without displaying the countdown.
 
+    }
     intro_cover_draw();
+    if (opening_tutorial_is_active()) opening_tutorial_draw();
 }
 
 if (dialogue_active) {
@@ -141,7 +144,8 @@ if (dialogue_active) {
         var _o_label = _o.is_action ? "[" + _o.text + "]" : _o.text;
         _opts_h += string_height_ext("> " + _o_label, _line_step, _text_w) + 16;
     }
-    var _box_h = max(floor(_gui_height * 0.24), max(_body_h, _opts_h) + _pad * 2);
+    var _box_h = opening_tutorial_is_active() ? opening_tutorial_box_height()
+        : max(floor(_gui_height * 0.24), max(_body_h, _opts_h) + _pad * 2);
     var _slide = (1 - _ease_out) * 24;
     var _box_y2 = _gui_height - _margin + _slide;
     var _box_y1 = _box_y2 - _box_h;

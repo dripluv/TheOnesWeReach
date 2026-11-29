@@ -20,7 +20,7 @@ function cpr_minigame_state(_owner, _duration) {
         ? floor((_duration - CPR_HIT_WINDOW - CPR_FIRST_BEAT) / CPR_BEAT_INTERVAL) + 1 : 0;
     return {
         active: _duration > 0, phase: _duration > 0 ? "PLAY" : "CLOSED", owner: _owner,
-        patient_id: "", attempt_id: 0,
+        patient_id: "", attempt_id: 0, practice: false, last_practice_hit: -1,
         elapsed: 0, duration: _duration, progress: 0, success: false, misuse: false,
         beat_count: _beats, beat_hits: array_create(_beats, false), hit_count: 0, hit_flash: 0,
         wave_strength: CPR_WAVE_START_STRENGTH,
@@ -39,14 +39,16 @@ function cpr_minigame_is_active() {
     return global.cpr_minigame.active;
 }
 
-function cpr_minigame_start(_owner) {
+function cpr_minigame_start(_owner, _practice = false) {
     cpr_minigame_init();
     if (global.cpr_minigame.active || tourniquet_minigame_is_active() || gauze_minigame_is_active() || box_breath_is_active()) return false;
-    var _patient = patient_id_from_npc(_owner);
+    var _patient = _practice ? "" : patient_id_from_npc(_owner);
     var _attempt = _patient == "" ? 0 : patient_begin_treatment(_patient, PatientTreatment.CPR);
     if (_patient != "" && _attempt == 0) return false;
     var _duration = cpr_minigame_duration(stress_get_percent(), random(1));
     global.cpr_minigame = cpr_minigame_state(_owner, _duration);
+    global.cpr_minigame.practice = _practice;
+    if (_practice) global.cpr_minigame.beat_count = TUTORIAL_CPR_BEATS;
     global.cpr_minigame.patient_id = _patient;
     global.cpr_minigame.attempt_id = _attempt;
     global.inventory_input_consumed = true;
@@ -62,12 +64,16 @@ function cpr_minigame_get_result() {
 
 // The waveform, prompts and input judgment share the same beat times.
 function cpr_minigame_press(_state) {
-    if (_state.phase != "PLAY" || _state.elapsed >= _state.duration) return false;
+    if (_state.phase != "PLAY" || (!_state.practice && _state.elapsed >= _state.duration)) return false;
     var _beat = round((_state.elapsed - CPR_FIRST_BEAT) / CPR_BEAT_INTERVAL);
-    if (_beat < 0 || _beat >= _state.beat_count || _state.beat_hits[_beat]) return false;
+    if (_beat < 0) return false;
+    if (_state.practice) {
+        if (_beat == _state.last_practice_hit) return false;
+    } else if (_beat >= _state.beat_count || _state.beat_hits[_beat]) return false;
     var _time = CPR_FIRST_BEAT + _beat * CPR_BEAT_INTERVAL;
     if (abs(_state.elapsed - _time) > CPR_HIT_WINDOW + 0.00001) return false;
-    _state.beat_hits[_beat] = true;
+    if (_state.practice) _state.last_practice_hit = _beat;
+    else _state.beat_hits[_beat] = true;
     _state.hit_count += 1;
     // Longer attempts require proportionally more repetitions.
     _state.progress = _state.hit_count / _state.beat_count;
@@ -105,7 +111,7 @@ function cpr_minigame_step(_seconds) {
     if (!_s.active) return;
     global.inventory_input_consumed = true;
 
-    if (keyboard_check_pressed(vk_escape)) {
+    if (!_s.practice && keyboard_check_pressed(vk_escape)) {
         audio_play_sfx(snd_ui_click);
         cpr_minigame_close();
         return;
@@ -115,10 +121,10 @@ function cpr_minigame_step(_seconds) {
     }
 
     var _dt = max(0, _seconds);
-    _s.elapsed = min(_s.duration, _s.elapsed + _dt);
+    _s.elapsed = _s.practice ? _s.elapsed + _dt : min(_s.duration, _s.elapsed + _dt);
     _s.hit_flash = max(0, _s.hit_flash - _dt);
     var _pressed = keyboard_check_pressed(ord("E")) || mouse_check_button_pressed(mb_left);
-    if (_s.elapsed < _s.duration && _pressed) {
+    if ((_s.practice || _s.elapsed < _s.duration) && _pressed) {
         if (cpr_minigame_press(_s)) stress_timer_reset();
     }
     var _quality = clamp(_s.progress / CPR_SUCCESS_PROGRESS, 0, 1);
@@ -138,14 +144,15 @@ function cpr_minigame_step(_seconds) {
         && _s.wave_samples[1].time < _s.elapsed - CPR_WAVE_HISTORY) {
         array_delete(_s.wave_samples, 0, 1);
     }
-    if (_s.elapsed >= _s.duration) {
+    if ((_s.practice && _s.progress >= CPR_SUCCESS_PROGRESS)
+        || (!_s.practice && _s.elapsed >= _s.duration)) {
         cpr_minigame_finish();
     }
 }
 
 // Keep the existing heartbeat sound aligned with the new scoring peaks.
 function cpr_minigame_heartbeat_sound(_state) {
-    if (_state.elapsed < CPR_FIRST_BEAT || _state.elapsed >= _state.duration) return;
+    if (_state.elapsed < CPR_FIRST_BEAT || (!_state.practice && _state.elapsed >= _state.duration)) return;
     if (!variable_struct_exists(_state, "heartbeat_last")) _state.heartbeat_last = -1;
     var _beat = floor((_state.elapsed - CPR_FIRST_BEAT) / CPR_BEAT_INTERVAL);
     if (_beat > _state.heartbeat_last) {
@@ -171,8 +178,8 @@ function cpr_minigame_draw() {
     var _s = global.cpr_minigame;
     if (!_s.active) return;
 
-    var _gw = display_get_gui_width();
-    var _gh = display_get_gui_height();
+    var _gw = minigame_gui_width();
+    var _gh = minigame_gui_height();
     var _w = min(740, _gw - 32);
     var _h = min(540, _gh - 32);
     var _scale = min(_w / 740, _h / 540);
@@ -207,8 +214,8 @@ function cpr_minigame_draw() {
     draw_rectangle(_bx1, _by, _bx2, _by + _bh, true);
     var _threshold_x = lerp(_bx1, _bx2, CPR_SUCCESS_PROGRESS);
     draw_line(_threshold_x, _by - 5 * _scale, _threshold_x, _by + _bh + 5 * _scale);
-    draw_text(_bx1, _by + 32 * _scale, "Reach the marker and keep going until time runs out");
-    draw_text(_bx1, _by + 64 * _scale, "Time: " + string_format(max(0, _s.duration - _s.elapsed), 1, 1));
+    draw_text(_bx1, _by + 32 * _scale, _s.practice ? "Reach the marker to complete practice" : "Reach the marker and keep going until time runs out");
+    if (!_s.practice) draw_text(_bx1, _by + 64 * _scale, "Time: " + string_format(max(0, _s.duration - _s.elapsed), 1, 1));
 
     var _left = _x + 38 * _scale;
     var _right = _x + _w - 38 * _scale;
@@ -253,25 +260,28 @@ function cpr_minigame_draw() {
 
     if (_s.phase == "PLAY") {
         draw_set_halign(fa_center);
-        for (var _beat = 0; _beat < _s.beat_count; ++_beat) {
+        var _first = max(0, floor((_s.elapsed - CPR_FIRST_BEAT) / CPR_BEAT_INTERVAL) - 1);
+        var _last = _s.practice ? ceil((_s.elapsed + (_right - _target_x) / _pixels_per_second - CPR_FIRST_BEAT) / CPR_BEAT_INTERVAL) + 1 : _s.beat_count;
+        for (var _beat = _first; _beat < _last; ++_beat) {
             var _time = CPR_FIRST_BEAT + _beat * CPR_BEAT_INTERVAL;
             var _nx = _target_x + (_time - _s.elapsed) * _pixels_per_second;
             if (_nx < _left + 30 * _scale || _nx > _right - 30 * _scale) continue;
             if (_time < _s.elapsed - CPR_HIT_WINDOW) continue;
             var _ready = abs(_time - _s.elapsed) <= CPR_HIT_WINDOW;
-            draw_set_color(_s.beat_hits[_beat] ? make_color_rgb(100, 225, 160) : (_ready ? c_white : make_color_rgb(180, 205, 190)));
+            var _hit = _s.practice ? _beat == _s.last_practice_hit : _s.beat_hits[_beat];
+            draw_set_color(_hit ? make_color_rgb(100, 225, 160) : (_ready ? c_white : make_color_rgb(180, 205, 190)));
             var _peak_y = _center_y - cpr_minigame_wave(_time, _s) * 54 * _scale;
             draw_text_transformed(_nx, _peak_y - 24 * _scale, "E / LMB", 0.85 * _scale, 0.85 * _scale, 0);
         }
         draw_set_halign(fa_left);
         draw_set_valign(fa_top);
         draw_set_color(c_white);
-        draw_text(_left, _y + _h - 55 * _scale, "ESC: cancel");
+        if (!_s.practice) draw_text(_left, _y + _h - 55 * _scale, "ESC: cancel");
     } else {
         draw_set_color(_s.success ? make_color_rgb(130, 230, 145) : make_color_rgb(240, 100, 90));
         draw_text(_left, _y + _h - 110 * _scale, _s.misuse ? "Incorrect treatment" : (_s.success ? "CPR complete" : "CPR failed"));
         draw_set_color(c_white);
-        draw_text(_left, _y + _h - 70 * _scale, "Press ESC to return");
+        draw_text(_left, _y + _h - 70 * _scale, _s.practice ? "Practice complete" : "Press ESC to return");
     }
     draw_set_alpha(1);
     draw_set_color(c_white);

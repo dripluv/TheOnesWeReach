@@ -73,6 +73,7 @@ menu_activate = function(_action) {
             global.dialogue_asked = {};
             global.inventory = [];
             shift_reset();
+            opening_tutorial_reset();
             menu_leaving = true;
             break;
         case "tutorial":
