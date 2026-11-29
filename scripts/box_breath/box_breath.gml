@@ -38,7 +38,7 @@ function box_breath_start(_practice = false) {
     _s.phase = -1;
     _s.breath = -1;
     _s.paused_audio = [];
-    if (variable_global_exists("audio") && is_struct(global.audio)) {
+    if (_practice && variable_global_exists("audio") && is_struct(global.audio)) {
         var _audio = global.audio;
         for (var _i = 0; _i < array_length(_audio.stems); ++_i) {
             var _inst = _audio.stems[_i].inst;
@@ -53,7 +53,7 @@ function box_breath_start(_practice = false) {
         }
         audio_emitter_gain(_audio.amb_emitter, 0, 0);
     }
-    // Box breathing stays quiet apart from its breathing cues.
+    // Opening tutorial practice stays quiet. Regular breathing keeps the live game mix.
     _s.music = -1;
     global.inventory_input_consumed = true;
     stress_timer_reset();
@@ -65,20 +65,22 @@ function box_breath_close() {
     if (!_s.active) return;
     if (_s.music != -1) audio_stop_sound(_s.music);
     if (_s.breath != -1) audio_stop_sound(_s.breath);
-    if (variable_global_exists("audio") && is_struct(global.audio)) {
-        var _audio = global.audio;
-        for (var _i = 0; _i < array_length(_audio.stems); ++_i) {
-            _audio.stems[_i].gain = 0;
-            audio_sound_gain(_audio.stems[_i].inst, 0, 0);
+    if (_s.practice) {
+        if (variable_global_exists("audio") && is_struct(global.audio)) {
+            var _audio = global.audio;
+            for (var _i = 0; _i < array_length(_audio.stems); ++_i) {
+                _audio.stems[_i].gain = 0;
+                audio_sound_gain(_audio.stems[_i].inst, 0, 0);
+            }
+            _audio.infra_gain = 0;
+            audio_sound_gain(_audio.infra_inst, 0, 0);
         }
-        _audio.infra_gain = 0;
-        audio_sound_gain(_audio.infra_inst, 0, 0);
-    }
-    for (var _i = 0; _i < array_length(_s.paused_audio); ++_i) {
-        if (audio_is_paused(_s.paused_audio[_i])) audio_resume_sound(_s.paused_audio[_i]);
-    }
-    if (variable_global_exists("audio") && is_struct(global.audio)) {
-        audio_emitter_gain(global.audio.amb_emitter, 1, 0);
+        for (var _i = 0; _i < array_length(_s.paused_audio); ++_i) {
+            if (audio_is_paused(_s.paused_audio[_i])) audio_resume_sound(_s.paused_audio[_i]);
+        }
+        if (variable_global_exists("audio") && is_struct(global.audio)) {
+            audio_emitter_gain(global.audio.amb_emitter, 1, 0);
+        }
     }
     _s.active = false;
     _s.music = -1;

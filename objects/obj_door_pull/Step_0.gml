@@ -12,6 +12,7 @@ if (is_transitioning) {
             y: spawn_y,
             facing: (spawn_facing == -1) ? _p.facing : spawn_facing
         };
+        patient_mark_room_exit(room);
         room_goto(target_room);
     }
     exit;

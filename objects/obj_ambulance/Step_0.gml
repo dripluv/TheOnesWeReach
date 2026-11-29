@@ -1,4 +1,5 @@
 depth = -bbox_bottom;
+patient_evacuation_sync();
 
 if (lights_on) {
     flash_clock += delta_time / 1000000;

@@ -77,6 +77,11 @@ function DialogueText(_body, _option_1 = undefined, _option_2 = undefined, _opti
 
 function DialogueDatabase_Create() {
     return {
+		caleb_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
+		charlotte_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
+		maya_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
+		nia_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
+		vivian_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
 		
 		#region tina dialogue
 		tina_intro: DialogueNoTreatments(new DialogueText("Welcome to what's left of Riverside Apartments, kid. I know you don't have any field experience, but the people need us. If you have questions, talk to me outside.",
