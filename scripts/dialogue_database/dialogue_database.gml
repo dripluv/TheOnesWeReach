@@ -77,17 +77,17 @@ function DialogueText(_body, _option_1 = undefined, _option_2 = undefined, _opti
 
 function DialogueDatabase_Create() {
     return {
-		caleb_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
-		charlotte_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
-		maya_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
-		nia_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
-		vivian_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for saving me.")),
+		caleb_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Caleb is unconscious, but stable. He'll live, thanks to you.")),
+		charlotte_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for your help... I don't know what Bella May would do without me.")),
+		maya_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you... for saving me.")),
+		nia_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("It doesn't hurt anymore! Thank you")),
+		vivian_saved_thanks_placeholder: DialogueNoTreatments(new DialogueText("Thank you for fixing everything!")),
 		
 		#region tina dialogue
 		tina_intro: DialogueNoTreatments(new DialogueText("Welcome to what's left of Riverside Apartments, kid. I know you don't have any field experience, but the people need us.",
 		new DialogueAction("I'm nervous.", true))),
 		
-        tina_practice_breath: DialogueNoTreatments(new DialogueText("Steady your breathing. Try it now: press 1-4 as the dot reaches each number. In, hold, out, hold: four seconds each. Land 16 beats to continue. During the rescue, press B to breathe.")),
+        tina_practice_breath: DialogueNoTreatments(new DialogueText("Steady your breathing. Try it now: press 1, 2, 3, 4 as the dot reaches each number. Land 16 beats to continue. During the rescue, press B to breathe.")),
         tina_practice_gauze: DialogueNoTreatments(new DialogueText("To pack a wound, drag gauze from the bag onto a wound, then click repeatedly to pack. Pack all three wounds to continue. Take your time.")),
         tina_practice_cpr: DialogueNoTreatments(new DialogueText("To do CPR, press E or click as a peak reaches PRESS HERE. Fill the bar to continue.")),
         tina_practice_tourniquet: DialogueNoTreatments(new DialogueText("To apply a tourniquet, use W/S to position the strap in green, then E to lock. Hold left mouse and circle the rod clockwise. Press E when tightness is in green. Press R to retry if needed.")),
@@ -178,9 +178,9 @@ function DialogueDatabase_Create() {
 		
 		//implement mechanical tutorial here
 		jacob_root: new DialogueText("Are you a doctor? Please, I need your help.",
-		new DialogueOption("Are you hurt?", 2), // wasted time
-		new DialogueOption("Have you seen anyone else who is injured?", 2), // wasted time
-		new DialogueOption("Does anyone else out here need me?", 3), // wasted time and he implied you aren't doing enough
+		new DialogueOption("Are you hurt?", 5), // wasted time
+		new DialogueOption("Have you seen anyone else who is injured?", 4), // wasted time
+		new DialogueOption("Does anyone else out here need me?", 6), // wasted time and he implied you aren't doing enough
 		new DialogueAction("Get back to work", true)),
 		
 		jacob_tutorial_1: new DialogueText("Ah, no, I think I... This is all so stressful, you know? I feel a bit better, with you here. My old nerves aren’t built for days like this one. I’ll bet you know just how to handle it, though. I’ll bet you see days like this all the time.",
@@ -198,8 +198,8 @@ function DialogueDatabase_Create() {
 		// lily conversation 1
 		lily_root: new DialogueText("Oh my goodness are you a doctor? Please, you have to help my daughter, Maya, she’s still in there, she needs help",
 		new DialogueOption("Do you know where she is?", -3),          // useful lead
-		new DialogueOption("Do you know what happened to her?", 3),   // she doesn't know - wasted time
-		new DialogueOption("Are you alright?", 2),                    // she's fine, wants you to go
+		new DialogueOption("Do you know what happened to her?", 5),   // she doesn't know - wasted time
+		new DialogueOption("Are you alright?", 4),                    // she's fine, wants you to go
 		new DialogueAction("Get back to work", true)),
 		
 		lily_root_1: new DialogueText("I, I don’t know, she just left the apartment to go see Ethan— I don’t know if she made it there. To the Schaefer apartment, I mean. She might still be in the hallway. I don’t even know if she made it to the elevator. Please, I need to know if she’s okay.",
@@ -214,21 +214,21 @@ function DialogueDatabase_Create() {
 		lily_root_passive: new DialogueText("Please, you have to help my daughter."),
 		
 		//lily conversation 2
-		lily_maya_lived: new DialogueText("You’re back! Is she okay? Is Maya okay?",
-		new DialogueOption("She’ll be alright. I got her stabilized.", -5)),
+		lily_maya_lived: new DialogueText("Is she okay? Is Maya okay?",
+		new DialogueOption("She’ll be alright. I got her stabilized.", -2)),
 		
 		lily_maya_lived_1: new DialogueText("Oh, thank you, thank God, thank you so much, where is she? Can I see her?",
-		"She’s on a gurney near the ambulance. We’ll take her to the hospital when the roads are clear."),
+		"She’s over by the ambulance. We’ll take her to the hospital for a proper examination when the roads are clear."),
 
 		lily_maya_lived_2: DialogueStress(new DialogueText("Oh, bless you, thank you so much!"), -5),
 		
 		lily_maya_lived_passive: new DialogueText("Thank you, oh, thank you so much!"),
 		
-		lily_maya_died: new DialogueText("You’re back! Is she okay? Is Maya okay?",
-		"I’m so sorry. I wasn’t able to save her."),
+		lily_maya_died: DialogueStress(new DialogueText("Is she okay? Is Maya okay?",
+		"I’m so sorry. I wasn’t able to save her."), 5),
 		
-		lily_maya_died_1: new DialogueText("Oh, no. No, no no no. No, no she’s not— she isn’t—",
-		"Her injuries were too severe. By the time I got to her, she had bled out internally. I’m so sorry."),
+		lily_maya_died_1: DialogueStress(new DialogueText("Oh, no. No, no no no. No, no she’s not— she isn’t—",
+		"Her injuries were too severe. By the time I got to her, she had bled out. I’m so sorry."), 5),
 		
 		lily_maya_died_2: DialogueStress(new DialogueText("No, no, Maya, no, please, no...."), 5),
 		
@@ -240,8 +240,8 @@ function DialogueDatabase_Create() {
 		
 		//ethan conversation 1
 		ethan_root: new DialogueText("Why won’t any of you DO SOMETHING?",
-		new DialogueOption("Are you alright?", 2),                          // he's fine - wasted time
-		new DialogueOption("Do you know where I can find Maya Nguyen?", 3), // he doesn't know
+		new DialogueOption("Are you alright?", 5),                          // he's fine - wasted time
+		new DialogueOption("Do you know where I can find Maya Nguyen?", 5), // he doesn't know
 		new DialogueOption("Is there anyone you’re looking for?", -2),      // gets you to Caleb
 		new DialogueAction("Get back to work", true)),
 		
@@ -252,7 +252,7 @@ function DialogueDatabase_Create() {
 		new DialogueAction("Back to questions")),
 		
 		ethan_root_3: new DialogueText("My brother, Caleb, he wouldn’t wake up and I couldn’t carry him, just PLEASE HELP HIM",
-		new DialogueOption("Where is he?", -5)),                            // solves where to go
+		new DialogueOption("Where is he?", -2)),                            // solves where to go
 		
 		ethan_root_3_response: new DialogueText("Our apartment’s on the second floor, we were in the kitchen when it— when the building collapsed, he won’t wake up, will you just go help him already!?",
 		new DialogueAction("Back to questions")),
@@ -273,11 +273,11 @@ function DialogueDatabase_Create() {
 		
 		ethan_caleb_lived_passive: new DialogueText("Ethan is focused on his brother."),
 		
-		ethan_caleb_died: new DialogueText("Is Caleb ok?",
-		"I’m so sorry. I wasn’t able to save him."),
+		ethan_caleb_died: DialogueStress(new DialogueText("Is Caleb ok?",
+		"I’m so sorry. I wasn’t able to save him."), 5),
 		
-		ethan_caleb_died_1: new DialogueText("...",
-		"His injuries were too severe. By the time I reached him, his heart had stopped. I’m so sorry."),
+		ethan_caleb_died_1: DialogueStress(new DialogueText("...",
+		"His injuries were too severe. By the time I reached him, his heart had stopped. I’m so sorry."), 5),
 		
 		ethan_caleb_died_2: DialogueStress(new DialogueText("You. You didn’t save him. YOU DIDN’T SAVE HIM? WHY COULDN’T YOU SAVE HIM! HE’S MY BROTHER, I CAN’T... WHY COULDN’T YOU SAVE HIM?!"), 10),
 		
@@ -288,7 +288,7 @@ function DialogueDatabase_Create() {
 		#region eli dialogue
 		
 		eli_root: new DialogueText("NIA! VIVI! CAN YOU HEAR ME? PLEASE, ARE YOU OKAY?",
-		new DialogueOption("Are you alright?", 3),                          // he's fine - wasted time
+		new DialogueOption("Are you alright?", 5),                          // he's fine - wasted time
 		new DialogueOption("Who are you calling for?", 2),                  // names don't matter much
 		new DialogueOption("Where are they?", -2),							// gets you to the girls
 		new DialogueAction("Get back to work", true)),
@@ -305,8 +305,8 @@ function DialogueDatabase_Create() {
 		eli_root_passive: new DialogueText("NIA! VIVI! ANSWER ME!"),
 		
 		//eli second conversation
-		eli_nia_lived: new DialogueText("You’re back! Did you find them? Are they okay?",
-		new DialogueOption("They’re both going to be okay. Some minor injuries, but they’re mostly just scared.")),
+		eli_nia_lived: DialogueStress(new DialogueText("You’re back! Did you find them? Are they okay?",
+		new DialogueOption("They’re both going to be okay. Some minor injuries, but they’re mostly just scared.")), -5),
 		
 		eli_nia_lived_1: new DialogueText("Oh, thank you, thank you, NIA!! VIVI!! I’M OVER HERE, SWEEHEARTS, IT’S OKAY",
 		new DialogueAction("Get back to work", true)),
@@ -319,11 +319,11 @@ function DialogueDatabase_Create() {
 		eli_nia_died_1: new DialogueText("You… she… no… no, no, what mistake, what do you mean there was a mistake",
 		new DialogueOption("I’m so sorry.", 5)),
 		
-		eli_nia_died_2: new DialogueText("No, no, Nia, Nia, baby, no, you— what have you done?",
-		new DialogueAction("Get back to work", true)),
+		eli_nia_died_2: DialogueStress(new DialogueText("No, no, Nia, Nia, baby, no, you— what have you done?",
+		new DialogueAction("Get back to work", true)), 5),
 		
-		eli_nia_died_passive: new DialogueText("You killed my daughter. You're a murderer.",
-		new DialogueAction("Get back to work", true)),
+		eli_nia_died_passive: DialogueStress(new DialogueText("You killed my daughter. You're a murderer.",
+		new DialogueAction("Get back to work", true)), 3),
 		
 		#endregion eli dialogue
 		
@@ -339,13 +339,13 @@ function DialogueDatabase_Create() {
 		new DialogueAction("Back to questions")),
 		
 		bella_root_2: new DialogueText("Bella May stops crying.",
-		new DialogueOption("Who are you looking for?", -2)),
+		new DialogueOption("Who are you looking for?", -1)),
 		
 		bella_root_2_1: new DialogueText("... my mommy",
-		new DialogueOption("Where is she?", -2)),
+		new DialogueOption("Where is she?", -1)),
 		
 		bella_root_2_2: new DialogueText("She, she's still at home",
-		new DialogueOption("Which apartment?", -2)),
+		new DialogueOption("Which apartment?", -1)),
 		
 		bella_root_2_3: new DialogueText("Um, it, it's three-oh-two.",
 		new DialogueAction("Back to questions")),
@@ -357,7 +357,7 @@ function DialogueDatabase_Create() {
 		new DialogueOption("She's going to be okay.", -3)),
 		
 		bella_charlotte_lived_1: new DialogueText("She's okay????",
-		new DialogueOption("She’s on a bed near the ambulance. We’ll take her to the hospital when the roads are clear.", -3)),
+		new DialogueOption("She’s by the ambulance. You can go talk to her, if you want.", -3)),
 		
 		bella_charlotte_lived_2: new DialogueText("She's okay! She's okay!.",
 		new DialogueAction("Get back to work", true)),
@@ -370,8 +370,8 @@ function DialogueDatabase_Create() {
 		bella_charlotte_died_1: new DialogueText("Oh.",
 		new DialogueOption("She was really, really hurt. By the time I got to her, she had bled out. I’m so sorry.", 5)),
 		
-		bella_charlotte_died_2: new DialogueText("Bella May begins to cry.",
-		new DialogueAction("Get back to work", true)),
+		bella_charlotte_died_2: DialogueStress(new DialogueText("Bella May begins to cry.",
+		new DialogueAction("Get back to work", true)), 10),
 		
 		bella_charlotte_died_passive: new DialogueText("Bella May is crying too hard to speak."),
 		

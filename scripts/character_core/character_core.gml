@@ -479,13 +479,13 @@ function patient_family_finish_report(_owner, _id) {
 //   stress_reduce		always lowers
 
 #macro STRESS_MAX              100
-#macro STRESS_START_MIN        3    
+#macro STRESS_START_MIN        5    
 #macro STRESS_START_MAX        14   
 #macro STRESS_START            stress_start_value()
 #macro STRESS_REPEAT_QUESTION  2    
-#macro STRESS_PATIENT_LIVED   -15   
+#macro STRESS_PATIENT_LIVED   -5   
 #macro STRESS_PATIENT_DIED     20
-#macro STRESS_CPR_REJECTED      8    
+#macro STRESS_CPR_REJECTED     10    
 
 
 enum CprReaction {
@@ -553,7 +553,7 @@ function stress_reset() {
 // player does something meaningful. Use stress_timer_pause(true) during
 // cutscenes or menus (and false to resume).
 
-#macro STRESS_IDLE_GRACE          12     
+#macro STRESS_IDLE_GRACE          5     
 #macro STRESS_IDLE_INTERVAL       1      
 #macro STRESS_IDLE_AMOUNT         1      
 #macro STRESS_IDLE_RESET_ON_MOVE  false  
