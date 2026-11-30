@@ -484,8 +484,8 @@ function patient_family_finish_report(_owner, _id) {
 #macro STRESS_START            stress_start_value()
 #macro STRESS_REPEAT_QUESTION  2    
 #macro STRESS_PATIENT_LIVED   -5   
-#macro STRESS_PATIENT_DIED     20
-#macro STRESS_CPR_REJECTED     10    
+#macro STRESS_PATIENT_DIED     50
+#macro STRESS_CPR_REJECTED     20    
 
 
 enum CprReaction {
