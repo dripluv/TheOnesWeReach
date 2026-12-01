@@ -179,9 +179,9 @@ function tourniquet_minigame_restart() {
 }
 
 function tourniquet_score_reward(_score) {
-    if (_score >= 90) return 50;
-    if (_score >= 75) return 30;
-    return 15;
+    if (_score >= 90) return 15;
+    if (_score >= 75) return 10;
+    return 5;
 }
 
 function tourniquet_minigame_finish() {
