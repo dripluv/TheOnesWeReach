@@ -405,9 +405,9 @@ function DialogueDatabase_Create() {
 		
 		lily_cpr_reject: DialogueStress(new DialogueText("Stop! Stop it! I'm fine, I'm talking to you! Please... just go help someone who actually needs it."), STRESS_CPR_REJECTED),
 		
-		ethan_cpr_reject: DialogueStress(new DialogueText("Back off! Are you freaking stupid? I'm awake and breathing, man. You could've hurt me!"), STRESS_CPR_REJECTED),
+		ethan_cpr_reject: DialogueStress(new DialogueText("Back off! Are you freaking stupid? I'm literally alive, man. You could've hurt me!"), STRESS_CPR_REJECTED),
 		
-		jacob_cpr_reject: DialogueStress(new DialogueText("Whoa, whoa, get off me! I'm conscious! I'm literally talking to you. Are you even paying attention?"), STRESS_CPR_REJECTED),
+		jacob_cpr_reject: DialogueStress(new DialogueText("Whoa, whoa, get off me! I'm conscious! I'm right here talking to you. Are you even paying attention?"), STRESS_CPR_REJECTED),
 		
 		eli_cpr_reject:  DialogueStress(new DialogueText("Woah, hey, get off me! It's my kids that need you, not me!"), STRESS_CPR_REJECTED),
 		

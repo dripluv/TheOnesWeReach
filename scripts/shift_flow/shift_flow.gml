@@ -53,7 +53,7 @@ function shift_ending_lines() {
     var _dialogue_keys = variable_struct_get_names(_dialogues);
     array_sort(_dialogue_keys, true);
 
-    var _tina = { name: "Tina Blackwell", portrait: TinaFace };
+    var _tina = { name: "Tina Blackwell", portrait: TinaWorld };
     var _eli = { name: "Eli Pearson", portrait: EliWorldSprite };
     var _families = [
         { patient: "maya", speaker: { name: "Lily Nguyen", portrait: LilyWorld } },
