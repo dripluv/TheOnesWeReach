@@ -17,9 +17,9 @@ switch (dialogue_result_key) {
         switch (dialogue_choice_index) {
 			
 			// First float is text read speed and second is on screen pause
-            case 0: call_dialogue("ethan_root_1", 0.04, 3.0); break;
+            case 0: call_dialogue("ethan_root_1", 0.04, 2.0); break;
             case 1: call_dialogue("ethan_root_2", 0.04, 3.0); break;
-            case 2: call_dialogue("ethan_root_3", 0.04, 3.0); break;
+            case 2: call_dialogue("ethan_root_3", 0.04, 2.0); break;
         }
         break;
     case "ethan_root_1":
