@@ -54,15 +54,15 @@ function tourniquet_minigame_stress_percent() {
 }
 
 function tourniquet_minigame_difficulty_percent() {
-    // The treatment difficulty reaches its cap at Stress 80. Stress above 80
+    // The treatment difficulty reaches its cap at Stress 90. Stress above 90
     // remains maximally difficult without making the minigame chaotic.
-    return clamp(tourniquet_minigame_stress_percent() / 0.80, 0, 1);
+    return clamp(tourniquet_minigame_stress_percent() / 0.90, 0, 1);
 }
 
 function tourniquet_minigame_stress_instability() {
     // Keep low-Stress play stable. Instability starts around Stress 40,
-    // ramps up gradually, and reaches its maximum at Stress 80. Values above
-    // 80 stay at the same maximum instead of becoming needlessly chaotic.
+    // ramps up gradually, and reaches its maximum at Stress 90. Values above
+    // 90 stay at the same maximum instead of becoming needlessly chaotic.
     return clamp((tourniquet_minigame_stress_percent() - 0.38) / 0.42, 0, 1);
 }
 
@@ -179,9 +179,9 @@ function tourniquet_minigame_restart() {
 }
 
 function tourniquet_score_reward(_score) {
-    if (_score >= 90) return 15;
-    if (_score >= 75) return 10;
-    return 5;
+    if (_score >= 90) return 10;
+    if (_score >= 75) return 5;
+    return 2;
 }
 
 function tourniquet_minigame_finish() {

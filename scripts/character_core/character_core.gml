@@ -794,7 +794,7 @@ function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w, _fuzz = true) {
 //      breakdown_finish() yourself when your sequence/animation is done
 //      (and set BREAKDOWN_DURATION very high so the timer doesn't end it first).
 
-#macro STRESS_BREAKDOWN_RESET  50    
+#macro STRESS_BREAKDOWN_RESET  80    
 #macro BREAKDOWN_DURATION      4.0   
 
 function breakdown_init() {
