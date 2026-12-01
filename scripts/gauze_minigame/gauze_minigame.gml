@@ -3,8 +3,8 @@
 #macro GAUZE_WOUNDS           3
 #macro GAUZE_CLICKS_CALM      5
 #macro GAUZE_CLICKS_STRESSED  10
-#macro GAUZE_SHAKE_MAX        14
-#macro GAUZE_SUCCESS_REWARD   15
+#macro GAUZE_SHAKE_MAX        30
+#macro GAUZE_SUCCESS_REWARD   5
 #macro GAUZE_FAIL_STRESS      20
 
 function gauze_minigame_init() {
