@@ -13,9 +13,9 @@
   "For3D":false,
   "frames":[
     {"$GMSpriteFrame":"v1","%Name":"2ada9056-b59b-4078-95d4-8d572b6c2cfd","name":"2ada9056-b59b-4078-95d4-8d572b6c2cfd","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"e9af2338-57f7-4153-9294-4add0087a5b5","name":"e9af2338-57f7-4153-9294-4add0087a5b5","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"d8cd06b1-6bce-4ad4-93cd-c19dd693c296","name":"d8cd06b1-6bce-4ad4-93cd-c19dd693c296","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"39e0e382-9e87-4e74-a2db-adde39acc0c3","name":"39e0e382-9e87-4e74-a2db-adde39acc0c3","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"c6b7a85d-e2b7-4ff0-bfa5-cf39bb1ceeec","name":"c6b7a85d-e2b7-4ff0-bfa5-cf39bb1ceeec","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"1be27a09-68f1-4feb-a1cc-1a7444bdae7e","name":"1be27a09-68f1-4feb-a1cc-1a7444bdae7e","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"60abfe7a-a1ab-4350-ba54-2836e78e514a","name":"60abfe7a-a1ab-4350-ba54-2836e78e514a","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -75,14 +75,14 @@
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"2ada9056-b59b-4078-95d4-8d572b6c2cfd","path":"sprites/PlayerWorldUpAnimation/PlayerWorldUpAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"e45f6387-bae0-439b-a554-b2877361b868","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"e9af2338-57f7-4153-9294-4add0087a5b5","path":"sprites/PlayerWorldUpAnimation/PlayerWorldUpAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"c8c2632f-5579-46b2-a43a-a32b06676e69","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"c6b7a85d-e2b7-4ff0-bfa5-cf39bb1ceeec","path":"sprites/PlayerWorldUpAnimation/PlayerWorldUpAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"4590b383-d6a0-4f79-a607-f34b8a33a9e0","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"d8cd06b1-6bce-4ad4-93cd-c19dd693c296","path":"sprites/PlayerWorldUpAnimation/PlayerWorldUpAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"0bcbd2dc-e7b9-4c24-bf84-ed6bcd8a94af","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1be27a09-68f1-4feb-a1cc-1a7444bdae7e","path":"sprites/PlayerWorldUpAnimation/PlayerWorldUpAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"c0e1a641-de60-4bd5-8ad1-8879eac8ae89","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"39e0e382-9e87-4e74-a2db-adde39acc0c3","path":"sprites/PlayerWorldUpAnimation/PlayerWorldUpAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"31d8c50a-feba-41d8-8462-45fd241ad234","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"60abfe7a-a1ab-4350-ba54-2836e78e514a","path":"sprites/PlayerWorldUpAnimation/PlayerWorldUpAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"87e5e200-deae-4061-b0a4-1b710251fed1","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

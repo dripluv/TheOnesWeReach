@@ -13,9 +13,9 @@
   "For3D":false,
   "frames":[
     {"$GMSpriteFrame":"v1","%Name":"862631f3-de69-4dfa-ad62-fc7cff06f44c","name":"862631f3-de69-4dfa-ad62-fc7cff06f44c","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"7f67d9a3-3b42-4131-b5ee-060423ce01a6","name":"7f67d9a3-3b42-4131-b5ee-060423ce01a6","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"8dea23e7-70db-42cd-b88b-18a456711556","name":"8dea23e7-70db-42cd-b88b-18a456711556","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"c207bfc3-f8d7-4bdc-a565-ba708722e488","name":"c207bfc3-f8d7-4bdc-a565-ba708722e488","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"237f7471-91a0-4e8d-a74a-1ac04de3b732","name":"237f7471-91a0-4e8d-a74a-1ac04de3b732","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"45eb6638-718f-4d76-b46f-67ee4375f855","name":"45eb6638-718f-4d76-b46f-67ee4375f855","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"88109321-c914-4246-8acf-ae87b179c892","name":"88109321-c914-4246-8acf-ae87b179c892","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -75,14 +75,14 @@
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"862631f3-de69-4dfa-ad62-fc7cff06f44c","path":"sprites/PlayerWorldRightAnimation/PlayerWorldRightAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"bb649192-62d4-4272-a23f-5fc1db2341d1","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7f67d9a3-3b42-4131-b5ee-060423ce01a6","path":"sprites/PlayerWorldRightAnimation/PlayerWorldRightAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"63e7d965-0e5d-422f-aac3-fc7d57df42f6","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"237f7471-91a0-4e8d-a74a-1ac04de3b732","path":"sprites/PlayerWorldRightAnimation/PlayerWorldRightAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"700f19f7-4ab1-4902-bb59-8f5b5af03285","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"8dea23e7-70db-42cd-b88b-18a456711556","path":"sprites/PlayerWorldRightAnimation/PlayerWorldRightAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"09d901b5-3338-430f-a84b-bc3332b427b6","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"45eb6638-718f-4d76-b46f-67ee4375f855","path":"sprites/PlayerWorldRightAnimation/PlayerWorldRightAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"888c8601-9343-4782-9e5c-c60e1a0f4854","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"c207bfc3-f8d7-4bdc-a565-ba708722e488","path":"sprites/PlayerWorldRightAnimation/PlayerWorldRightAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"16fa7186-9089-403b-a426-6a9d2bab1065","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"88109321-c914-4246-8acf-ae87b179c892","path":"sprites/PlayerWorldRightAnimation/PlayerWorldRightAnimation.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"e54dc49c-eebf-4595-868e-06d627c2b5ef","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,
