@@ -326,6 +326,14 @@ function ui_show_toast(_text, _seconds = 2.0) {
     global.toast_time = _seconds;
 }
 
+function dialogue_call(_owner, _key, _popup_speed, _waiting_time, _show_body = true, _speaker = undefined) {
+    if (!variable_global_exists("dialogue_manager") || !instance_exists(global.dialogue_manager)) {
+        ui_show_toast("Dialogue manager is not available");
+        return false;
+    }
+    return global.dialogue_manager.start_dialogue(_owner, _key, _popup_speed, _waiting_time, _show_body, _speaker);
+}
+
 function dialogue_is_active() {
     return variable_global_exists("dialogue_manager")
         && instance_exists(global.dialogue_manager)
@@ -471,13 +479,13 @@ function patient_family_finish_report(_owner, _id) {
 //   stress_reduce		always lowers
 
 #macro STRESS_MAX              100
-#macro STRESS_START_MIN        3    
+#macro STRESS_START_MIN        5    
 #macro STRESS_START_MAX        14   
 #macro STRESS_START            stress_start_value()
 #macro STRESS_REPEAT_QUESTION  2    
-#macro STRESS_PATIENT_LIVED   -15   
-#macro STRESS_PATIENT_DIED     20
-#macro STRESS_CPR_REJECTED      8    
+#macro STRESS_PATIENT_LIVED   -5   
+#macro STRESS_PATIENT_DIED     50
+#macro STRESS_CPR_REJECTED     20    
 
 
 enum CprReaction {
@@ -545,7 +553,7 @@ function stress_reset() {
 // player does something meaningful. Use stress_timer_pause(true) during
 // cutscenes or menus (and false to resume).
 
-#macro STRESS_IDLE_GRACE          12     
+#macro STRESS_IDLE_GRACE          5     
 #macro STRESS_IDLE_INTERVAL       1      
 #macro STRESS_IDLE_AMOUNT         1      
 #macro STRESS_IDLE_RESET_ON_MOVE  false  
@@ -752,8 +760,8 @@ function stress_fuzz_text(_text) {
 }
 
 // text haze
-function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w) {
-    var _amount = stress_fuzz_amount();
+function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w, _fuzz = true) {
+    var _amount = _fuzz ? stress_fuzz_amount() : 0;
     if (_amount <= 0) {
         draw_text_ext(_x, _y, _text, _sep, _w);
         return;
@@ -786,7 +794,7 @@ function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w) {
 //      breakdown_finish() yourself when your sequence/animation is done
 //      (and set BREAKDOWN_DURATION very high so the timer doesn't end it first).
 
-#macro STRESS_BREAKDOWN_RESET  10    
+#macro STRESS_BREAKDOWN_RESET  80    
 #macro BREAKDOWN_DURATION      4.0   
 
 function breakdown_init() {

@@ -12,6 +12,7 @@ if (is_transitioning) {
             y: spawn_y,
             facing: (spawn_facing == -1) ? _p.facing : spawn_facing
         };
+        patient_mark_room_exit(room);
         room_goto(target_room);
     }
     exit;
@@ -26,7 +27,7 @@ if (!_inside) {
 }
 
 
-if (!armed) exit;
+if (!armed || shift_gameplay_locked()) exit;
 if (dialogue_is_active() || breakdown_is_active()) exit;
 
 if (target_room == noone || !room_exists(target_room)) {

@@ -18,6 +18,13 @@ target_x = x;
 target_y = y;
 
 dialogue_method = function(_speaker) {
-    call_dialogue("wanderer_mess", 0.03, 1.2);
+    
+	wanderer_line = irandom(2);
+	switch(wanderer_line) {
+		case 0: call_dialogue("wanderer_mess", 0.03, 1.2); break;
+		case 1: call_dialogue("wanderer_dying", 0.03, 1.2); break;
+		case 2: call_dialogue("wanderer_work", 0.03, 1.2); break;
+	}
+	
 };
 config.dialogue_method = dialogue_method;

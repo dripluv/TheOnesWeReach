@@ -3,13 +3,13 @@
 #macro GAUZE_WOUNDS           3
 #macro GAUZE_CLICKS_CALM      5
 #macro GAUZE_CLICKS_STRESSED  10
-#macro GAUZE_SHAKE_MAX        14
-#macro GAUZE_SUCCESS_REWARD   15
+#macro GAUZE_SHAKE_MAX        30
+#macro GAUZE_SUCCESS_REWARD   5
 #macro GAUZE_FAIL_STRESS      20
 
 function gauze_minigame_init() {
     if (!variable_global_exists("gauze_minigame")) {
-        global.gauze_minigame = { active: false, phase: "CLOSED", owner: noone, patient_id: "", attempt_id: 0 };
+        global.gauze_minigame = { active: false, phase: "CLOSED", owner: noone, patient_id: "", attempt_id: 0, practice: false };
     }
 }
 
@@ -23,8 +23,8 @@ function gauze_minigame_difficulty() {
 }
 
 function gauze_minigame_layout() {
-    var _gw = display_get_gui_width();
-    var _gh = display_get_gui_height();
+    var _gw = minigame_gui_width();
+    var _gh = minigame_gui_height();
     var _w = min(740, _gw - 32);
     var _h = min(540, _gh - 32);
     var _x = (_gw - _w) * 0.5;
@@ -47,14 +47,14 @@ function gauze_minigame_wound_pos(_layout, _wound) {
     };
 }
 
-function gauze_minigame_start(_owner) {
+function gauze_minigame_start(_owner, _practice = false) {
     gauze_minigame_init();
-    if (!inventory_has(GAUZE_ITEM_ID)) {
+    if (!_practice && !inventory_has(GAUZE_ITEM_ID)) {
         ui_show_toast("You need gauze first");
         return false;
     }
     if (global.gauze_minigame.active || tourniquet_minigame_is_active() || cpr_minigame_is_active() || box_breath_is_active()) return false;
-    var _patient = patient_id_from_npc(_owner);
+    var _patient = _practice ? "" : patient_id_from_npc(_owner);
     var _attempt = _patient == "" ? 0 : patient_begin_treatment(_patient, PatientTreatment.GAUZE);
     if (_patient != "" && _attempt == 0) return false;
 
@@ -71,10 +71,10 @@ function gauze_minigame_start(_owner) {
     }
 
     global.gauze_minigame = {
-        active: true, phase: "PLAY", owner: _owner, patient_id: _patient, attempt_id: _attempt,
+        active: true, phase: "PLAY", owner: _owner, patient_id: _patient, attempt_id: _attempt, practice: _practice,
         elapsed: 0,
         wounds: _wounds,
-        clicks_needed: round(lerp(GAUZE_CLICKS_CALM, GAUZE_CLICKS_STRESSED, gauze_minigame_difficulty())),
+        clicks_needed: round(lerp(GAUZE_CLICKS_CALM, GAUZE_CLICKS_STRESSED, _practice ? 0 : gauze_minigame_difficulty())),
         dragging: false,
         shake_seed: random(1000),
         success: false,
@@ -98,11 +98,11 @@ function gauze_minigame_rolls_left(_s) {
 }
 
 function gauze_minigame_carry_pos(_s, _layout) {
-    var _shake = GAUZE_SHAKE_MAX * _layout.scale * clamp((stress_get_percent() - 0.35) / 0.45, 0, 1);
+    var _shake = GAUZE_SHAKE_MAX * _layout.scale * (_s.practice ? 0 : 1) * clamp((stress_get_percent() - 0.35) / 0.45, 0, 1);
     var _t = current_time / 1000;
     return {
-        x: device_mouse_x_to_gui(0) + (sin(_t * 7.3 + _s.shake_seed) + sin(_t * 11.1 + _s.shake_seed * 2) * 0.5) * _shake,
-        y: device_mouse_y_to_gui(0) + (cos(_t * 6.1 + _s.shake_seed) + sin(_t * 9.7 + _s.shake_seed * 3) * 0.5) * _shake
+        x: minigame_mouse_x() + (sin(_t * 7.3 + _s.shake_seed) + sin(_t * 11.1 + _s.shake_seed * 2) * 0.5) * _shake,
+        y: minigame_mouse_y() + (cos(_t * 6.1 + _s.shake_seed) + sin(_t * 9.7 + _s.shake_seed * 3) * 0.5) * _shake
     };
 }
 
@@ -125,7 +125,7 @@ function gauze_minigame_finish(_success) {
         } else if (_success) {
             stress_reduce(GAUZE_SUCCESS_REWARD, "successful gauze treatment");
         }
-    } else {
+    } else if (!_s.practice) {
         inventory_remove(GAUZE_ITEM_ID, 1);
         if (_success) stress_reduce(GAUZE_SUCCESS_REWARD, "successful gauze treatment");
         else stress_increase(GAUZE_FAIL_STRESS, "gauze treatment failed");
@@ -154,7 +154,7 @@ function gauze_minigame_step(_seconds) {
     if (!_s.active) return;
     global.inventory_input_consumed = true;
 
-    if (keyboard_check_pressed(vk_escape)) {
+    if (!_s.practice && keyboard_check_pressed(vk_escape)) {
         audio_play_sfx(snd_ui_click);
         gauze_minigame_close();
         return;
@@ -163,8 +163,8 @@ function gauze_minigame_step(_seconds) {
 
     _s.elapsed += _seconds;
     var _layout = gauze_minigame_layout();
-    var _mx = device_mouse_x_to_gui(0);
-    var _my = device_mouse_y_to_gui(0);
+    var _mx = minigame_mouse_x();
+    var _my = minigame_mouse_y();
 
     if (!_s.dragging) {
         if (mouse_check_button_pressed(mb_left)) {
@@ -200,7 +200,7 @@ function gauze_minigame_step(_seconds) {
 
     if (gauze_minigame_wounds_left(_s) == 0) {
         gauze_minigame_finish(true);
-    } else if (_s.elapsed >= GAUZE_TIME_LIMIT) {
+    } else if (!_s.practice && _s.elapsed >= GAUZE_TIME_LIMIT) {
         gauze_minigame_finish(false);
     }
 }
@@ -220,8 +220,8 @@ function gauze_minigame_draw() {
 
     var _L = gauze_minigame_layout();
     var _sc = _L.scale;
-    var _gw = display_get_gui_width();
-    var _gh = display_get_gui_height();
+    var _gw = minigame_gui_width();
+    var _gh = minigame_gui_height();
     var _t = current_time / 1000;
 
     draw_set_halign(fa_left);
@@ -290,22 +290,20 @@ function gauze_minigame_draw() {
     }
 
     var _tx = _L.bag_x1;
-    var _tw = _L.bag_x2 - _L.bag_x1;
     draw_set_color(c_white);
     if (_s.phase == "PLAY") {
-        draw_text_ext(_tx, _L.y + 64 * _sc, "Drag gauze from the bag onto each wound, then click the wound to pack it.", -1, _tw);
         var _left = max(0, GAUZE_TIME_LIMIT - _s.elapsed);
-        draw_set_color(_left <= 5 ? make_color_rgb(240, 100, 90) : c_white);
-        draw_text(_tx, _L.bag_y2 + 24 * _sc, "Time: " + string_format(_left, 1, 1));
+        draw_set_color(!_s.practice && _left <= 5 ? make_color_rgb(240, 100, 90) : c_white);
+        if (!_s.practice) draw_text(_tx, _L.bag_y2 + 24 * _sc, "Time: " + string_format(_left, 1, 1));
         draw_set_color(c_white);
-        draw_text(_tx, _L.bag_y2 + 56 * _sc, "Wounds left: " + string(gauze_minigame_wounds_left(_s)));
+        draw_text(_tx, _L.bag_y2 + 36 * _sc, "Wounds left: " + string(gauze_minigame_wounds_left(_s)));
         draw_set_color(make_color_rgb(190, 190, 200));
-        draw_text(_L.x + 24 * _sc, _L.y + _L.h - 42 * _sc, "ESC: cancel");
+        draw_text(_L.x + 24 * _sc, _L.y + _L.h - 42 * _sc, _s.practice ? "Pack every wound to continue" : "ESC: cancel");
     } else {
         draw_set_color(_s.success ? make_color_rgb(130, 230, 145) : make_color_rgb(240, 100, 90));
         draw_text(_tx, _L.bag_y2 + 24 * _sc, _s.result_text);
         draw_set_color(c_white);
-        draw_text(_tx, _L.bag_y2 + 60 * _sc, "Press ESC to return");
+        draw_text(_tx, _L.bag_y2 + 60 * _sc, _s.practice ? "Practice complete" : "Press ESC to return");
     }
 
     if (_s.dragging) {

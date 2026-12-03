@@ -1,102 +1,109 @@
-if (global.toast_time > 0 && global.toast_text != "") {
-    var _padding = 8;
-    var _right = display_get_gui_width() - 12;
-    var _top = TODO_TAB_Y + TODO_TAB_H + 8; // below the clock and the to-do tab
-    // Slide left of the clipboard while it's open so they don't overlap.
-    if (global.todo_anim > 0 && todo_ui_visible()) {
-        var _todo_rect = todo_panel_rect();
-        _right = _todo_rect[0] - 12;
+var _ending = room == rm_shift_ending;
+if (!_ending) {
+    if (!opening_tutorial_is_active()) {
+    if (global.toast_time > 0 && global.toast_text != "") {
+        var _padding = 8;
+        var _right = display_get_gui_width() - 12;
+        var _top = TODO_TAB_Y + TODO_TAB_H + 8; // below the clock and the to-do tab
+        // Slide left of the clipboard while it's open so they don't overlap.
+        if (global.todo_anim > 0 && todo_ui_visible()) {
+            var _todo_rect = todo_panel_rect();
+            _right = _todo_rect[0] - 12;
+        }
+        var _width = string_width(global.toast_text) + _padding * 2;
+        var _height = string_height(global.toast_text) + _padding * 2;
+        draw_set_alpha(0.88);
+        draw_set_color(c_black);
+        draw_roundrect(_right - _width, _top, _right, _top + _height, false);
+        draw_set_alpha(1);
+        draw_set_color(c_yellow);
+        draw_text(_right - _width + _padding, _top + _padding, global.toast_text);
+        draw_set_color(c_white);
     }
-    var _width = string_width(global.toast_text) + _padding * 2;
-    var _height = string_height(global.toast_text) + _padding * 2;
-    draw_set_alpha(0.88);
-    draw_set_color(c_black);
-    draw_roundrect(_right - _width, _top, _right, _top + _height, false);
-    draw_set_alpha(1);
-    draw_set_color(c_yellow);
-    draw_text(_right - _width + _padding, _top + _padding, global.toast_text);
-    draw_set_color(c_white);
-}
 
-// ---- Game clock (top-right) ----
-// Display only. The idle-stress mechanic still runs in the background
-// (see "Idle stress timer" in character_core). Swap this block for clock art later.
-if (timer_hud_visible) {
-    var _tm_x2 = display_get_gui_width() - 16;
-    var _tm_y = 16;
-    var _tm_secs = floor(global.game_time);
-    var _tm_sec_part = _tm_secs mod 60;
-    var _tm_text = string(_tm_secs div 60) + ":" + (_tm_sec_part < 10 ? "0" : "") + string(_tm_sec_part);
-    var _tm_w = string_width(_tm_text);
-    var _tm_h = string_height(_tm_text);
+    // ---- Game clock (top-right) ----
+    // Display only. The idle-stress mechanic still runs in the background
+    // (see "Idle stress timer" in character_core). Swap this block for clock art later.
+    if (timer_hud_visible) {
+        var _tm_x2 = display_get_gui_width() - 16;
+        var _tm_y = 16;
+        var _tm_secs = is_undefined(global.shift_end_time) ? SHIFT_DURATION_SECONDS
+            : ceil(max(0, global.shift_end_time - global.game_time));
+        var _tm_sec_part = _tm_secs mod 60;
+        var _tm_text = string(_tm_secs div 60) + ":" + (_tm_sec_part < 10 ? "0" : "") + string(_tm_sec_part);
+        var _tm_w = string_width(_tm_text);
+        var _tm_h = string_height(_tm_text);
 
-    draw_set_valign(fa_top);
-    draw_set_halign(fa_left);
-    draw_set_alpha(0.75);
-    draw_set_color(c_black);
-    draw_rectangle(_tm_x2 - _tm_w - 8, _tm_y - 6, _tm_x2 + 6, _tm_y + _tm_h + 6, false);
-    draw_set_alpha(1);
-    draw_set_color(c_white);
-    draw_text(_tm_x2 - _tm_w, _tm_y, _tm_text);
-}
-
-// ---- Stress meter (top-left) ----
-if (stress_hud_visible) {
-    var _st_pct = clamp(stress_get_percent(), 0, 1);
-    var _st_x = 16;
-    var _st_y = 16;
-    var _st_w = 220;
-    var _st_h = 14;
-    var _st_flash = clamp(global.stress_flash_time / 1.5, 0, 1);
-    // Shake a little when stress goes up.
-    if (global.stress_last_change > 0 && _st_flash > 0) {
-        _st_x += irandom_range(-2, 2) * _st_flash;
-        _st_y += irandom_range(-1, 1) * _st_flash;
+        draw_set_valign(fa_top);
+        draw_set_halign(fa_left);
+        draw_set_alpha(0.75);
+        draw_set_color(c_black);
+        draw_rectangle(_tm_x2 - _tm_w - 8, _tm_y - 6, _tm_x2 + 6, _tm_y + _tm_h + 6, false);
+        draw_set_alpha(1);
+        draw_set_color(c_white);
+        draw_text(_tm_x2 - _tm_w, _tm_y, _tm_text);
     }
-    var _st_col = (_st_pct < 0.5)
-        ? merge_colour(make_color_rgb(90, 200, 120), c_yellow, _st_pct * 2)
-        : merge_colour(c_yellow, make_color_rgb(220, 60, 60), (_st_pct - 0.5) * 2);
 
-    draw_set_halign(fa_left);
-    draw_set_valign(fa_top);
-    draw_set_alpha(0.75);
-    draw_set_color(c_black);
-    draw_rectangle(_st_x - 6, _st_y - 6, _st_x + _st_w + 6, _st_y + _st_h + string_height("M") + 10, false);
-    draw_set_alpha(1);
-    draw_set_color(c_white);
-    draw_text(_st_x, _st_y, "Stress");
-    var _bar_y = _st_y + string_height("M") + 4;
-    draw_set_color(make_color_rgb(40, 40, 40));
-    draw_rectangle(_st_x, _bar_y, _st_x + _st_w, _bar_y + _st_h, false);
-    draw_set_color(_st_col);
-    if (_st_pct > 0) draw_rectangle(_st_x, _bar_y, _st_x + _st_w * _st_pct, _bar_y + _st_h, false);
-    draw_set_color(c_white);
-    draw_rectangle(_st_x, _bar_y, _st_x + _st_w, _bar_y + _st_h, true);
+    // ---- Stress meter (top-left) ----
+    if (stress_hud_visible) {
+        var _st_pct = clamp(stress_get_percent(), 0, 1);
+        var _st_x = 16;
+        var _st_y = 16;
+        var _st_w = 220;
+        var _st_h = 14;
+        var _st_flash = clamp(global.stress_flash_time / 1.5, 0, 1);
+        // Shake a little when stress goes up.
+        if (global.stress_last_change > 0 && _st_flash > 0) {
+            _st_x += irandom_range(-2, 2) * _st_flash;
+            _st_y += irandom_range(-1, 1) * _st_flash;
+        }
+        var _st_col = (_st_pct < 0.5)
+            ? merge_colour(make_color_rgb(90, 200, 120), c_yellow, _st_pct * 2)
+            : merge_colour(c_yellow, make_color_rgb(220, 60, 60), (_st_pct - 0.5) * 2);
 
-    // "+3" / "-5" pop-up that floats up and fades.
-    if (_st_flash > 0 && global.stress_last_change != 0) {
-        var _st_txt = (global.stress_last_change > 0 ? "+" : "") + string(global.stress_last_change);
-        draw_set_alpha(_st_flash);
-        draw_set_color(global.stress_last_change > 0 ? make_color_rgb(255, 90, 90) : make_color_rgb(110, 230, 140));
-        draw_text(_st_x + _st_w + 14, _bar_y - 4 - (1 - _st_flash) * 12, _st_txt);
+        draw_set_halign(fa_left);
+        draw_set_valign(fa_top);
+        draw_set_alpha(0.75);
+        draw_set_color(c_black);
+        draw_rectangle(_st_x - 6, _st_y - 6, _st_x + _st_w + 6, _st_y + _st_h + string_height("M") + 10, false);
+        draw_set_alpha(1);
+        draw_set_color(c_white);
+        draw_text(_st_x, _st_y, "Stress");
+        var _bar_y = _st_y + string_height("M") + 4;
+        draw_set_color(make_color_rgb(40, 40, 40));
+        draw_rectangle(_st_x, _bar_y, _st_x + _st_w, _bar_y + _st_h, false);
+        draw_set_color(_st_col);
+        if (_st_pct > 0) draw_rectangle(_st_x, _bar_y, _st_x + _st_w * _st_pct, _bar_y + _st_h, false);
+        draw_set_color(c_white);
+        draw_rectangle(_st_x, _bar_y, _st_x + _st_w, _bar_y + _st_h, true);
+
+        // "+3" / "-5" pop-up that floats up and fades.
+        if (_st_flash > 0 && global.stress_last_change != 0) {
+            var _st_txt = (global.stress_last_change > 0 ? "+" : "") + string(global.stress_last_change);
+            draw_set_alpha(_st_flash);
+            draw_set_color(global.stress_last_change > 0 ? make_color_rgb(255, 90, 90) : make_color_rgb(110, 230, 140));
+            draw_text(_st_x + _st_w + 14, _bar_y - 4 - (1 - _st_flash) * 12, _st_txt);
+        }
+        draw_set_alpha(1);
+        draw_set_color(c_white);
     }
-    draw_set_alpha(1);
-    draw_set_color(c_white);
+
+    // To-do tab + clipboard (top right, under the clock).
+    todo_draw_gui();
+
+    // Temporary item inventory. It is drawn before dialogue so a dialogue box can
+    // naturally cover it while the player is talking.
+    inventory_draw_gui();
+    tourniquet_minigame_draw();
+    cpr_minigame_draw();
+    gauze_minigame_draw();
+    box_breath_draw();
+    // Rescue deadlines continue in Step, without displaying the countdown.
+
+    }
+    intro_cover_draw();
+    if (opening_tutorial_is_active()) opening_tutorial_draw();
 }
-
-// To-do tab + clipboard (top right, under the clock).
-todo_draw_gui();
-
-// Temporary item inventory. It is drawn before dialogue so a dialogue box can
-// naturally cover it while the player is talking.
-inventory_draw_gui();
-tourniquet_minigame_draw();
-cpr_minigame_draw();
-gauze_minigame_draw();
-box_breath_draw();
-// Rescue deadlines continue in Step, without displaying the countdown.
-
-intro_cover_draw();
 
 if (dialogue_active) {
     var _gui_width = display_get_gui_width();
@@ -137,7 +144,8 @@ if (dialogue_active) {
         var _o_label = _o.is_action ? "[" + _o.text + "]" : _o.text;
         _opts_h += string_height_ext("> " + _o_label, _line_step, _text_w) + 16;
     }
-    var _box_h = max(floor(_gui_height * 0.24), max(_body_h, _opts_h) + _pad * 2);
+    var _box_h = opening_tutorial_is_active() ? opening_tutorial_box_height()
+        : max(floor(_gui_height * 0.24), max(_body_h, _opts_h) + _pad * 2);
     var _slide = (1 - _ease_out) * 24;
     var _box_y2 = _gui_height - _margin + _slide;
     var _box_y1 = _box_y2 - _box_h;
@@ -223,7 +231,7 @@ if (dialogue_active) {
     if (dialogue_stage == "TYPING" || dialogue_stage == "HOLD") {
         var _visible_text = string_copy(dialogue_entry.body, 1, dialogue_reveal_count);
         // NPC lines get fuzzier as stress rises (see "Stress effects" in character_core).
-        draw_text_stress_fuzzy(_text_x, _content_y, _visible_text, _line_step, _text_w);
+        draw_text_stress_fuzzy(_text_x, _content_y, _visible_text, _line_step, _text_w, !_ending);
     } else if (dialogue_stage == "CHOICES") {
         var _option_y = _content_y;
         if (!dialogue_show_body) {
@@ -264,4 +272,4 @@ if (dialogue_active) {
 }
 
 // Breakdown cutscene draws over everything (placeholder until the artists' version is in).
-breakdown_draw_gui();
+if (!_ending) breakdown_draw_gui();

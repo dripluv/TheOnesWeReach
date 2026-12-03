@@ -3,7 +3,7 @@
 function tourniquet_minigame_init() {
     if (!variable_global_exists("tourniquet_minigame")) {
         global.tourniquet_minigame = {
-            active: false,
+            active: false, practice: false,
             phase: "CLOSED",
             owner: noone,
             patient_id: "",
@@ -47,21 +47,22 @@ function tourniquet_minigame_get_result() {
 }
 
 function tourniquet_minigame_stress_percent() {
+    if (global.tourniquet_minigame.practice) return 0;
     // The current project stores Stress in 0..100. Higher Stress makes the
     // minigame harder: the player's windows become narrower and less stable.
     return clamp(stress_get_percent(), 0, 1);
 }
 
 function tourniquet_minigame_difficulty_percent() {
-    // The treatment difficulty reaches its cap at Stress 80. Stress above 80
+    // The treatment difficulty reaches its cap at Stress 90. Stress above 90
     // remains maximally difficult without making the minigame chaotic.
-    return clamp(tourniquet_minigame_stress_percent() / 0.80, 0, 1);
+    return clamp(tourniquet_minigame_stress_percent() / 0.90, 0, 1);
 }
 
 function tourniquet_minigame_stress_instability() {
     // Keep low-Stress play stable. Instability starts around Stress 40,
-    // ramps up gradually, and reaches its maximum at Stress 80. Values above
-    // 80 stay at the same maximum instead of becoming needlessly chaotic.
+    // ramps up gradually, and reaches its maximum at Stress 90. Values above
+    // 90 stay at the same maximum instead of becoming needlessly chaotic.
     return clamp((tourniquet_minigame_stress_percent() - 0.38) / 0.42, 0, 1);
 }
 
@@ -87,8 +88,8 @@ function tourniquet_minigame_force_per_turn() {
 
 // Shared GUI geometry keeps the mouse target and the drawing in the same place.
 function tourniquet_minigame_layout() {
-    var _gui_w = display_get_gui_width();
-    var _gui_h = display_get_gui_height();
+    var _gui_w = minigame_gui_width();
+    var _gui_h = minigame_gui_height();
     var _w = min(740, _gui_w - 32);
     var _h = min(540, _gui_h - 32);
     var _x = (_gui_w - _w) * 0.5;
@@ -110,20 +111,21 @@ function tourniquet_minigame_turn_delta(_previous, _current) {
     return ((_previous - _current + 540) mod 360) - 180;
 }
 
-function tourniquet_minigame_start(_owner) {
+function tourniquet_minigame_start(_owner, _practice = false) {
     tourniquet_minigame_init();
 
-    if (!inventory_has(TOURNIQUET_ITEM_ID)) {
+    if (!_practice && !inventory_has(TOURNIQUET_ITEM_ID)) {
         ui_show_toast("You need a tourniquet first");
         return false;
     }
     if (global.tourniquet_minigame.active || cpr_minigame_is_active() || gauze_minigame_is_active() || box_breath_is_active()) return false;
-    var _patient = patient_id_from_npc(_owner);
+    var _patient = _practice ? "" : patient_id_from_npc(_owner);
     var _attempt = _patient == "" ? 0 : patient_begin_treatment(_patient, PatientTreatment.TOURNIQUET);
     if (_patient != "" && _attempt == 0) return false;
 
     var _state = global.tourniquet_minigame;
     _state.active = true;
+    _state.practice = _practice;
     _state.phase = "POSITION";
     _state.owner = _owner;
     _state.patient_id = _patient;
@@ -155,7 +157,7 @@ function tourniquet_minigame_start(_owner) {
 function tourniquet_minigame_restart() {
     tourniquet_minigame_init();
     var _state = global.tourniquet_minigame;
-    if (!_state.active || _state.phase == "RESULT") return;
+    if (!_state.active || (_state.phase == "RESULT" && !_state.practice)) return;
 
     _state.phase = "POSITION";
     _state.position = 0.50;
@@ -177,9 +179,9 @@ function tourniquet_minigame_restart() {
 }
 
 function tourniquet_score_reward(_score) {
-    if (_score >= 90) return 50;
-    if (_score >= 75) return 30;
-    return 15;
+    if (_score >= 90) return 10;
+    if (_score >= 75) return 5;
+    return 2;
 }
 
 function tourniquet_minigame_finish() {
@@ -224,7 +226,7 @@ function tourniquet_minigame_finish() {
             _state.grade = "Incorrect treatment";
             _state.failed = true;
         }
-    } else {
+    } else if (!_state.practice) {
         inventory_remove(TOURNIQUET_ITEM_ID, 1);
         if (_state.failed) stress_increase(20, "tourniquet treatment failed");
         else stress_reduce(tourniquet_score_reward(_state.total_score), "successful tourniquet treatment");
@@ -269,13 +271,13 @@ function tourniquet_minigame_step(_seconds) {
     // interaction while the treatment overlay owns the controls.
     global.inventory_input_consumed = true;
 
-    if (keyboard_check_pressed(vk_escape)) {
+    if (!_state.practice && keyboard_check_pressed(vk_escape)) {
         audio_play_sfx(snd_ui_click);
         tourniquet_minigame_cancel();
         return;
     }
 
-    if (keyboard_check_pressed(ord("R")) && _state.phase != "RESULT") {
+    if (!shift_gameplay_locked() && keyboard_check_pressed(ord("R")) && (_state.phase != "RESULT" || _state.practice)) {
         tourniquet_minigame_restart();
         return;
     }
@@ -318,7 +320,7 @@ function tourniquet_minigame_step(_seconds) {
             stress_timer_reset();
         }
     } else if (_state.phase == "TIGHTEN") {
-        _state.timer -= _seconds;
+        if (!_state.practice) _state.timer -= _seconds;
         var _instability = tourniquet_minigame_stress_instability();
         _state.force = max(0, _state.force - _seconds * lerp(0.10, 0.25, _instability));
 
@@ -332,8 +334,8 @@ function tourniquet_minigame_step(_seconds) {
         }
 
         var _layout = tourniquet_minigame_layout();
-        var _mx = device_mouse_x_to_gui(0);
-        var _my = device_mouse_y_to_gui(0);
+        var _mx = minigame_mouse_x();
+        var _my = minigame_mouse_y();
         var _radius = point_distance(_layout.dial_x, _layout.dial_y, _mx, _my);
         var _in_ring = _radius >= 24 * _layout.scale && _radius <= 112 * _layout.scale;
         var _spinning = false;
@@ -363,7 +365,7 @@ function tourniquet_minigame_step(_seconds) {
             tourniquet_minigame_finish();
             return;
         }
-        if (_state.timer <= 0) {
+        if (!_state.practice && _state.timer <= 0) {
             // Timeout submits the current force automatically.
             tourniquet_minigame_finish();
             return;
@@ -388,8 +390,8 @@ function tourniquet_minigame_draw() {
     var _state = global.tourniquet_minigame;
     if (!_state.active) return;
 
-    var _w = display_get_gui_width();
-    var _h = display_get_gui_height();
+    var _w = minigame_gui_width();
+    var _h = minigame_gui_height();
     var _layout = tourniquet_minigame_layout();
     var _s = _layout.scale;
     var _panel_x = _layout.x;
@@ -451,20 +453,13 @@ function tourniquet_minigame_draw() {
     }
 
     var _text_x = _panel_x + _panel_w * 0.49;
-    var _text_w = _panel_w * 0.47 - 20;
 
     if (_state.phase == "POSITION") {
         draw_set_color(c_white);
         draw_text(_text_x, _panel_y + 90 * _s, "1. POSITION");
-        draw_text_ext(_text_x, _panel_y + 124 * _s,
-            "Move the strap onto the green area above the wound.", -1, _text_w);
-        draw_text(_text_x, _panel_y + 214 * _s, "W / S: move strap");
-        draw_text(_text_x, _panel_y + 248 * _s, "E: lock position");
     } else if (_state.phase == "TIGHTEN") {
         draw_set_color(c_white);
         draw_text(_text_x, _panel_y + 58 * _s, "2. TIGHTEN");
-        draw_text_ext(_text_x, _panel_y + 88 * _s,
-            "Hold left mouse and circle around the rod.", -1, _text_w);
         var _cx = _layout.dial_x;
         var _cy = _layout.dial_y;
         var _radius = _layout.dial_radius;
@@ -506,7 +501,7 @@ function tourniquet_minigame_draw() {
         draw_text(_text_x, _bar_y - 26 * _s,
             "Tightness: " + string_format(_state.force * 100, 2, 0) + "%");
         draw_text(_text_x, _panel_y + _panel_h - 100 * _s,
-            "Time: " + string_format(max(0, _state.timer), 2, 1) + "    E: submit");
+            _state.practice ? "E: submit" : "Time: " + string_format(max(0, _state.timer), 2, 1) + "    E: submit");
     } else if (_state.phase == "RESULT") {
         var _result_y = _panel_y + 110 * _s;
         draw_set_color(_state.failed ? make_color_rgb(240, 100, 90) : make_color_rgb(130, 230, 145));
@@ -515,12 +510,12 @@ function tourniquet_minigame_draw() {
         draw_text(_text_x, _result_y + 42, "Position: " + string_format(_state.position_score * 100, 2, 0) + "%");
         draw_text(_text_x, _result_y + 76, "Tightness: " + string_format(_state.force_score * 100, 2, 0) + "%");
         draw_text(_text_x, _result_y + 110, "Total: " + string_format(_state.total_score, 2, 0) + "%");
-        draw_text(_text_x, _result_y + 170, "Press ESC to return");
+        draw_text(_text_x, _result_y + 170, _state.practice ? (_state.failed ? "Press R to try again" : "Practice complete") : "Press ESC to return");
     }
 
     if (_state.phase != "RESULT") {
         draw_set_color(make_color_rgb(190, 190, 200));
-        draw_text(_panel_x + 24, _panel_y + _panel_h - 42, "R: restart     ESC: cancel");
+        draw_text(_panel_x + 24, _panel_y + _panel_h - 42, _state.practice ? "R: restart" : (shift_gameplay_locked() ? "ESC: cancel" : "R: restart     ESC: cancel"));
     }
     draw_set_alpha(1);
     draw_set_color(c_white);

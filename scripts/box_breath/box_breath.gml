@@ -8,7 +8,7 @@
 function box_breath_init() {
     if (!variable_global_exists("box_breath")) {
         global.box_breath = {
-            active: false, elapsed: 0, last_hit: -1, flash: 0,
+            active: false, elapsed: 0, last_hit: -1, flash: 0, practice: false, practice_hits: 0,
             ripple: 0, ripple_node: -1, phase: -1, breath: -1,
             music: -1, paused_audio: []
         };
@@ -20,14 +20,16 @@ function box_breath_is_active() {
     return global.box_breath.active;
 }
 
-function box_breath_start() {
+function box_breath_start(_practice = false) {
     box_breath_init();
-    if (global.box_breath.active || dialogue_is_active() || breakdown_is_active()
+    if (global.box_breath.active || (!_practice && dialogue_is_active()) || breakdown_is_active()
         || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active()) return false;
     if (variable_global_exists("door_transitioning") && global.door_transitioning) return false;
 
     var _s = global.box_breath;
     _s.active = true;
+    _s.practice = _practice;
+    _s.practice_hits = 0;
     _s.elapsed = 0;
     _s.last_hit = -1;
     _s.flash = 0;
@@ -36,7 +38,7 @@ function box_breath_start() {
     _s.phase = -1;
     _s.breath = -1;
     _s.paused_audio = [];
-    if (variable_global_exists("audio") && is_struct(global.audio)) {
+    if (_practice && variable_global_exists("audio") && is_struct(global.audio)) {
         var _audio = global.audio;
         for (var _i = 0; _i < array_length(_audio.stems); ++_i) {
             var _inst = _audio.stems[_i].inst;
@@ -51,9 +53,8 @@ function box_breath_start() {
         }
         audio_emitter_gain(_audio.amb_emitter, 0, 0);
     }
-    var _master = variable_global_exists("audio_volume_master") ? global.audio_volume_master : 1;
-    var _music = variable_global_exists("audio_volume_music") ? global.audio_volume_music : 1;
-    _s.music = audio_play_sound(snd_box_breath, 10, true, 0.55 * _master * _music);
+    // Opening tutorial practice stays quiet. Regular breathing keeps the live game mix.
+    _s.music = -1;
     global.inventory_input_consumed = true;
     stress_timer_reset();
     return true;
@@ -64,20 +65,22 @@ function box_breath_close() {
     if (!_s.active) return;
     if (_s.music != -1) audio_stop_sound(_s.music);
     if (_s.breath != -1) audio_stop_sound(_s.breath);
-    if (variable_global_exists("audio") && is_struct(global.audio)) {
-        var _audio = global.audio;
-        for (var _i = 0; _i < array_length(_audio.stems); ++_i) {
-            _audio.stems[_i].gain = 0;
-            audio_sound_gain(_audio.stems[_i].inst, 0, 0);
+    if (_s.practice) {
+        if (variable_global_exists("audio") && is_struct(global.audio)) {
+            var _audio = global.audio;
+            for (var _i = 0; _i < array_length(_audio.stems); ++_i) {
+                _audio.stems[_i].gain = 0;
+                audio_sound_gain(_audio.stems[_i].inst, 0, 0);
+            }
+            _audio.infra_gain = 0;
+            audio_sound_gain(_audio.infra_inst, 0, 0);
         }
-        _audio.infra_gain = 0;
-        audio_sound_gain(_audio.infra_inst, 0, 0);
-    }
-    for (var _i = 0; _i < array_length(_s.paused_audio); ++_i) {
-        if (audio_is_paused(_s.paused_audio[_i])) audio_resume_sound(_s.paused_audio[_i]);
-    }
-    if (variable_global_exists("audio") && is_struct(global.audio)) {
-        audio_emitter_gain(global.audio.amb_emitter, 1, 0);
+        for (var _i = 0; _i < array_length(_s.paused_audio); ++_i) {
+            if (audio_is_paused(_s.paused_audio[_i])) audio_resume_sound(_s.paused_audio[_i]);
+        }
+        if (variable_global_exists("audio") && is_struct(global.audio)) {
+            audio_emitter_gain(global.audio.amb_emitter, 1, 0);
+        }
     }
     _s.active = false;
     _s.music = -1;
@@ -98,7 +101,8 @@ function box_breath_press(_key) {
     _s.flash = 0.35;
     _s.ripple = BOX_BREATH_RIPPLE;
     _s.ripple_node = _beat mod 16;
-    stress_reduce(BOX_BREATH_REWARD, "box breathing");
+    if (_s.practice) _s.practice_hits++;
+    else stress_reduce(BOX_BREATH_REWARD, "box breathing");
     stress_timer_reset();
     return true;
 }
@@ -125,7 +129,7 @@ function box_breath_step(_seconds) {
     var _s = global.box_breath;
     if (!_s.active) return;
     global.inventory_input_consumed = true;
-    if (keyboard_check_pressed(vk_escape)) {
+    if (!_s.practice && keyboard_check_pressed(vk_escape)) {
         box_breath_close();
         return;
     }
@@ -167,8 +171,8 @@ function box_breath_draw() {
     }
 
     var _s = global.box_breath;
-    var _gw = display_get_gui_width();
-    var _gh = display_get_gui_height();
+    var _gw = minigame_gui_width();
+    var _gh = minigame_gui_height();
     var _size = min(600, _gw - 32, _gh - 32);
     var _cx = _gw * 0.5;
     var _cy = _gh * 0.5;
@@ -199,7 +203,7 @@ function box_breath_draw() {
     draw_set_halign(fa_center);
     draw_set_valign(fa_middle);
     draw_set_color(_dark);
-    draw_text(_cx, _bottom - _size * 0.055, "Press 1-4 to match the number the dot reaches   |   ESC: exit");
+    draw_text(_cx, _bottom - _size * 0.055, _s.practice ? "Match the number the dot reaches" : "Press 1-4 to match the number the dot reaches   |   ESC: exit");
 
     draw_set_color(_line);
     draw_line_width(_x1, _y1, _x2, _y1, 5);
@@ -250,9 +254,8 @@ function box_breath_draw() {
     gpu_set_texfilter(_old_filter);
     draw_set_color(_dark);
     draw_text_transformed(_cx, _cy + _size * 0.16, _labels[_phase], 1.4, 1.4, 0);
-    draw_text(_cx, _cy + _size * 0.21, "4 seconds per side");
     draw_set_color(_s.flash > 0 ? make_color_rgb(73, 151, 111) : _dark);
-    draw_text(_cx, _cy + _size * 0.27, "Stress: " + string(ceil(stress_get())));
+    draw_text(_cx, _cy + _size * 0.27, _s.practice ? "Practice: " + string(_s.practice_hits) + "/" + string(TUTORIAL_BREATH_HITS) : "Stress: " + string(ceil(stress_get())));
     draw_set_font(_old_font);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);

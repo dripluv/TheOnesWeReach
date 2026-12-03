@@ -62,7 +62,18 @@ menu_activate = function(_action) {
             global.patient_runtime_state = undefined;
             dialogue_story_reset();
             todo_clear();
+            todo_set_open(false);
+            global.todo_anim = 0;
             global.intro_done = false;
+            global.intro_playing = false;
+            global.game_time = 0;
+            global.stress_timer_paused = false;
+            stress_timer_reset();
+            global.player_stress = STRESS_START;
+            global.dialogue_asked = {};
+            global.inventory = [];
+            shift_reset();
+            opening_tutorial_reset();
             menu_leaving = true;
             break;
         case "tutorial":

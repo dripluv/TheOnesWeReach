@@ -3,15 +3,16 @@ if (dialogue_choice_index == DialogueResult.CANCEL || dialogue_choice_index == D
 
 switch (dialogue_result_key) {
     case "tina_root":
-        if (dialogue_choice_index == 0) call_dialogue("tina_tutorial_1", 0.03, 1.6);
+        switch(dialogue_choice_index) {
+		case 0: call_dialogue("tina_tutorial_1", 0.03, 1.6); break;
+		case 1: call_dialogue("tina_box_breathing_1", 0.03, 1.6); break;
+        case 2: call_dialogue("tina_tourniquet_1", 0.03, 1.6); break;
+        case 3: call_dialogue("tina_gauze_1", 0.03, 1.6); break;
+        case 4: call_dialogue("tina_cpr_1", 0.03, 1.6); break;
+		}
         break;
     case "tina_tutorial_1":
-        switch (dialogue_choice_index) {
-            case 0: call_dialogue("tina_box_breathing_1", 0.03, 1.6); break;
-            case 1: call_dialogue("tina_tourniquet_1", 0.03, 1.6); break;
-            case 2: call_dialogue("tina_gauze_1", 0.03, 1.6); break;
-            case 3: call_dialogue("tina_cpr_1", 0.03, 1.6); break;
-        }
+         if (dialogue_choice_index == 0) call_dialogue("tina_tutorial_2", 0.03, 1.4);
         break;
     case "tina_box_breathing_1": call_dialogue("tina_box_breathing_2", 0.03, 1.6); break;
     case "tina_box_breathing_2": call_dialogue("tina_box_breathing_3", 0.03, 1.6); break;
@@ -25,7 +26,7 @@ switch (dialogue_result_key) {
     case "tina_tourniquet_3":
     case "tina_gauze_3":
     case "tina_cpr_3":
-        call_dialogue("tina_tutorial_1", 0.03, 1.6);
+        call_dialogue("tina_root", 0.03, 1.6);
         break;
 	case "tina_tutorial_2":
         if (dialogue_choice_index == 0) call_dialogue("tina_tutorial_3", 0.03, 1.4);

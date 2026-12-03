@@ -25,7 +25,7 @@ function patient_defaults() {
     return {
         enabled: true, deadline: 90, has_deadline: true, can_die: true, examination_key: "",
         examination_speed: 0.06, examination_wait: 1.0,
-        failure: {}, misuse: {}, portrait_sprite: undefined, looks: {},
+        failure: {}, misuse: {}, portrait_sprite: undefined, world_object: undefined, looks: {},
         rescue_task: undefined, report_task: undefined,
         pending_rules: "Configuration is disabled",
         initialize: undefined, update: undefined, treatment_status: undefined,
@@ -144,7 +144,8 @@ function patient_register(_definition) {
     if (variable_struct_exists(_states, _definition.id)) show_error(patient_config_error(_definition.id, "id", "is already registered"), true);
     var _state = {
         definition: _definition, remaining: -1, next_step: 0, outcome: "unknown",
-        attempt_serial: 0, pending_attempt: 0, pending_treatment: -1
+        attempt_serial: 0, pending_attempt: 0, pending_treatment: -1,
+        saved_room: noone, evacuated: false
     };
     variable_struct_set(_states, _definition.id, _state);
     var _initialize = _definition.initialize;
@@ -171,6 +172,7 @@ function patient_binding_error(_definition, _dialogues) {
     if (!variable_struct_exists(_dialogues, _definition.examination_key)) {
         return patient_config_error(_id, "examination_key", "references missing dialogue '" + _definition.examination_key + "'");
     }
+    if (is_undefined(_definition.world_object)) return patient_config_error(_id, "world_object", "must reference the patient's NPC object");
     return "";
 }
 
@@ -188,6 +190,46 @@ function patient_bind(_patient) {
     sprite_index = _def.world_sprite;
     if (!is_undefined(_def.portrait_sprite)) portrait_sprite = _def.portrait_sprite;
     patient_apply_sprite();
+    if (_state.outcome == "lived" && _state.evacuated && room == _state.saved_room) {
+        instance_destroy();
+        return;
+    }
+}
+
+function patient_mark_room_exit(_source_room) {
+    var _states = patient_states();
+    var _ids = variable_struct_get_names(_states);
+    for (var _i = 0; _i < array_length(_ids); ++_i) {
+        var _state = variable_struct_get(_states, _ids[_i]);
+        if (_state.outcome == "lived" && !_state.evacuated && _state.saved_room == _source_room) {
+            _state.evacuated = true;
+        }
+    }
+}
+
+function patient_evacuation_sync() {
+    if (room != rm_apartment_base || instance_number(obj_ambulance) <= 0) return;
+    var _catalog = patient_catalog();
+    var _slot = 0;
+    for (var _i = 0; _i < array_length(_catalog); ++_i) {
+        var _create_definition = _catalog[_i];
+        var _definition = _create_definition();
+        var _state = patient_get_state(_definition.id);
+        if (is_undefined(_state) || _state.outcome != "lived" || !_state.evacuated) continue;
+        var _patient_object = _state.definition.world_object;
+        if (instance_number(_patient_object) == 0) {
+            // Three compact slots form a row beneath the ambulance; a second row holds the rest.
+            var _col = _slot mod 3;
+            var _row = floor(_slot / 3);
+            var _x = 176 + _col * 48;
+            var _y = 688 + _row * 48;
+            var _evacuee = instance_create_layer(_x, _y, "Spawns", _patient_object);
+            _evacuee.x = _x;
+            _evacuee.y = _y;
+            _evacuee.depth = -_y;
+        }
+        _slot += 1;
+    }
 }
 
 function patient_state_sprite(_state) {
@@ -241,6 +283,10 @@ function patient_set_outcome(_patient, _outcome) {
     if (_state.outcome != "unknown" || (_outcome != "lived" && _outcome != "died")) return false;
     if (_outcome == "died" && !_state.definition.can_die) return false;
     _state.outcome = _outcome;
+    if (_outcome == "lived") {
+        _state.saved_room = room;
+        _state.evacuated = false;
+    }
     if (variable_struct_exists(_state, "has_pulse")) _state.has_pulse = _outcome == "lived";
     if (_outcome == "died" && variable_struct_exists(_state, "conscious")) _state.conscious = false;
     _state.pending_attempt = 0;
