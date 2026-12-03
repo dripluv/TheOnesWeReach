@@ -35,6 +35,7 @@ switch (dialogue_result_key) {
         if (dialogue_choice_index == 0) call_dialogue("lily_maya_died_1", 0.03, 1.5);
         break;
     case "lily_maya_died_1":
+		sprite_index = LilyCryAnim;
         if (dialogue_choice_index == 0) call_dialogue("lily_maya_died_2", 0.03, 1.5);
         break;
 

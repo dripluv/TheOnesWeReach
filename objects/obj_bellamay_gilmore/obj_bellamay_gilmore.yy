@@ -35,8 +35,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"Bella_MayWorldSprite",
-    "path":"sprites/Bella_MayWorldSprite/Bella_MayWorldSprite.yy",
+    "name":"BellaMayCryAnim",
+    "path":"sprites/BellaMayCryAnim/BellaMayCryAnim.yy",
   },
   "spriteMaskId":null,
   "visible":true,

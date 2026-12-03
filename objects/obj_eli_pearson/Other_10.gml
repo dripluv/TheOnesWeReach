@@ -28,6 +28,7 @@ switch (dialogue_result_key) {
         if (dialogue_choice_index == 0) call_dialogue("eli_nia_died_1", 0.04, 1.5);
         break;
     case "eli_nia_died_1":
+		sprite_index = EliCryAnim;
         if (dialogue_choice_index == 0) call_dialogue("eli_nia_died_2", 0.05, 1.5);
         break;
 

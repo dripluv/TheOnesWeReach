@@ -43,6 +43,7 @@ switch (dialogue_result_key) {
         if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_died_1", 0.04, 3.0);
         break;
     case "ethan_caleb_died_1":
+		sprite_index = EthanCryAnim;
         if (dialogue_choice_index == 0) call_dialogue("ethan_caleb_died_2", 0.04, 3.0);
         break;
 

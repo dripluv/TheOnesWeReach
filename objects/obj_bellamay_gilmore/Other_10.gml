@@ -21,7 +21,8 @@ switch (dialogue_result_key) {
 		if (dialogue_choice_index == 0) call_dialogue("bella_root", 0.04, 0, false);
         break;
     case "bella_root_2":
-        if (dialogue_choice_index == 0) call_dialogue("bella_root_2_1", 0.07, 1);
+		sprite_index = Bella_MayWorldSprite;
+		if (dialogue_choice_index == 0) call_dialogue("bella_root_2_1", 0.07, 1);
         break;
 	case "bella_root_2_1":
         if (dialogue_choice_index == 0) call_dialogue("bella_root_2_2", 0.07, 1);
@@ -39,6 +40,7 @@ switch (dialogue_result_key) {
         if (dialogue_choice_index == 0) call_dialogue("bella_charlotte_died_1", 0.07, 1);
         break;
     case "bella_charlotte_died_1":
+		sprite_index = BellaMayCryAnim;
         if (dialogue_choice_index == 0) call_dialogue("bella_charlotte_died_2", 0.07, 1);
         break;
 
