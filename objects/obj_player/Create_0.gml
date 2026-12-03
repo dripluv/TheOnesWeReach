@@ -45,4 +45,4 @@ stress = variable_global_exists("player_stress") ? global.player_stress : STRESS
 
 // Gage add a sprite called spr_player_breakdown,
 // it plays automatically while the breakdown cutscene is active
-breakdown_sprite = asset_get_index("spr_player_breakdown");
+breakdown_sprite = asset_get_index("PlayerBreakDownAnim");

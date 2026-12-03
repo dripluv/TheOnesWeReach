@@ -393,6 +393,8 @@ function DialogueDatabase_Create() {
 		charlotte_root: new DialogueText("Charlotte is bleeding out."),
 		charlotte_needs_cpr: new DialogueText("Charlotte has no pulse after the failed tourniquet. She needs CPR now."),
 		
+		patient_dead_default: new DialogueText("You're too late for them."),
+		
 		#endregion patient dialogue
 		
 		
