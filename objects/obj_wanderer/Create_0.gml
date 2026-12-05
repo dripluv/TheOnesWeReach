@@ -1,5 +1,5 @@
 event_inherited();
-display_name = "Resident";
+display_name = "EMT";
 config.display_name = display_name;
 var _looks = [person1, person2, person3];
 sprite_index = _looks[irandom(array_length(_looks) - 1)];

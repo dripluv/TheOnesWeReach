@@ -174,6 +174,22 @@ function DialogueDatabase_Create() {
 		
 		#endregion wanderer dialogue
 		
+		#region resident dialogue
+		
+		resident_help: DialogueNoTreatments(new DialogueText("Why aren't you helping them?")),
+		
+		resident_save: DialogueNoTreatments(new DialogueText("You have to save them!")),
+		
+		resident_death: DialogueNoTreatments(new DialogueText("So much death and destruction...")),
+		
+		resident_touch: DialogueStress(new DialogueText("DON'T TOUCH ME DON'T TOUCH ME DON'T TOUCH ME"), 15),
+		
+		resident_hurts: DialogueStress(new DialogueText("IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HUR TS I T  HUR T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S"), 15),
+		
+		resident_no_help: DialogueStress(new DialogueText("I DON'T WANT YOUR HELP!"), 15),
+		
+		#endregion resident dialogue
+		
 		#region jacob dialogue
 		
 		//implement mechanical tutorial here
@@ -377,7 +393,6 @@ function DialogueDatabase_Create() {
 		
 		#endregion bella dialogue
 
-		
 		#region patient dialogue
 		
 		maya_root: new DialogueText("Maya is bleeding out and her pulse is weak."),
@@ -393,10 +408,9 @@ function DialogueDatabase_Create() {
 		charlotte_root: new DialogueText("Charlotte is bleeding out."),
 		charlotte_needs_cpr: new DialogueText("Charlotte has no pulse after the failed tourniquet. She needs CPR now."),
 		
-		patient_dead_default: new DialogueText("You're too late for them."),
+		patient_dead_default: DialogueStress(new DialogueText("You're too late for them."), 20),
 		
 		#endregion patient dialogue
-		
 		
 		#region cpr rejections
 		// Shown when the player tries CPR on someone whose cpr_reaction is CprReaction.REJECT.
@@ -414,6 +428,10 @@ function DialogueDatabase_Create() {
 		eli_cpr_reject:  DialogueStress(new DialogueText("Woah, hey, get off me! It's my kids that need you, not me!"), STRESS_CPR_REJECTED),
 		
 		bella_cpr_reject:  DialogueStress(new DialogueText("Ow, stop it! That hurts!"), STRESS_CPR_REJECTED),
+		
+		patient_cpr_reject: DialogueStress(new DialogueText("They're gone. You can't save them."), STRESS_CPR_REJECTED),
+		
+		npc_cpr_reject: DialogueStress(new DialogueText("What the hell is wrong with you?"), STRESS_CPR_REJECTED),
 
 		
 		#endregion cpr rejections
