@@ -33,8 +33,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"MayaWorld",
-    "path":"sprites/MayaWorld/MayaWorld.yy",
+    "name":"MayaHurt",
+    "path":"sprites/MayaHurt/MayaHurt.yy",
   },
   "spriteMaskId":null,
   "visible":true,

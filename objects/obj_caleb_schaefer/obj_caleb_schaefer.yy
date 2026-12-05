@@ -33,8 +33,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"CalebWorld",
-    "path":"sprites/CalebWorld/CalebWorld.yy",
+    "name":"CalebHurt",
+    "path":"sprites/CalebHurt/CalebHurt.yy",
   },
   "spriteMaskId":null,
   "visible":true,
