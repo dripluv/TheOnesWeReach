@@ -9,7 +9,7 @@ function patient_config_caleb() {
         looks: { hurt: CalebHurt, lived: CalebWorld, died: CalebDead },
         examination_key: "caleb_root",
         saved_dialogue_key: "caleb_saved_thanks_placeholder",
-        sequence: [PatientTreatment.GAUZE, PatientTreatment.CPR],
+        sequence: [PatientTreatment.CPR, PatientTreatment.GAUZE],
         rescue_task: { id: "save_caleb", text: "Help Caleb, Ethan's brother" },
         report_task: { id: "tell_ethan", text: "Tell Ethan what happened to Caleb" },
         // Misuse applies regardless of the minigame score.

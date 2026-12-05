@@ -395,9 +395,9 @@ function DialogueDatabase_Create() {
 
 		#region patient dialogue
 		
-		maya_root: new DialogueText("Maya is bleeding out and her pulse is weak."),
+		maya_root: new DialogueText("Maya is bleeding out and her pulse has stopped. Control the bleeding and restart her heart."),
 		
-		caleb_root: new DialogueText("Caleb has mild bleeding and his pulse is weak"),
+		caleb_root: new DialogueText("Caleb has mild bleeding and his pulse has stopped. Restart his heart and stop the bleeding."),
 		
 		nia_root: new DialogueText("Nia has mild bleeding from several places."),
 		nia_fainted: new DialogueText("Nia has fainted, but she still has a pulse. Wait for her to wake up."),
@@ -405,7 +405,7 @@ function DialogueDatabase_Create() {
 		
 		vivian_root: new DialogueText("Vivian has mild bleeding from several places."),
 		
-		charlotte_root: new DialogueText("Charlotte is bleeding out."),
+		charlotte_root: new DialogueText("Charlotte is bleeding out. Control the bleeding."),
 		charlotte_needs_cpr: new DialogueText("Charlotte has no pulse after the failed tourniquet. She needs CPR now."),
 		
 		patient_dead_default: DialogueStress(new DialogueText("You're too late for them."), 20),
