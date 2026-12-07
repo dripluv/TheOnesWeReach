@@ -24,6 +24,16 @@
 #macro TODO_COL_DONE_INK   make_color_rgb(140, 128, 112)
 #macro TODO_COL_CLIP       make_color_rgb(170, 172, 178)
 #macro TODO_COL_GLOW       make_color_rgb(255, 214, 110)
+#macro TODO_COL_URGENT     make_color_rgb(150, 82, 10)
+#macro TODO_COL_CRITICAL   make_color_rgb(165, 20, 20)
+#macro TODO_TAG_SCALE      0.7
+#macro TODO_TAG_CRITICAL   "(CRITICAL)"
+
+enum TodoPriority {
+    ROUTINE,
+    URGENT,
+    CRITICAL
+}
 
 function todo_init() {
     if (!variable_global_exists("todo_items")) global.todo_items = [];
@@ -47,10 +57,18 @@ function todo_is_done(_id) {
     return _i != -1 && global.todo_items[_i].done;
 }
 
-function todo_add(_id, _text, _notify = true) {
+function todo_add(_id, _text, _notify = true, _priority = TodoPriority.ROUTINE) {
     todo_init();
     if (todo_has(_id)) return false;
-    array_push(global.todo_items, { id: _id, text: string(_text), done: false });
+    var _item = { id: _id, text: string(_text), done: false, priority: _priority };
+    var _at = array_length(global.todo_items);
+    for (var _i = 0; _i < array_length(global.todo_items); ++_i) {
+        if (todo_item_priority(global.todo_items[_i]) < _priority) {
+            _at = _i;
+            break;
+        }
+    }
+    array_insert(global.todo_items, _at, _item);
     if (_notify) {
         global.todo_unseen = true;
         ui_show_toast("New task: " + string(_text), 2.5);
@@ -86,6 +104,39 @@ function todo_set_text(_id, _text) {
     if (_i == -1) return false;
     global.todo_items[_i].text = string(_text);
     return true;
+}
+
+function todo_item_priority(_item) {
+    return variable_struct_exists(_item, "priority") ? _item.priority : TodoPriority.ROUTINE;
+}
+
+function todo_set_priority(_id, _priority) {
+    var _i = todo_find(_id);
+    if (_i == -1) return false;
+    global.todo_items[_i].priority = _priority;
+    return true;
+}
+
+function todo_has_open_critical() {
+    todo_init();
+    for (var _i = 0; _i < array_length(global.todo_items); ++_i) {
+        var _item = global.todo_items[_i];
+        if (!_item.done && todo_item_priority(_item) == TodoPriority.CRITICAL) return true;
+    }
+    return false;
+}
+
+function todo_item_tag_inline(_item) {
+    var _tag_w = string_width(" " + TODO_TAG_CRITICAL) * TODO_TAG_SCALE;
+    return string_width(_item.text) + 1 + _tag_w <= todo_text_width();
+}
+
+function todo_item_height(_item) {
+    var _h = string_height_ext(_item.text, -1, todo_text_width());
+    if (!_item.done && todo_item_priority(_item) == TodoPriority.CRITICAL && !todo_item_tag_inline(_item)) {
+        _h += string_height("M") * TODO_TAG_SCALE;
+    }
+    return _h;
 }
 
 function todo_clear() {
@@ -134,7 +185,7 @@ function todo_panel_height() {
         _h += string_height("M") + TODO_ITEM_GAP;
     } else {
         for (var _i = 0; _i < _count; ++_i) {
-            _h += string_height_ext(global.todo_items[_i].text, -1, todo_text_width()) + TODO_ITEM_GAP;
+            _h += todo_item_height(global.todo_items[_i]) + TODO_ITEM_GAP;
         }
     }
     return _h + 18;
@@ -222,7 +273,7 @@ function todo_draw_gui() {
         var _badge = string(_open);
         var _bx = _tx1 + 10 + string_width(_label) + 14;
         var _by = _tab[1] + TODO_TAB_H * 0.5;
-        draw_set_color(global.todo_unseen ? make_color_rgb(200, 60, 50) : TODO_COL_BOARD_DARK);
+        draw_set_color((global.todo_unseen || todo_has_open_critical()) ? make_color_rgb(200, 60, 50) : TODO_COL_BOARD_DARK);
         draw_circle(_bx, _by, 9, false);
         draw_set_color(c_white);
         draw_set_halign(fa_center);
@@ -290,8 +341,9 @@ function todo_draw_gui() {
     }
     for (var _i = 0; _i < _count; ++_i) {
         var _item = global.todo_items[_i];
-        var _h = string_height_ext(_item.text, -1, _text_w);
+        var _h = todo_item_height(_item);
         var _line_h = string_height("M");
+        var _prio = _item.done ? TodoPriority.ROUTINE : todo_item_priority(_item);
 
         // checkbox
         var _bx1 = _px1 + 12;
@@ -305,8 +357,24 @@ function todo_draw_gui() {
         }
 
         // text crossed out when done
-        draw_set_color(_item.done ? TODO_COL_DONE_INK : TODO_COL_INK);
+        var _ink = _item.done ? TODO_COL_DONE_INK : TODO_COL_INK;
+        if (_prio == TodoPriority.URGENT) _ink = TODO_COL_URGENT;
+        if (_prio == TodoPriority.CRITICAL) _ink = TODO_COL_CRITICAL;
+        draw_set_color(_ink);
         draw_text_ext(_text_x, _iy, _item.text, -1, _text_w);
+        if (_prio == TodoPriority.CRITICAL) {
+            draw_text_ext(_text_x + 1, _iy, _item.text, -1, _text_w);
+            var _tag_x = _text_x;
+            var _tag_y = _iy + string_height_ext(_item.text, -1, _text_w);
+            if (todo_item_tag_inline(_item)) {
+                _tag_x = _text_x + string_width(_item.text) + 1 + string_width(" ") * TODO_TAG_SCALE;
+                _tag_y = _iy + _line_h * (1 - TODO_TAG_SCALE) * 0.8;
+            }
+            draw_set_alpha(_ease * (0.75 + 0.25 * sin(current_time / 200)));
+            draw_text_transformed(_tag_x, _tag_y, TODO_TAG_CRITICAL, TODO_TAG_SCALE, TODO_TAG_SCALE, 0);
+            draw_text_transformed(_tag_x + 1, _tag_y, TODO_TAG_CRITICAL, TODO_TAG_SCALE, TODO_TAG_SCALE, 0);
+            draw_set_alpha(_ease);
+        }
         if (_item.done) {
             var _strike_w = min(_text_w, string_width(_item.text));
             draw_line(_text_x, _iy + _line_h * 0.55, _text_x + _strike_w, _iy + _line_h * 0.55);

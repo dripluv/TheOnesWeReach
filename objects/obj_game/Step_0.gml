@@ -40,7 +40,7 @@ if (_ending) {
                     audio_sound_gain(global.intro_ambulance, 0, 1500);
                     call_later(1.5, time_source_units_seconds, function() { audio_stop_sound(global.intro_ambulance); });
                 }
-                todo_add("talk_to_tina", "Talk to Tina to see how to help");
+                todo_add("talk_to_tina", "Talk to Tina to see how to help", true, TodoPriority.URGENT);
             }
         }
     }
