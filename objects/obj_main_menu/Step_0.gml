@@ -9,6 +9,18 @@ if (menu_leaving) {
 }
 menu_fade = max(0, menu_fade - _dt * 1.5);
 
+if (keyboard_check_pressed(vk_anykey)) {
+    var _secret_next = ord(string_char_at(menu_secret_code, menu_secret_progress + 1));
+    if (keyboard_check_pressed(_secret_next)) menu_secret_progress++;
+    else menu_secret_progress = keyboard_check_pressed(ord(string_char_at(menu_secret_code, 1))) ? 1 : 0;
+    if (menu_secret_progress >= string_length(menu_secret_code)) {
+        menu_secret_progress = 0;
+        tutorial_open = false;
+        menu_activate("skip");
+        exit;
+    }
+}
+
 var _mx = device_mouse_x_to_gui(0);
 var _my = device_mouse_y_to_gui(0);
 var _mouse_moved = (_mx != menu_last_mouse_x || _my != menu_last_mouse_y);

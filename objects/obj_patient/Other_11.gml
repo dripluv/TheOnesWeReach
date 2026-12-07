@@ -1,6 +1,7 @@
 var _state = patient_get_state(patient_id);
 if (is_undefined(_state)) show_error(patient_config_error(patient_id, "id", "must be bound before examination"), true);
 if (_state.outcome != "unknown") {
+    patient_discover(patient_id);
     if (_state.outcome == "lived") {
         var _definition = _state.definition;
         call_dialogue(_definition.saved_dialogue_key, _definition.examination_speed, _definition.examination_wait);

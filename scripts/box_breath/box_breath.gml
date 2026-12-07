@@ -1,6 +1,7 @@
 /// Box breathing practice. Each side takes four seconds.
 #macro BOX_BREATH_WINDOW 0.25
 #macro BOX_BREATH_REWARD 1
+#macro BOX_BREATH_FORCED_REWARD 2
 #macro BOX_BREATH_RIPPLE 0.7
 #macro BOX_BREATH_IN_GAIN 6
 #macro BOX_BREATH_OUT_GAIN 3
@@ -8,7 +9,7 @@
 function box_breath_init() {
     if (!variable_global_exists("box_breath")) {
         global.box_breath = {
-            active: false, elapsed: 0, last_hit: -1, flash: 0, practice: false, practice_hits: 0,
+            active: false, forced: false, elapsed: 0, last_hit: -1, flash: 0, practice: false, practice_hits: 0,
             ripple: 0, ripple_node: -1, phase: -1, breath: -1,
             music: -1, paused_audio: []
         };
@@ -20,7 +21,7 @@ function box_breath_is_active() {
     return global.box_breath.active;
 }
 
-function box_breath_start(_practice = false) {
+function box_breath_start(_practice = false, _forced = false) {
     box_breath_init();
     if (global.box_breath.active || (!_practice && dialogue_is_active()) || breakdown_is_active()
         || tourniquet_minigame_is_active() || cpr_minigame_is_active() || gauze_minigame_is_active()) return false;
@@ -28,6 +29,7 @@ function box_breath_start(_practice = false) {
 
     var _s = global.box_breath;
     _s.active = true;
+    _s.forced = _forced;
     _s.practice = _practice;
     _s.practice_hits = 0;
     _s.elapsed = 0;
@@ -83,6 +85,7 @@ function box_breath_close() {
         }
     }
     _s.active = false;
+    _s.forced = false;
     _s.music = -1;
     _s.breath = -1;
     _s.phase = -1;
@@ -102,7 +105,7 @@ function box_breath_press(_key) {
     _s.ripple = BOX_BREATH_RIPPLE;
     _s.ripple_node = _beat mod 16;
     if (_s.practice) _s.practice_hits++;
-    else stress_reduce(BOX_BREATH_REWARD, "box breathing");
+    else stress_reduce(_s.forced ? BOX_BREATH_FORCED_REWARD : BOX_BREATH_REWARD, "box breathing");
     stress_timer_reset();
     return true;
 }
@@ -129,7 +132,7 @@ function box_breath_step(_seconds) {
     var _s = global.box_breath;
     if (!_s.active) return;
     global.inventory_input_consumed = true;
-    if (!_s.practice && keyboard_check_pressed(vk_escape)) {
+    if (!_s.practice && !_s.forced && keyboard_check_pressed(vk_escape)) {
         box_breath_close();
         return;
     }
@@ -139,6 +142,11 @@ function box_breath_step(_seconds) {
     box_breath_update_breath();
     for (var _key = 1; _key <= 4; ++_key) {
         if (keyboard_check_pressed(ord("0") + _key)) box_breath_press(_key);
+    }
+    if (_s.forced && stress_get() <= STRESS_BREAKDOWN_BREATHE_TO) {
+        box_breath_close();
+        ui_show_toast("You steady yourself.");
+        return;
     }
     if (_s.music != -1 && audio_is_playing(_s.music)) {
         var _master = variable_global_exists("audio_volume_master") ? global.audio_volume_master : 1;
@@ -203,7 +211,8 @@ function box_breath_draw() {
     draw_set_halign(fa_center);
     draw_set_valign(fa_middle);
     draw_set_color(_dark);
-    draw_text(_cx, _bottom - _size * 0.055, _s.practice ? "Match the number the dot reaches" : "Press 1-4 to match the number the dot reaches   |   ESC: exit");
+    draw_text(_cx, _bottom - _size * 0.055, _s.practice ? "Match the number the dot reaches"
+        : (_s.forced ? "You need to calm down. Press 1-4 to match the number the dot reaches" : "Press 1-4 to match the number the dot reaches   |   ESC: exit"));
 
     draw_set_color(_line);
     draw_line_width(_x1, _y1, _x2, _y1, 5);
@@ -255,7 +264,7 @@ function box_breath_draw() {
     draw_set_color(_dark);
     draw_text_transformed(_cx, _cy + _size * 0.16, _labels[_phase], 1.4, 1.4, 0);
     draw_set_color(_s.flash > 0 ? make_color_rgb(73, 151, 111) : _dark);
-    draw_text(_cx, _cy + _size * 0.27, _s.practice ? "Practice: " + string(_s.practice_hits) + "/" + string(TUTORIAL_BREATH_HITS) : "Stress: " + string(ceil(stress_get())));
+    draw_text(_cx, _cy + _size * 0.27, _s.practice ? "Practice: " + string(_s.practice_hits) + "/" + string(TUTORIAL_BREATH_HITS) : "Stress: " + string(ceil(stress_get())) + (_s.forced ? " / " + string(STRESS_BREAKDOWN_BREATHE_TO) : ""));
     draw_set_font(_old_font);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);

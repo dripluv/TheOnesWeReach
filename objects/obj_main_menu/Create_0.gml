@@ -26,6 +26,8 @@ menu_selected = 0;
 menu_last_mouse_x = -1;
 menu_last_mouse_y = -1;
 menu_leaving = false;    
+menu_secret_code = "SKIP";
+menu_secret_progress = 0;
 menu_fade = 1;           
 
 // temporary tutorial
@@ -59,6 +61,7 @@ menu_activate = function(_action) {
     audio_play_sfx(snd_ui_click);
     switch (_action) {
         case "play":
+        case "skip":
             global.patient_runtime_state = undefined;
             dialogue_story_reset();
             todo_clear();
@@ -74,6 +77,12 @@ menu_activate = function(_action) {
             global.inventory = [];
             shift_reset();
             opening_tutorial_reset();
+            if (_action == "skip") {
+                global.intro_done = true;
+                global.opening_tutorial.completed = true;
+                todo_add("talk_to_tina", "Talk to Tina to see how to help", false, TodoPriority.URGENT);
+                global.todo_unseen = true;
+            }
             menu_leaving = true;
             break;
         case "tutorial":

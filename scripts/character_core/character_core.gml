@@ -378,7 +378,7 @@ function dialogue_story_state() {
 }
 
 function dialogue_get_patient_outcome(_patient) {
-    return patient_get_outcome(_patient);
+    return patient_known_outcome(_patient);
 }
 
 function dialogue_set_patient_outcome(_patient, _outcome) {
@@ -409,11 +409,19 @@ function patient_family(_id) {
 function patient_family_outcome(_family) {
     var _outcome = "lived";
     for (var _i = 0; _i < array_length(_family.patients); ++_i) {
-        var _patient_outcome = patient_get_outcome(_family.patients[_i]);
+        var _patient_outcome = patient_known_outcome(_family.patients[_i]);
         if (_patient_outcome == "unknown") return "unknown";
         if (_patient_outcome == "died") _outcome = "died";
     }
     return _outcome;
+}
+
+function patient_task_priority(_patients) {
+    for (var _i = 0; _i < array_length(_patients); ++_i) {
+        var _state = patient_get_state(_patients[_i]);
+        if (!is_undefined(_state) && _state.definition.has_deadline && _state.definition.can_die) return TodoPriority.CRITICAL;
+    }
+    return TodoPriority.URGENT;
 }
 
 function patient_family_flags(_id) {
@@ -450,7 +458,7 @@ function patient_family_talk(_owner, _id) {
     if (!_owner.call_dialogue(_key, 0.04, 1.5)) return false;
     _flags.met = true;
     if (_outcome == "unknown") {
-        todo_add(_family.rescue.id, _family.rescue.text);
+        todo_add(_family.rescue.id, _family.rescue.text, true, patient_task_priority(_family.patients));
         for (var _i = 0; _i < array_length(_family.patients); ++_i) patient_start(_family.patients[_i]);
     } else {
         patient_family_update(undefined);
@@ -478,8 +486,9 @@ function patient_family_finish_report(_owner, _id) {
 //   stress_increase	always raises
 //   stress_reduce		always lowers
 
-#macro STRESS_MAX              100
-#macro STRESS_START_MIN        5    
+#macro STRESS_MAX              125
+#macro STRESS_BAR_FULL         100
+#macro STRESS_START_MIN        5
 #macro STRESS_START_MAX        14   
 #macro STRESS_START            stress_start_value()
 #macro STRESS_REPEAT_QUESTION  2    
@@ -530,7 +539,8 @@ function stress_add(_amount, _reason = "") {
 
 function stress_increase(_amount, _reason = "") { return stress_add(abs(_amount), _reason); }
 function stress_reduce(_amount, _reason = "")   { return stress_add(-abs(_amount), _reason); }
-function stress_get_percent() { return stress_get() / STRESS_MAX; }
+function stress_get_percent() { return stress_get() / STRESS_BAR_FULL; }
+function stress_overflow_amount() { return clamp((stress_get() - STRESS_BAR_FULL) / max(1, STRESS_MAX - STRESS_BAR_FULL), 0, 1); }
 
 // "calm" (< 34%), "tense" (< 67%), "overwhelmed" (67%+)
 function stress_get_level() {
@@ -713,16 +723,28 @@ function room_display_name(_room) {
 #region Stress effects
 
 #macro STRESS_FUZZ_START        0.50 
-#macro STRESS_FUZZ_MAX_SCRAMBLE 0.30 
-#macro STRESS_FUZZ_MAX_GHOST    0.55 
-#macro STRESS_FUZZ_REFRESH      0.12  
+#macro STRESS_FUZZ_MAX_SCRAMBLE 0.40
+#macro STRESS_FUZZ_MAX_GHOST    0.55
+#macro STRESS_FUZZ_REFRESH      0.12
 
-#macro STRESS_SLOW_START        0.40  
-#macro STRESS_SLOW_MIN_MULT     0.45  
+#macro STRESS_SLOW_START        0.20
+#macro STRESS_SLOW_MIN_MULT     0.20
+
+#macro STRESS_SHAKE_START       1.00
+#macro STRESS_SHAKE_MAX         8
+#macro STRESS_SHAKE_BREAKDOWN   10
+
+#macro STRESS_VIGNETTE_START     0.30
+#macro STRESS_VIGNETTE_MAX_ALPHA 0.92
+#macro STRESS_VIGNETTE_MIN_SIZE  0.30
+#macro STRESS_VIGNETTE_COLOUR    make_color_rgb(30, 0, 4)
+
+#macro STRESS_FACE_SIZE          44
 
 
 function stress_effect_amount(_start) {
-    return clamp((stress_get_percent() - _start) / max(0.01, 1 - _start), 0, 1);
+    var _full = STRESS_MAX / STRESS_BAR_FULL;
+    return clamp((stress_get_percent() - _start) / max(0.01, _full - _start), 0, 1);
 }
 
 function stress_fuzz_amount() { return stress_effect_amount(STRESS_FUZZ_START); }
@@ -730,6 +752,55 @@ function stress_fuzz_amount() { return stress_effect_amount(STRESS_FUZZ_START); 
 
 function stress_move_multiplier() {
     return lerp(1, STRESS_SLOW_MIN_MULT, stress_effect_amount(STRESS_SLOW_START));
+}
+
+function stress_shake_amount() {
+    if (room == rm_shift_ending) return 0;
+    if (breakdown_is_active()) return STRESS_SHAKE_BREAKDOWN;
+    return STRESS_SHAKE_MAX * power(stress_effect_amount(STRESS_SHAKE_START), 1.5);
+}
+
+function stress_face_sprite() {
+    switch (stress_get_level()) {
+        case "calm":  return smile;
+        case "tense": return melting;
+    }
+    return melten;
+}
+
+function stress_vignette_draw_gui() {
+    var _amount = stress_effect_amount(STRESS_VIGNETTE_START);
+    if (_amount <= 0) return;
+    var _w = display_get_gui_width();
+    var _h = display_get_gui_height();
+    var _cx = _w * 0.5;
+    var _cy = _h * 0.5;
+    var _beat = 1 - 0.05 * _amount * (0.5 + 0.5 * sin(current_time / (260 - 120 * _amount)));
+    var _inner = lerp(1.05, STRESS_VIGNETTE_MIN_SIZE, _amount) * _beat;
+    var _alpha = STRESS_VIGNETTE_MAX_ALPHA * _amount;
+    var _col = STRESS_VIGNETTE_COLOUR;
+    var _steps = 64;
+
+    draw_set_alpha(1);
+    draw_primitive_begin(pr_trianglestrip);
+    for (var _i = 0; _i <= _steps; _i++) {
+        var _a = _i / _steps * 2 * pi;
+        var _dx = cos(_a) * _cx;
+        var _dy = sin(_a) * _cy;
+        draw_vertex_colour(_cx + _dx * _inner, _cy + _dy * _inner, _col, 0);
+        draw_vertex_colour(_cx + _dx, _cy + _dy, _col, _alpha);
+    }
+    draw_primitive_end();
+
+    draw_primitive_begin(pr_trianglestrip);
+    for (var _i = 0; _i <= _steps; _i++) {
+        var _a = _i / _steps * 2 * pi;
+        var _dx = cos(_a) * _cx;
+        var _dy = sin(_a) * _cy;
+        draw_vertex_colour(_cx + _dx, _cy + _dy, _col, _alpha);
+        draw_vertex_colour(_cx + _dx * 2, _cy + _dy * 2, _col, _alpha);
+    }
+    draw_primitive_end();
 }
 
 // text jumbling with stress
@@ -794,7 +865,7 @@ function draw_text_stress_fuzzy(_x, _y, _text, _sep, _w, _fuzz = true) {
 //      breakdown_finish() yourself when your sequence/animation is done
 //      (and set BREAKDOWN_DURATION very high so the timer doesn't end it first).
 
-#macro STRESS_BREAKDOWN_RESET  80    
+#macro STRESS_BREAKDOWN_BREATHE_TO  90
 #macro BREAKDOWN_DURATION      4.0   
 
 function breakdown_init() {
@@ -833,8 +904,8 @@ function breakdown_finish() {
     global.breakdown_active = false;
     global.breakdown_time = 0;
     if (variable_global_exists("breakdown_ring_inst") && audio_exists(global.breakdown_ring_inst)) audio_sound_gain(global.breakdown_ring_inst, 0, 400);
-    stress_set(STRESS_BREAKDOWN_RESET, "breakdown recovery");
     stress_timer_reset();
+    if (!box_breath_start(false, true)) stress_set(STRESS_BREAKDOWN_BREATHE_TO, "breakdown recovery");
     show_debug_message("BREAKDOWN finished");
 }
 
@@ -842,7 +913,7 @@ function breakdown_finish() {
 function breakdown_update(_seconds) {
     breakdown_init();
     if (!global.breakdown_active) {
-        if (stress_get() >= STRESS_MAX && !tourniquet_minigame_is_active() && !cpr_minigame_is_active() && !gauze_minigame_is_active()) {
+        if (stress_get() >= STRESS_MAX && !box_breath_is_active() && !tourniquet_minigame_is_active() && !cpr_minigame_is_active() && !gauze_minigame_is_active()) {
             breakdown_start();
         }
         return;

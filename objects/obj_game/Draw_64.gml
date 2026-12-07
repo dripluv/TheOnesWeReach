@@ -46,8 +46,11 @@ if (!_ending) {
 
     // ---- Stress meter (top-left) ----
     if (stress_hud_visible) {
-        var _st_pct = clamp(stress_get_percent(), 0, 1);
-        var _st_x = 16;
+        var _st_raw = max(0, stress_get_percent());
+        var _st_pct = min(_st_raw, 1);
+        var _st_over = stress_overflow_amount();
+        var _st_face = STRESS_FACE_SIZE;
+        var _st_x = 16 + _st_face + 10;
         var _st_y = 16;
         var _st_w = 220;
         var _st_h = 14;
@@ -57,19 +60,44 @@ if (!_ending) {
             _st_x += irandom_range(-2, 2) * _st_flash;
             _st_y += irandom_range(-1, 1) * _st_flash;
         }
+        if (_st_over > 0) {
+            _st_x += random_range(-1, 1) * (1 + 3 * _st_over);
+            _st_y += random_range(-1, 1) * (1 + 2 * _st_over);
+        }
         var _st_col = (_st_pct < 0.5)
             ? merge_colour(make_color_rgb(90, 200, 120), c_yellow, _st_pct * 2)
             : merge_colour(c_yellow, make_color_rgb(220, 60, 60), (_st_pct - 0.5) * 2);
+        if (_st_over > 0) _st_col = merge_colour(make_color_rgb(220, 60, 60), make_color_rgb(120, 0, 10), 0.5 + 0.5 * sin(current_time / 90));
+
+        var _st_left = _st_x - _st_face - 10;
+        var _bar_y = _st_y + string_height("M") + 4;
+        var _st_bottom = max(_st_y + _st_face, _bar_y + _st_h);
 
         draw_set_halign(fa_left);
         draw_set_valign(fa_top);
-        draw_set_alpha(0.75);
+        draw_set_alpha(1);
+
+        var _st_spr = stress_face_sprite();
+        var _st_sw = sprite_get_width(_st_spr);
+        var _st_sh = sprite_get_height(_st_spr);
+        var _st_scale = _st_face / max(1, _st_sw, _st_sh);
+        var _st_fx = _st_left + (_st_face - _st_sw * _st_scale) * 0.5 + sprite_get_xoffset(_st_spr) * _st_scale;
+        var _st_fy = _st_y + (_st_bottom - _st_y - _st_sh * _st_scale) * 0.5 + sprite_get_yoffset(_st_spr) * _st_scale;
+        if (_st_over > 0) {
+            _st_fx += random_range(-2, 2) * _st_over;
+            _st_fy += random_range(-2, 2) * _st_over;
+        }
+        var _st_filter = gpu_get_texfilter();
+        gpu_set_texfilter(true);
+        draw_sprite_ext(_st_spr, 0, _st_fx, _st_fy, _st_scale, _st_scale, 0, merge_colour(c_white, _st_col, 0.35), 1);
+        gpu_set_texfilter(_st_filter);
+
         draw_set_color(c_black);
-        draw_rectangle(_st_x - 6, _st_y - 6, _st_x + _st_w + 6, _st_y + _st_h + string_height("M") + 10, false);
+        draw_set_alpha(0.6);
+        draw_text(_st_x + 1, _st_y + 1, "Stress");
         draw_set_alpha(1);
         draw_set_color(c_white);
         draw_text(_st_x, _st_y, "Stress");
-        var _bar_y = _st_y + string_height("M") + 4;
         draw_set_color(make_color_rgb(40, 40, 40));
         draw_rectangle(_st_x, _bar_y, _st_x + _st_w, _bar_y + _st_h, false);
         draw_set_color(_st_col);
@@ -77,12 +105,21 @@ if (!_ending) {
         draw_set_color(c_white);
         draw_rectangle(_st_x, _bar_y, _st_x + _st_w, _bar_y + _st_h, true);
 
+        if (_st_raw > 1) {
+            var _st_jit = 1 + 2 * _st_over;
+            var _st_ox2 = _st_x + _st_w * _st_raw + random_range(-2, 2) * _st_over;
+            draw_set_color(_st_col);
+            draw_set_alpha(0.75 + 0.25 * sin(current_time / 60));
+            draw_rectangle(_st_x + _st_w - 1, _bar_y + random_range(-_st_jit, _st_jit), _st_ox2, _bar_y + _st_h + random_range(-_st_jit, _st_jit), false);
+            draw_set_alpha(1);
+        }
+
         // "+3" / "-5" pop-up that floats up and fades.
         if (_st_flash > 0 && global.stress_last_change != 0) {
             var _st_txt = (global.stress_last_change > 0 ? "+" : "") + string(global.stress_last_change);
             draw_set_alpha(_st_flash);
             draw_set_color(global.stress_last_change > 0 ? make_color_rgb(255, 90, 90) : make_color_rgb(110, 230, 140));
-            draw_text(_st_x + _st_w + 14, _bar_y - 4 - (1 - _st_flash) * 12, _st_txt);
+            draw_text(_st_x + _st_w * (STRESS_MAX / STRESS_BAR_FULL) + 14, _bar_y - 4 - (1 - _st_flash) * 12, _st_txt);
         }
         draw_set_alpha(1);
         draw_set_color(c_white);

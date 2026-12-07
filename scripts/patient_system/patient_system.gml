@@ -145,7 +145,7 @@ function patient_register(_definition) {
     var _state = {
         definition: _definition, remaining: -1, next_step: 0, outcome: "unknown",
         attempt_serial: 0, pending_attempt: 0, pending_treatment: -1,
-        saved_room: noone, evacuated: false
+        saved_room: noone, evacuated: false, outcome_known: true
     };
     variable_struct_set(_states, _definition.id, _state);
     var _initialize = _definition.initialize;
@@ -256,7 +256,7 @@ function patient_assign_rescue_task(_patient) {
     var _state = patient_get_state(_patient);
     if (is_undefined(_state) || _state.outcome != "unknown") return;
     var _task = _state.definition.rescue_task;
-    if (!is_undefined(_task)) todo_add(_task.id, _task.text);
+    if (!is_undefined(_task)) todo_add(_task.id, _task.text, true, patient_task_priority([_patient]));
 }
 
 function patient_complete_report_task(_patient) {
@@ -276,7 +276,44 @@ function patient_get_outcome(_patient) {
     return is_undefined(_state) ? "unknown" : _state.outcome;
 }
 
-function patient_set_outcome(_patient, _outcome) {
+function patient_known_outcome(_patient) {
+    var _state = patient_get_state(_patient);
+    if (is_undefined(_state)) return "unknown";
+    if (variable_struct_exists(_state, "outcome_known") && !_state.outcome_known) return "unknown";
+    return _state.outcome;
+}
+
+function patient_player_is_with(_patient) {
+    if (dialogue_is_active() && patient_id_from_npc(global.dialogue_manager.dialogue_owner) == _patient) return true;
+    if (tourniquet_minigame_is_active() && global.tourniquet_minigame.patient_id == _patient) return true;
+    if (cpr_minigame_is_active() && global.cpr_minigame.patient_id == _patient) return true;
+    if (gauze_minigame_is_active() && global.gauze_minigame.patient_id == _patient) return true;
+    return false;
+}
+
+function patient_outcome_reveal(_state) {
+    var _patient = _state.definition.id;
+    var _outcome = _state.outcome;
+    _state.outcome_known = true;
+    stress_timer_reset();
+    stress_add(_outcome == "lived" ? STRESS_PATIENT_LIVED : STRESS_PATIENT_DIED, _patient + " " + _outcome);
+    var _rescue = _state.definition.rescue_task;
+    var _report = _state.definition.report_task;
+    if (!is_undefined(_rescue)) todo_complete(_rescue.id);
+    if (!is_undefined(_report)) todo_add(_report.id, _report.text);
+    var _changed = _state.definition.outcome_changed;
+    if (!is_undefined(_changed)) _changed(_state);
+}
+
+function patient_discover(_patient) {
+    var _state = patient_get_state(_patient);
+    if (is_undefined(_state) || _state.outcome == "unknown") return false;
+    if (!variable_struct_exists(_state, "outcome_known") || _state.outcome_known) return false;
+    patient_outcome_reveal(_state);
+    return true;
+}
+
+function patient_set_outcome(_patient, _outcome, _witnessed = true) {
     var _state = patient_get_state(_patient);
     if (is_undefined(_state) || !_state.definition.enabled) return false;
     if (_state.outcome == _outcome) return true;
@@ -290,14 +327,8 @@ function patient_set_outcome(_patient, _outcome) {
     if (variable_struct_exists(_state, "has_pulse")) _state.has_pulse = _outcome == "lived";
     if (_outcome == "died" && variable_struct_exists(_state, "conscious")) _state.conscious = false;
     _state.pending_attempt = 0;
-    stress_timer_reset();
-    stress_add(_outcome == "lived" ? STRESS_PATIENT_LIVED : STRESS_PATIENT_DIED, _patient + " " + _outcome);
-    var _rescue = _state.definition.rescue_task;
-    var _report = _state.definition.report_task;
-    if (!is_undefined(_rescue)) todo_complete(_rescue.id);
-    if (!is_undefined(_report)) todo_add(_report.id, _report.text);
-    var _changed = _state.definition.outcome_changed;
-    if (!is_undefined(_changed)) _changed(_state);
+    _state.outcome_known = false;
+    if (_witnessed) patient_outcome_reveal(_state);
     return true;
 }
 
@@ -354,14 +385,14 @@ function patient_cancel_treatment(_patient, _attempt) {
     if (!is_undefined(_state) && _state.pending_attempt == _attempt) _state.pending_attempt = 0;
 }
 
-function patient_expire(_state) {
+function patient_expire(_state, _witnessed = true) {
     if (!_state.definition.has_deadline || !_state.definition.can_die || _state.outcome != "unknown") return;
     var _patient = _state.definition.id;
     if (tourniquet_minigame_is_active() && global.tourniquet_minigame.patient_id == _patient) tourniquet_minigame_cancel();
     if (cpr_minigame_is_active() && global.cpr_minigame.patient_id == _patient) cpr_minigame_close();
     if (gauze_minigame_is_active() && global.gauze_minigame.patient_id == _patient) gauze_minigame_close();
-    patient_set_outcome(_patient, "died");
-    ui_show_toast(_state.definition.display_name + " died before treatment was completed", 3.0);
+    patient_set_outcome(_patient, "died", _witnessed);
+    if (_witnessed) ui_show_toast(_state.definition.display_name + " died before treatment was completed", 3.0);
 }
 
 function patient_apply_treatment_result(_patient, _treatment, _result, _attempt) {
@@ -428,7 +459,7 @@ function patient_treatment_update(_seconds) {
         if (!is_undefined(_update)) _update(_state, max(0, _seconds));
         if (!_state.definition.has_deadline || _state.outcome != "unknown" || patient_treatment_is_paused(_patient)) continue;
         _state.remaining = max(0, _state.remaining - max(0, _seconds));
-        if (_state.remaining == 0) patient_expire(_state);
+        if (_state.remaining == 0) patient_expire(_state, patient_player_is_with(_patient));
     }
 }
 
