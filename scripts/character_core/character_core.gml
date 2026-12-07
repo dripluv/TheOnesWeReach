@@ -257,7 +257,7 @@ function wanderer_step() {
 #endregion
 
 function character_init_dialogue_events() {
-    image_speed = 0;
+    image_speed = 1;
     npc_visual_scale = 1.5;
 
     dialogue_method = function(_speaker) {

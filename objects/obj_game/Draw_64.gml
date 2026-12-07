@@ -190,9 +190,20 @@ if (dialogue_active) {
 
         var _old_filter = gpu_get_texfilter();
         gpu_set_texfilter(false);
+        // Match the world animation when possible; explicit portraits animate too.
+        var _portrait_frame = 0;
+        if (instance_exists(dialogue_owner) && dialogue_owner.sprite_index == dialogue_portrait) {
+            _portrait_frame = dialogue_owner.image_index;
+        } else {
+            var _portrait_speed = sprite_get_speed(dialogue_portrait);
+            if (sprite_get_speed_type(dialogue_portrait) == spritespeed_framespergameframe) {
+                _portrait_speed *= game_get_speed(gamespeed_fps);
+            }
+            _portrait_frame = (current_time * 0.001 * _portrait_speed) mod max(1, sprite_get_number(dialogue_portrait));
+        }
         // Soft drop shadow, then the portrait.
-        draw_sprite_ext(dialogue_portrait, 0, _draw_x + 6, _draw_y + 6, _scale, _scale, 0, c_black, 0.35 * _ease_out);
-        draw_sprite_ext(dialogue_portrait, 0, _draw_x, _draw_y, _scale, _scale, 0, c_white, _ease_out);
+        draw_sprite_ext(dialogue_portrait, _portrait_frame, _draw_x + 6, _draw_y + 6, _scale, _scale, 0, c_black, 0.35 * _ease_out);
+        draw_sprite_ext(dialogue_portrait, _portrait_frame, _draw_x, _draw_y, _scale, _scale, 0, c_white, _ease_out);
         gpu_set_texfilter(_old_filter);
     }
 
