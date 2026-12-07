@@ -195,10 +195,15 @@ start_dialogue = function(_owner, _key, _popup_speed, _waiting_time, _show_body 
     dialogue_hold_elapsed = 0;
     dialogue_hold_seconds = max(0, real(_waiting_time));
     if (is_undefined(_speaker)) {
-        // Use the NPC's portrait, with the world sprite as a fallback.
+        // Patients use their current condition; other NPCs keep authored portraits.
         dialogue_speaker_name = variable_instance_exists(_owner, "display_name") ? _owner.display_name : "";
         dialogue_portrait = -1;
-        if (variable_instance_exists(_owner, "portrait_sprite") && sprite_exists(_owner.portrait_sprite)) {
+        var _patient_id = patient_id_from_npc(_owner);
+        var _patient_state = _patient_id == "" ? undefined : patient_get_state(_patient_id);
+        var _patient_portrait = is_undefined(_patient_state) ? undefined : patient_state_sprite(_patient_state);
+        if (!is_undefined(_patient_portrait) && sprite_exists(_patient_portrait)) {
+            dialogue_portrait = _patient_portrait;
+        } else if (variable_instance_exists(_owner, "portrait_sprite") && sprite_exists(_owner.portrait_sprite)) {
             dialogue_portrait = _owner.portrait_sprite;
         } else if (sprite_exists(_owner.sprite_index)) {
             dialogue_portrait = _owner.sprite_index;

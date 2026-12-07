@@ -2,6 +2,7 @@
 function patient_config_charlotte() {
     return {
         id: "charlotte",
+        deadline: 300,
         display_name: "Charlotte Gilmore",
         world_sprite: CharlotteWorldSprite,
         world_object: obj_charlotte,

@@ -257,7 +257,7 @@ function wanderer_step() {
 #endregion
 
 function character_init_dialogue_events() {
-    image_speed = 0;
+    image_speed = 1;
     npc_visual_scale = 1.5;
 
     dialogue_method = function(_speaker) {
@@ -424,6 +424,13 @@ function patient_task_priority(_patients) {
     return TodoPriority.URGENT;
 }
 
+function patient_family_known_outcome(_family) {
+    for (var _i = 0; _i < array_length(_family.patients); ++_i) {
+        if (patient_known_outcome(_family.patients[_i]) == "unknown") return "unknown";
+    }
+    return patient_family_outcome(_family);
+}
+
 function patient_family_flags(_id) {
     var _story = dialogue_story_state();
     var _key = _id + "_family";
@@ -437,16 +444,17 @@ function patient_family_update(_changed_patient) {
     var _families = patient_families();
     for (var _i = 0; _i < array_length(_families); ++_i) {
         var _family = _families[_i];
-        if (patient_family_outcome(_family) == "unknown") continue;
+        var _flags = patient_family_flags(_family.id);
+        if (!_flags.met || patient_family_known_outcome(_family) == "unknown") continue;
         todo_complete(_family.rescue.id);
-        if (!patient_family_flags(_family.id).delivered) todo_add(_family.report.id, _family.report.text);
+        if (!_flags.delivered) todo_add(_family.report.id, _family.report.text);
     }
 }
 
 function patient_family_talk(_owner, _id) {
     var _family = patient_family(_id);
     var _flags = patient_family_flags(_id);
-    var _outcome = patient_family_outcome(_family);
+    var _outcome = patient_family_known_outcome(_family);
     var _key = _family.root;
     if (_outcome != "unknown") {
         _key = _family.outcome_root + _outcome + (_flags.delivered ? "_passive" : "");
@@ -474,9 +482,37 @@ function dialogue_result_is_final_exit(_owner) {
 function patient_family_finish_report(_owner, _id) {
     if (!dialogue_result_is_final_exit(_owner)) return false;
     var _family = patient_family(_id);
-    if (patient_family_outcome(_family) == "unknown") return false;
+    if (patient_family_known_outcome(_family) == "unknown") return false;
     patient_family_flags(_id).delivered = true;
     todo_complete(_family.report.id);
+    return true;
+}
+
+// Single-patient families also support meeting the relative after the rescue.
+function patient_single_family_talk(_owner, _patient, _family, _speed, _wait) {
+    var _story = dialogue_story_state();
+    var _outcome = patient_known_outcome(_patient);
+    var _met = _family + "_met";
+    var _delivered = _family + "_outcome_delivered";
+    var _return = _family + "_return_to_root_after_treatment";
+    var _key = _family + "_root";
+    if (_outcome != "unknown") {
+        _key = _family + "_" + _patient + "_" + _outcome + (variable_struct_get(_story, _delivered) ? "_passive" : "");
+        _speed = 0.04;
+        _wait = 1.0;
+    } else if (!variable_struct_get(_story, _return) && variable_struct_get(_story, _met)) {
+        _key += "_passive";
+        _wait = 1.0;
+    }
+    if (!_owner.call_dialogue(_key, _speed, _wait)) return false;
+    variable_struct_set(_story, _met, true);
+    if (_outcome == "unknown") {
+        variable_struct_set(_story, _return, false);
+        patient_assign_rescue_task(_patient);
+        patient_start(_patient);
+    } else {
+        patient_sync_report_task(_patient);
+    }
     return true;
 }
 

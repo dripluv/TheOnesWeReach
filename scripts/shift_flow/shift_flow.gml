@@ -19,7 +19,10 @@ function shift_gameplay_locked() {
 function shift_update(_game) {
     if (is_undefined(global.shift_end_time)) {
         // Start after the intro, or immediately in a room launched from the editor.
-        if (!intro_cover_active()) global.shift_end_time = global.game_time + SHIFT_DURATION_SECONDS;
+        if (!intro_cover_active()) {
+            global.shift_end_time = global.game_time + SHIFT_DURATION_SECONDS;
+            patient_start_shift_deadlines();
+        }
         return false;
     }
 
@@ -73,7 +76,7 @@ function shift_ending_lines() {
         var _body = string_replace_all(_template.body, "{name}", _patient.definition.display_name);
         _body = string_replace_all(_body, "{state}", _state);
         variable_struct_set(_dialogues, _report_key, new DialogueText(_body));
-        array_push(_lines, { key: _report_key, speaker: _tina });
+        array_push(_lines, { key: _report_key, speaker: _tina, patient: _family.patient });
 
         var _reaction_prefix = "ending_" + _family.patient + "_" + _state + "_";
         for (var _j = 0; _j < array_length(_dialogue_keys); ++_j) {
@@ -96,6 +99,7 @@ function shift_ending_update(_game) {
     if (_next >= array_length(_game.ending_lines)) return false;
     var _line = _game.ending_lines[_next];
     if (!dialogue_call(noone, _line.key, 0.04, 1.6, true, _line.speaker)) return false;
+    if (variable_struct_exists(_line, "patient")) patient_apply_outcome_stress(_line.patient);
     if (_next > 0 && _game.ending_lines[_next - 1].speaker.name == _line.speaker.name) {
         _game.dialogue_portrait_anim = 1;
     }

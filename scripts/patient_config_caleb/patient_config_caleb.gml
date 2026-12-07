@@ -2,6 +2,8 @@
 function patient_config_caleb() {
     return {
         id: "caleb",
+        deadline: 240,
+        report_family: "ethan",
         display_name: "Caleb Schaefer",
         world_sprite: CalebWorld,
         world_object: obj_caleb_schaefer,

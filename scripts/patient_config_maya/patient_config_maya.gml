@@ -2,6 +2,8 @@
 function patient_config_maya() {
     return {
         id: "maya",
+        deadline: 180,
+        report_family: "lily",
         display_name: "Maya Nguyen",
         world_sprite: MayaWorld,
         world_object: obj_maya_nguyen,
