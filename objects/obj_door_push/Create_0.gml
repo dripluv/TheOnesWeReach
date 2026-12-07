@@ -25,7 +25,6 @@ interact = function() {
     is_open = true;
     can_interact = false;
     open_timer = 0;
-    stress_timer_reset();
     if (!audio_is_playing(snd_sliding_door)) audio_play_sfx(snd_sliding_door);
 };
 

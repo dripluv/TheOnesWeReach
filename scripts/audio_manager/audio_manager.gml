@@ -7,6 +7,8 @@
 #macro AUDIO_BASS_STRESSED    2.40   // bass at max stress
 #macro AUDIO_PULSE_NORMAL     1.4   // ticking while exploring
 #macro AUDIO_PULSE_TENSE      2.70   // ticking in the minigame
+#macro AUDIO_PULSE_STRESS_BOOST 3.0
+#macro AUDIO_PULSE_STRESS_CURVE 1.6
 #macro AUDIO_SFX_LAYER        1.7   
 #macro AUDIO_MUSIC_FADE       2.5    
 
@@ -97,7 +99,8 @@ function audio_update(_seconds) {
         var _target = 0;
         switch (_stem.name) {
             case "bass":  _target = lerp(AUDIO_BASS_CALM, AUDIO_BASS_STRESSED, _stress); break;
-            case "pulse": _target = _tense ? AUDIO_PULSE_TENSE : AUDIO_PULSE_NORMAL; break;
+            case "pulse": _target = (_tense ? AUDIO_PULSE_TENSE : AUDIO_PULSE_NORMAL)
+                * lerp(1, AUDIO_PULSE_STRESS_BOOST, power(stress_effect_amount(0), AUDIO_PULSE_STRESS_CURVE)); break;
             case "sfx":   _target = AUDIO_SFX_LAYER; break;
         }
         _stem.gain = audio_approach(_stem.gain, _target, _music_step);

@@ -41,4 +41,3 @@ if (target_room == noone || !room_exists(target_room)) {
 is_transitioning = true;
 if (object_index == obj_door_pull) audio_play_sfx(snd_door);
 global.door_transitioning = true;   
-stress_timer_reset();
