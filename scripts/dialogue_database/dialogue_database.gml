@@ -186,7 +186,7 @@ function DialogueDatabase_Create() {
 		
 		resident_hurts: DialogueStress(new DialogueText("It's fine, it's fine, it's not that bad..."), 15),
 		
-		resident_no_help: DialogueStress(new DialogueText("I DON'T WANT YOUR HELP!"), 15),
+		resident_no_help: DialogueStress(new DialogueText("I don't want your help!"), 15),
 		
 		#endregion resident dialogue
 		
