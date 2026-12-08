@@ -182,9 +182,9 @@ function DialogueDatabase_Create() {
 		
 		resident_death: DialogueNoTreatments(new DialogueText("So much death and destruction...")),
 		
-		resident_touch: DialogueStress(new DialogueText("DON'T TOUCH ME DON'T TOUCH ME DON'T TOUCH ME"), 15),
+		resident_touch: DialogueStress(new DialogueText("DON'T TOUCH ME!"), 15),
 		
-		resident_hurts: DialogueStress(new DialogueText("IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HURTS IT HUR TS I T  HUR T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S  I T  H U R T S"), 15),
+		resident_hurts: DialogueStress(new DialogueText("It's fine, it's fine, it's not that bad..."), 15),
 		
 		resident_no_help: DialogueStress(new DialogueText("I DON'T WANT YOUR HELP!"), 15),
 		
